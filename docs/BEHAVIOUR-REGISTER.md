@@ -208,7 +208,7 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `"GET /" -> portal?.let { html(200, it(li)) } ?: html(200, PhoneImportLogic.page(li, feats))` in `app/src/main/java/com/ipvio/stream/PhoneImport.kt`
 - Marker: `val query = if (h.method == "POST") h.query + PhoneImportLogic.parseForm(readSmall(ins, h.len) ?: "") else h.query` in `app/src/main/java/com/ipvio/stream/PhoneImport.kt`
 - Marker: `s.portal = { li -> PortalPage.page(li) }` in `app/src/main/java/com/ipvio/stream/RemoteHub.kt`
-- Marker: `val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset")` in `app/src/main/java/com/ipvio/stream/RemotePortal.kt`
+- Marker: `val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset", "guides", "chguide", "chlogo")` in `app/src/main/java/com/ipvio/stream/RemotePortal.kt`
 - Marker: `CatOrder.LIVE -> post { liveCatHidden(c, listOf(g), h) }` in `app/src/main/java/com/ipvio/stream/RemoteMore.kt`
 - Marker: `if (PortalPrefs.always && !pick) RemoteHub.start(this)` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
 - Test steps: TV: phone icon at the bottom of the side bar; open the shown address on a laptop and enter the code. Categories: pick "NL", "Hide the rest": Live TV > All channels shows only the remaining categories' channels. Tick two categories > "Show". Drag a category; the TV list follows. Channels: search, rename, star, hide. Favourites: drag. Playlists: "Check account" shows status and end date. Portal: switch on, restart the app without opening the card: the portal answers with the shown 6-digit code; switch off again.
