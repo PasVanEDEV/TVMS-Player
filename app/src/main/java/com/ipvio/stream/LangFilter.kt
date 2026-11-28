@@ -33,10 +33,15 @@ object LangFilter {
     var allChosen by mutableStateOf(false)
         private set
 
+    /** TVMS: the default "English and Dutch" was applied once (or the user chose); later loads keep the stored choice. */
+    var defaultApplied = false
+        private set
+
     fun init(c: Context) {
         val p = Profiles.sp(c, PREFS)
         hidden = LangTagLogic.decode(p.getString("hidden", ""))
         allChosen = p.getBoolean("all", false)
+        defaultApplied = p.getBoolean("tvms_default", false)
         version++
     }
 
@@ -46,6 +51,12 @@ object LangFilter {
         allChosen = h.isEmpty()
         Profiles.sp(c, PREFS).edit().putString("hidden", LangTagLogic.encode(h)).putBoolean("all", allChosen).apply()
         version++
+    }
+
+    /** TVMS: remember that the default language choice was made once. */
+    fun markDefaultApplied(c: Context) {
+        defaultApplied = true
+        Profiles.sp(c, PREFS).edit().putBoolean("tvms_default", true).apply()
     }
 
     /** Reset the language selection without choosing "all" (the next large playlist asks again). */

@@ -1160,11 +1160,22 @@ object PlaylistStore {
         val wantAsk = ask && (forceAsk || askRequested)
         askRequested = false
         val unchosen = LangFilter.hidden.isEmpty() && !LangFilter.allChosen
-        if (wantAsk || unchosen) {
+        // TVMS: once, when no language is hidden yet: load only English and Dutch (changeable under Content languages)
+        val applyDefault = !wantAsk && LangFilter.hidden.isEmpty() && !LangFilter.defaultApplied
+        if (wantAsk || unchosen || applyDefault) {
             val size = if (gz) src.length() * 12 else src.length()
-            if (wantAsk || size > budget) {
+            var first: PlaylistScan? = null
+            if (applyDefault) {
                 phase = "Playlist wird geprüft …"
-                val scan = readFile(src, gz, cs, null) { r -> M3uParser.scanStream(r, guard()) }
+                val s = readFile(src, gz, cs, null) { r -> M3uParser.scanStream(r, guard()) }
+                first = s
+                val def = LoadLogic.defaultHidden(s.counts)
+                if (def.isNotEmpty()) { LangFilter.set(c, def); hidden = PlaylistMode.withMode(c, url, def) }
+                LangFilter.markDefaultApplied(c)
+            }
+            if (wantAsk || (unchosen && LangFilter.hidden.isEmpty() && size > budget)) {
+                phase = "Playlist wird geprüft …"
+                val scan = first ?: readFile(src, gz, cs, null) { r -> M3uParser.scanStream(r, guard()) }
                 if (wantAsk || LoadLogic.estimate(scan.bytes, hidden) > budget) {
                     if (!ask) {
                         // #73 diagnostics: memory limit and language filter at the moment the list is refused (numbers only)
@@ -1172,7 +1183,7 @@ object PlaylistStore {
                         throw PlaylistError(MSG_TOO_BIG)
                     }
                     val now = scan.counts.keys - hidden
-                    val pre = if (LangFilter.hidden.isNotEmpty() && now.isNotEmpty()) now else LoadLogic.systemPreselect(scan.counts, systemLang())
+                    val pre = if (LangFilter.hidden.isNotEmpty() && now.isNotEmpty()) now else LoadLogic.defaultPreselect(scan.counts, systemLang())
                     val shown = askLanguages(scan.counts, scan.bytes, budget, pre) ?: throw PlaylistError(MSG_CANCEL)
                     LangFilter.set(c, scan.counts.keys - shown)
                     hidden = PlaylistMode.withMode(c, url, scan.counts.keys - shown)
@@ -1684,6 +1695,12 @@ object PlaylistStore {
                 if (cached != null && cached.counts.isNotEmpty()) {
                     PlaylistDiag.log("cache", PlaylistDiag.summary(cached.items) + " hidden=${hidden.sorted()}")
                     show(c, u, cached.items, cached.epg, cached.order, cached.counts, cached.bytes, hidden)
+                    // TVMS: a list stored before the "English and Dutch" default existed gets it once, like a first load
+                    if (LangFilter.hidden.isEmpty() && !LangFilter.defaultApplied) {
+                        LangFilter.markDefaultApplied(c)
+                        val def = LoadLogic.defaultHidden(cached.counts)
+                        if (def.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { LangFilter.setAndApply(c, def) }
+                    }
                     // Start-up timing for Settings > Diagnostics: reading the stored list, then building it for the screens
                     Diag.note("Start: stored list ${cached.items.size} items read in ${t1 - t0} ms, shown in ${android.os.SystemClock.elapsedRealtime() - t1} ms, translations ${Lang.loadMs} ms registered, ${Lang.prewarmMs} ms parsed in the background")
                     return Local.OK

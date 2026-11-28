@@ -91,6 +91,26 @@ object LoadLogic {
      * hidden silently on first load. Adult content is still handled by parental control, not by this selection.
      * If neither a language nor one of these exists, nothing is preselected. Result = shown languages.
      */
+    /** TVMS: languages loaded when the user never chose any (English and Dutch). */
+    val DEFAULT_SHOWN = setOf("en", "nl")
+
+    /**
+     * TVMS: languages hidden by default on the first load of a playlist when the user never chose: everything except English,
+     * Dutch, untagged titles and the adult bucket (adult content stays with parental control). Empty when the playlist has no
+     * English or Dutch titles at all (then nothing is hidden, rather than everything).
+     */
+    fun defaultHidden(counts: Map<String, Int>): Set<String> {
+        if (DEFAULT_SHOWN.none { (counts[it] ?: 0) > 0 }) return emptySet()
+        val keep = DEFAULT_SHOWN + LangTagLogic.UNKNOWN + LangTagLogic.ADULT
+        return counts.keys.filter { it !in keep && it !in LangTagLogic.PSEUDO }.toSet()
+    }
+
+    /** TVMS: preselection of the language question: English and Dutch (see [defaultHidden]), otherwise [systemPreselect]. */
+    fun defaultPreselect(counts: Map<String, Int>, systemLang: String): Set<String> {
+        val h = defaultHidden(counts)
+        return if (h.isNotEmpty()) counts.keys - h - LangTagLogic.PSEUDO else systemPreselect(counts, systemLang)
+    }
+
     fun systemPreselect(counts: Map<String, Int>, systemLang: String): Set<String> {
         val code = langCodeOf(systemLang)
         val lang = when {

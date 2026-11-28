@@ -213,3 +213,12 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `if (PortalPrefs.always && !pick) RemoteHub.start(this)` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
 - Test steps: TV: phone icon at the bottom of the side bar; open the shown address on a laptop and enter the code. Categories: pick "NL", "Hide the rest": Live TV > All channels shows only the remaining categories' channels. Tick two categories > "Show". Drag a category; the TV list follows. Channels: search, rename, star, hide. Favourites: drag. Playlists: "Check account" shows status and end date. Portal: switch on, restart the app without opening the card: the portal answers with the shown 6-digit code; switch off again.
 - Status: logic and server tested (`PortalLogicTest`, `DictPortalTest`); tested in the Google TV emulator (API 34) with a real playlist (54,775 channels, 837 categories) through Chrome. Not tested on a real device.
+
+### B-025 Default languages: English and Dutch
+
+- Expected: once per profile, while no language is hidden, the playlist is filtered to English, Dutch, untagged titles and the adult bucket (all other language tags hidden in the language filter). A stored list gets it at the next start (the list is read again). The choice is then kept; "Content languages" in Settings changes it, and choosing all languages there is not undone. A list without English or Dutch titles is not filtered. The language question of very large lists preselects English and Dutch.
+- Marker: `val DEFAULT_SHOWN = setOf("en", "nl")` in `app/src/main/java/com/ipvio/stream/LoadLogic.kt`
+- Marker: `val applyDefault = !wantAsk && LangFilter.hidden.isEmpty() && !LangFilter.defaultApplied` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Marker: `if (LangFilter.hidden.isEmpty() && !LangFilter.defaultApplied) {` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Test steps: update over a version with all languages loaded: after the start Live TV > All channels drops to the English, Dutch and untagged channels. Settings > Genres & categories > Content languages shows only English and Dutch (and "no tag") switched on. Switch on another language: it stays on after a restart.
+- Status: logic tested (`DefaultLanguagesTest`); tested in the Google TV emulator (API 34) with a real playlist. Not tested on a real device.
