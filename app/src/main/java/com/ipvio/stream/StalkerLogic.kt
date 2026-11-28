@@ -123,7 +123,6 @@ object StalkerLogic {
     fun cookie(mac: String, tz: String = "Europe/Berlin"): String = "mac=$mac; stb_lang=en; timezone=$tz"
 
     const val UA = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3"
-    const val X_UA = "Model: MAG250; Link: WiFi"
     private const val VER = "ImageDescription: 0.2.18-r23-250; ImageDate: Thu Sep 13 11:31:16 EEST 2018; PORTAL version: 5.6.1; " +
         "API Version: JS API version: 343; STB API version: 146; Player Engine version: 0x58c"
 

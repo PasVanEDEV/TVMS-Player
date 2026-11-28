@@ -43,10 +43,10 @@ data class UpdateInfo(
  */
 object AppUpdate {
     /** Built-in fallback address: the GitHub API of the latest release of the project. */
-    const val DEFAULT_URL = "https://api.github.com/repos/PasVanEDEV/TVMS-Streamer/releases/latest"
+    const val DEFAULT_URL = "https://api.github.com/repos/PasVanEDEV/TVMS-Player/releases/latest"
 
     /** Built-in primary address: `update.json` attached to the latest release (T-015). */
-    const val PRIMARY_URL = "https://github.com/PasVanEDEV/TVMS-Streamer/releases/latest/download/update.json"
+    const val PRIMARY_URL = "https://github.com/PasVanEDEV/TVMS-Player/releases/latest/download/update.json"
 
     /** Found update (for the bell), null = none known. */
     var available by mutableStateOf<UpdateInfo?>(null)
@@ -148,16 +148,6 @@ object AppUpdate {
         val apkUrl = UpdateLogic.resolve(u, m.apk)
         if (strict && !apkUrl.startsWith("https://")) error("Update-Datei: Download-Adresse nicht sicher")
         return UpdateInfo(m.code, m.name, apkUrl, m.notes, m.sha256.orEmpty(), m.minSupportedCode, m.mandatory)
-    }
-
-    /** At start: check silently at most once a day. Errors (no network, GitHub unreachable) stay invisible. */
-    suspend fun autoCheck(c: Context) {
-        if (!auto(c)) return
-        if (!UpdateLogic.due(prefs(c).getLong("last", 0L), System.currentTimeMillis())) {
-            // Remember a known update so the bell keeps showing it after a restart
-            restore(c); return
-        }
-        check(c)
     }
 
     /**

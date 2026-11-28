@@ -109,7 +109,7 @@ ktlint, detekt, Android Lint, mobsfscan, OSV-Scanner. Rules:
 ## 12. CI
 
 - `.github/workflows/build.yml`: unit tests and a debug build on push to `main` and `dev` and on pull requests.
-- `.github/workflows/release.yml`: runs on push to `main` (a merge from `dev`). Steps: unit tests, lint report, signed release build, then a GitHub release `v<versionName>` with `TVMS-Streamer.apk` and `update.json`. The publish step runs only when the tests are green. An existing tag stops the run.
+- `.github/workflows/release.yml`: runs on push to `main` (a merge from `dev`). Steps: unit tests, lint report, signed release build, then a GitHub release `v<versionName>` with `TVMS-Player.apk` and `update.json`. The publish step runs only when the tests are green. An existing tag stops the run.
 - Changing either workflow needs the maintainer's approval (section 6).
 - Actions in `release.yml` are pinned to commit SHAs. `build.yml` still uses `@v4` tags (open item).
 - The signing key and its passwords are GitHub secrets only. Never in the repository or in logs.
@@ -172,7 +172,7 @@ Whenever a release is prepared (version bump in `app/build.gradle.kts`, a `relea
 2. **Release notes:** create `docs/release-notes/vX.Y.md` from `docs/release-notes/TEMPLATE.md`. Source is the CHANGELOG section of this version (and of any version users may skip, e.g. a broken release). Rules:
    - Written for users, not developers: no task IDs, class names, file paths or build internals. Internal-only changes go into one line "Internal changes" or are left out.
    - English only (section 4). Never quote a German UI label. Use the English label from the app's English column (`Dict*.kt`), for example "Make private", not "Privat machen". The same applies to the CHANGELOG, README, docs, PR text, issue text and the GitHub release text.
-   - The first four bullet lines under the first heading are the highlights. The update dialog shows them: `release.yml` copies them into the `notes` of `update.json`, and the app's GitHub API fallback reads the same lines (`AppUpdate.kt`). Joined with " · " they must stay within 300 characters (`Round17Logic.kt` cuts the rest).
+   - The first four bullet lines under the first heading are the highlights. The update dialog shows them: `release.yml` copies them into the `notes` of `update.json`, and the app's GitHub API fallback reads the same lines (`AppUpdate.kt`). Joined with " · " they must stay within 300 characters (`UpdateLogic.kt` cuts the rest).
    - State known limits honestly (e.g. "not measured", "needs your own API key").
    - Say whether the update keeps user data and whether it must be installed by hand.
 3. **Publishing:** the file must be in `dev` before the merge into `main`. `release.yml` then uses it as the GitHub release text; without the file it falls back to GitHub's list of pull requests.

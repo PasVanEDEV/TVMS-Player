@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Round 21: series with placeholder (episodes are only loaded on open). */
-class Round21Test {
+class LazySeriesTest {
     private val acct = XtreamLogic.Acct("http://srv.tld:8080", "user", "pa ss")
     private val series = XtreamLogic.Series("4711", "Dark", "http://img/c.jpg", "Drama")
 

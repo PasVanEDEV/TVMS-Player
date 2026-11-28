@@ -51,7 +51,7 @@ C4Container
     Container(sports, "Sports hub", "OkHttp", "SportHub, SportLeague, SportAlerts")
     Container(phone, "Phone server", "HTTP server, ports 8765-8775", "PhoneImport, RemoteHub, RemoteLogic, RemoteUi")
     Container(data, "Local data", "SharedPreferences and files", "Store, Profiles, Backup, Secrets, Parental")
-    Container(update, "Updates", "OkHttp, WorkManager", "AppUpdate, UpdateLogic (Round17Logic.kt), Updater")
+    Container(update, "Updates", "OkHttp, WorkManager", "AppUpdate, UpdateLogic, Updater")
     Container(lang, "Languages", "Kotlin", "Lang, I18nCore (10 languages), Dict*")
   }
 

@@ -366,31 +366,6 @@ internal fun HubTabs(tabs: List<String>, cur: String, first: FocusRequester? = n
     }
 }
 
-/** Sport filter: "All" plus the ten sports; [counts] shows how many games each sport has (null = no counts). */
-@Composable
-internal fun SportFilter(
-    sel: String?, counts: Map<String, Int>?,
-    /** Requester for the first pill ("Alle"): target of Down from the tab bar. */
-    firstReq: FocusRequester? = null,
-    /** Target of Down from every pill (e.g. the competition row below), null = default search. */
-    down: FocusRequester? = null,
-    modifier: Modifier = Modifier,
-    /** Space before the first pill (smaller when the filter sits next to the date stepper). */
-    startPad: Dp = DS.PageX,
-    onSel: (String?) -> Unit
-) {
-    val dn = if (down != null) Modifier.focusProperties { this.down = down } else Modifier
-    // Cleaner (maintainer, 23 Nov 2026): with counts, only the sports that have games are shown (plus the chosen one),
-    // not all ten with many empty ones
-    val sports = SportData.SPORTS.filter { counts == null || (counts[it.key] ?: 0) > 0 || it.key == sel }
-    LazyRow(modifier, horizontalArrangement = Arrangement.spacedBy(dpx(10)), contentPadding = PaddingValues(start = startPad, end = DS.PageX, top = dpx(4), bottom = dpx(4))) {
-        item(key = "all") { FilterPill("Alle", sel == null, (if (firstReq != null) Modifier.trackFocus(firstReq) else Modifier.trackFocus()).then(dn)) { onSel(null) } }
-        items(sports, key = { it.key }) { s ->
-            val n = counts?.get(s.key)
-            FilterPill(Lang.tr(s.label) + (if (n != null && n > 0) "  $n" else ""), sel == s.key, Modifier.trackFocus().then(dn), raw = true) { onSel(if (sel == s.key) null else s.key) }
-        }
-    }
-}
 
 /**
  * Sport choice as ONE button with a list (maintainer, 23 Nov 2026: the rows of filter pills looked too busy).
@@ -425,23 +400,6 @@ internal fun DateStepper(day: Int, range: IntRange, onDay: (Int) -> Unit) {
     }
 }
 
-/** Date bar: previous/next, seven days around the chosen one, "Today". [day] is the offset to today. */
-@Composable
-internal fun DateSelector(day: Int, range: IntRange, onDay: (Int) -> Unit) {
-    val days = ((day - 3)..(day + 3)).map { it.coerceIn(range) }.distinct()
-    Row(Modifier.fillMaxWidth().padding(horizontal = DS.PageX), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dpx(10))) {
-        FilterPill("", false, Modifier.trackFocus(), aicon = AIcon.Left) { onDay((day - 1).coerceIn(range)) }
-        days.forEach { d ->
-            val sec = System.currentTimeMillis() / 1000 + d * 86_400L
-            val label = when (d) { -1 -> Lang.tr("Gestern"); 0 -> Lang.tr("Heute"); 1 -> Lang.tr("Morgen"); else -> dayLabel(sec) }
-            FilterPill(label, d == day, Modifier.trackFocus(), raw = true) { onDay(d) }
-        }
-        FilterPill("", false, Modifier.trackFocus(), aicon = AIcon.Right) { onDay((day + 1).coerceIn(range)) }
-        Spacer(Modifier.weight(1f))
-        FilterPill("Heute", day == 0, Modifier.trackFocus(), aicon = AIcon.Catchup) { onDay(0) }
-    }
-}
-
 @Composable
 internal fun HubLoading(text: String = "Lade Daten …") {
     Box(Modifier.fillMaxWidth().padding(dpx(40)), contentAlignment = Alignment.Center) {
@@ -473,12 +431,6 @@ internal fun WatchLiveButton(chans: List<Item>, modifier: Modifier = Modifier, o
         AppIcon(AIcon.Info, Muted, size = dpx(18))
         Text("Kein passender Sender gefunden", color = Muted, fontSize = spx(15))
     }
-}
-
-/** Simple secondary button (kept for older dialogs). */
-@Composable
-internal fun MBtn(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    PillButton(text, modifier, onClick = onClick)
 }
 
 // ───────── Lists for LazyColumns ─────────

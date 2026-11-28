@@ -132,13 +132,13 @@ jobs:
             exit 1
           fi
 
-      - name: Create TVMS-Streamer.apk and update.json
+      - name: Create TVMS-Player.apk and update.json
         run: |
-          cp app/build/outputs/apk/release/app-release.apk TVMS-Streamer.apk
-          SHA=$(sha256sum TVMS-Streamer.apk | cut -d' ' -f1)
-          printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "apk": "TVMS-Streamer.apk",\n  "sha256": "%s",\n  "minSupportedCode": 0,\n  "mandatory": false\n}\n' \
+          cp app/build/outputs/apk/release/app-release.apk TVMS-Player.apk
+          SHA=$(sha256sum TVMS-Player.apk | cut -d' ' -f1)
+          printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "apk": "TVMS-Player.apk",\n  "sha256": "%s",\n  "minSupportedCode": 0,\n  "mandatory": false\n}\n' \
             "${{ steps.version.outputs.code }}" "${{ steps.version.outputs.name }}" "$SHA" > update.json
-          # Update dialog text: the first four highlight lines of the release notes, max 300 characters (Round17Logic.kt)
+          # Update dialog text: the first four highlight lines of the release notes, max 300 characters (UpdateLogic.kt)
           NOTES_FILE="docs/release-notes/v${{ steps.version.outputs.name }}.md"
           if [ -f "$NOTES_FILE" ]; then
             NOTE=$(awk 'NF && !/^[[:space:]]*#/ { sub(/^[[:space:]]*[-*][[:space:]]+/, ""); print; if (++n == 4) exit }' "$NOTES_FILE" | paste -sd'\t' | sed 's/\t/ · /g')
@@ -151,7 +151,7 @@ jobs:
         run: |
           NOTES_FILE="docs/release-notes/v${{ steps.version.outputs.name }}.md"
           if [ -f "$NOTES_FILE" ]; then NOTES_ARGS=(--notes-file "$NOTES_FILE"); else NOTES_ARGS=(--generate-notes); fi
-          gh release create "v${{ steps.version.outputs.name }}" TVMS-Streamer.apk update.json \
+          gh release create "v${{ steps.version.outputs.name }}" TVMS-Player.apk update.json \
             --target "$GITHUB_SHA" \
             --title "TVMS Player ${{ steps.version.outputs.name }}" \
             "${NOTES_ARGS[@]}"

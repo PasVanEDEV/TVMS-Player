@@ -56,9 +56,9 @@ class AccountLogicTest {
     }
 
     @Test fun apkLinkIsNeverAnUpdateAddress() {
-        assertTrue(UpdateLogic.isApkLink("https://github.com/PasVanEDEV/TVMS-Streamer/releases/latest/download/TVMS-Streamer.apk"))
+        assertTrue(UpdateLogic.isApkLink("https://github.com/PasVanEDEV/TVMS-Player/releases/latest/download/TVMS-Player.apk"))
         assertTrue(UpdateLogic.isApkLink(" https://x/a.APK?dl=1 "))
-        assertFalse(UpdateLogic.isApkLink("https://github.com/PasVanEDEV/TVMS-Streamer/releases/latest/download/update.json"))
+        assertFalse(UpdateLogic.isApkLink("https://github.com/PasVanEDEV/TVMS-Player/releases/latest/download/update.json"))
     }
 
     @Test fun textsAreTranslated() {

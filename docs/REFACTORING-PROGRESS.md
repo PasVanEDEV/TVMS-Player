@@ -26,7 +26,7 @@ Task IDs follow audit section 14. They replace the IDs in the table of section 1
 | ID | Task | Files | Status |
 |---|---|---|---|
 | T-001 | Fix the red test: expectation for 10 languages | `PhoneImportTest.kt` | done |
-| T-001b | `org.json` as test dependency (`Round25Test.parsesTraktJsonTolerantly` was red) | `app/build.gradle.kts`, `Round25Test.kt` | done (commit `75e1892`) |
+| T-001b | `org.json` as test dependency (`LangTagDetectTest.parsesTraktJsonTolerantly` was red) | `app/build.gradle.kts`, `LangTagDetectTest.kt` | done (commit `75e1892`) |
 | T-002 | S1: `/listimport` needs the access code; upload limit 16 MiB | `PhoneImport.kt`, `RemoteLogic.kt`, tests | done (commit `a804180`, pushed); device test PENDING |
 | T-003 | Repo hygiene: `*.apk` in `.gitignore`; correct CLAUDE.md | `.gitignore`, `CLAUDE.md` | done (commit hash PENDING) |
 | T-004 | Quality baseline | `docs/quality/baseline-2026-11-11.md` | in progress (values PENDING) |
@@ -44,8 +44,8 @@ Each step is one branch `refactor/U-n` with a tag `pre-U-n` before it. Code is m
 | U-0b | P2 batch 8: final comment sweep, fix of `RemoteUi.kt:39` | done (commit pending) |
 | U-1 | Move the Media3-dependent code out of `PlayerLogic.kt` (new `PlayerTracks.kt`; mirrored error codes with a Media3 contract test; `epgSane` and the retry rule into pure code) so `PlayerLogicTest`, `CoreLogicTest` and `PlayerBufferTest` run without Android | done 2026-11-11 (PR open, CI pending) |
 | U-2 | Inventory of German identifiers (list only) | open |
-| U-3 | Renames: a) test names, b) `Round*` files, c) remaining identifiers in groups | open |
-| U-4 | Split: a) `SettingsHub`, b) `LiveTab`, c) `HomeScreen`/`HomeParts`, d) `PlaylistStore`, e) `PlayerScreen` | open |
+| U-3 | Renames: a) test names, b) `Round*` files, c) remaining identifiers in groups | b) done 2026-11-28 (`Round17Logic.kt` split into `TechText.kt`, `UpdateLogic.kt`, `BufferLogic.kt`; `Round17/18/20/21/22/25Test` renamed after what they test); a) and c) open |
+| U-4 | Split: a) `SettingsHub`, b) `LiveTab`, c) `HomeScreen`/`HomeParts`, d) `PlaylistStore`, e) `PlayerScreen` | a) done 2026-11-28: `SettingsHub.kt` 1,863 → 553 lines; moved unchanged into `SettingsWidgets.kt`, `SettingsPlayerPages.kt`, `SettingsFilterPage.kt`, `SettingsAccountPages.kt` (top-level `private` became `internal`). b) to e) open |
 | U-5 | Package `domain` (code without Android imports) and `i18n`; the other packages are not planned | open |
 
 Decisions (2026-11-11):

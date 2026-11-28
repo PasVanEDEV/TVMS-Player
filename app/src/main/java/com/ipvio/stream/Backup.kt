@@ -310,16 +310,6 @@ object Backup {
         tmp.renameTo(f) || run { f.writeText(now); true }
     }.getOrDefault(false)
 
-    /** Time of the safety copy from the last automatic merge (ms), 0 = none. */
-    fun autoUndoAvailableAt(c: Context): Long = autoSafetyFile(c).let { if (it.exists()) it.lastModified() else 0L }
-
-    /** Puts back the data from right before the last automatic merge. Returns the number of files, below zero on error. */
-    fun undoLastAutoSync(c: Context): Int = runCatching {
-        val f = autoSafetyFile(c)
-        if (!f.exists() || f.length() > MAX_BYTES) return ERR_INVALID
-        restoreText(c, f.readText(), safety = false)
-    }.getOrDefault(ERR_INVALID)
-
     /** Time of the safety copy from the last restore (ms), 0 = none. */
     fun undoAvailableAt(c: Context): Long = safetyFile(c).let { if (it.exists()) it.lastModified() else 0L }
 

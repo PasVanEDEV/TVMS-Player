@@ -214,51 +214,6 @@ object PlaylistStore {
     var sublistTotalCount by mutableStateOf(0)
         private set
 
-    /** Unique group/category values found in the loaded playlist at [url], sorted alphabetically. Used by the regular UI to show what is currently loaded. */
-    suspend fun playlistGroups(url: String): List<String> = withContext(Dispatchers.IO) {
-        if (primaryUrl != url) emptyList() else primaryItems.map { it.group }.distinct().sorted()
-    }
-
-    /** Unique language values found in the loaded playlist at [url], sorted alphabetically. Used by the regular UI to show what is currently loaded. */
-    suspend fun playlistLanguages(url: String): List<String> = withContext(Dispatchers.IO) {
-        if (primaryUrl != url) emptyList() else primaryItems.map { it.lang }.distinct().sorted()
-    }
-
-    /** All group/category values in the cached playlist at [url], before any sublist filtering, per kind (LIVE/MOVIE/SERIES). */
-    suspend fun cachedPlaylistGroupsByKind(c: Context, url: String): Map<Kind, List<String>> = withContext(Dispatchers.IO) {
-        readCache(c, url, emptySet())?.let {
-            it.items.groupBy { it.kind }.mapValues { it.value.map { it.group }.distinct().sorted() }
-        } ?: emptyMap()
-    }
-
-    /** All language values in the cached playlist at [url], before any sublist filtering, per kind (LIVE/MOVIE/SERIES). */
-    suspend fun cachedPlaylistLanguagesByKind(c: Context, url: String): Map<Kind, List<String>> = withContext(Dispatchers.IO) {
-        readCache(c, url, emptySet())?.let {
-            it.items.groupBy { it.kind }.mapValues { it.value.map { it.lang }.distinct().sorted() }
-        } ?: emptyMap()
-    }
-
-    /** Export all categories and languages from the cached playlist at [url] as CSV text.
-     * Returns null if no cache exists for this playlist. No network access. */
-    suspend fun exportPlaylistInfo(c: Context, url: String): String? = withContext(Dispatchers.IO) {
-        val groups = cachedPlaylistGroupsByKind(c, url)
-        val langs = cachedPlaylistLanguagesByKind(c, url)
-        if (groups.isEmpty() && langs.isEmpty()) null else {
-            val sb = StringBuilder()
-            sb.append("Kind,Type,Value\n")
-            for (kind in Kind.entries) {
-                for (g in groups.getOrDefault(kind, emptyList()).sorted()) {
-                    sb.append("${kind.displayName},Category,$g\n")
-                }
-            }
-            for (kind in Kind.entries) {
-                for (l in langs.getOrDefault(kind, emptyList()).sorted()) {
-                    sb.append("${kind.displayName},Language,$l\n")
-                }
-            }
-            sb.toString()
-        }
-    }
     private var epgSig = 0L
     @Volatile private var inited = false
     private var initing = false   // T-047: set while [ensure] runs, so a call from inside it returns (as before)
@@ -1270,14 +1225,6 @@ object PlaylistStore {
 
     fun isShown(i: Int): Boolean = i == active || (i in lists.indices && key(lists[i].url) in multi)
 
-    /** Position of playlist [i] among the shown sources (0 = active, then the others in list order), -1 = not shown. */
-    fun shownIndex(i: Int): Int {
-        if (i !in lists.indices) return -1
-        if (i == active) return 0
-        if (!isShown(i)) return -1
-        return 1 + lists.indices.count { it != active && it < i && isShown(it) }
-    }
-
     /**
      * Switch playlist (Live TV, header, settings): makes [i] the active playlist and shows the copy stored on the device;
      * the server is only asked when there is no stored copy yet. The old list is dropped first: keeping both lists in memory
@@ -1383,15 +1330,6 @@ object PlaylistStore {
     fun switchAsync(c: Context, i: Int) {
         val app = c.applicationContext
         switchScope.launch { switchTo(app, i) }
-    }
-
-    /**
-     * "Reload" on a playlist of the list: makes it the main list and downloads it again from the provider
-     * (the stored copy is not used). Same scope as [switchAsync], so leaving the screen does not stop it.
-     */
-    fun reloadAsync(c: Context, i: Int) {
-        val app = c.applicationContext
-        switchScope.launch { switchTo(app, i, fresh = true) }
     }
 
     /** Address of the playlist that [refreshOtherNow] is reloading right now (null = none). */
@@ -1587,12 +1525,6 @@ object PlaylistStore {
 
     /** Does the title belong to source [k]? */
     fun inSource(i: Item, k: Int): Boolean = merged.inSource(i, k)
-
-    /** Titles of one source (0 = active playlist), with parental-control filter. */
-    fun bySource(k: Int): List<Item> {
-        val m = merged
-        return shownOf(m.items.filter { m.inSource(it, k) })
-    }
 
     /** Load further playlists: [network] = from the server (otherwise from the cache, only missing ones from the server). */
     private suspend fun loadExtras(c: Context, network: Boolean) {

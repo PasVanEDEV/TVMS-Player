@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Addendum 17: subtitle offset, technical-info texts, update rules, history in the menu. */
-class Round17Test {
+class TechTextBufferTest {
     // T224
     @Test fun technik_texte() {
         assertEquals("24", TechText.fps(24f))

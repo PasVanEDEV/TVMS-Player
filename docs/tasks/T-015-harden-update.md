@@ -12,7 +12,7 @@ Status: IMPLEMENTED and merged (PR #59, `2fbd874`), CI green; **NOT device teste
 
 ## Affected files
 
-- `Round17Logic.kt` (`UpdateLogic`): `parseManifest`, `normalizeSha`, `hex`, `sameHash`, `isRequired`, `versionProblem`, `sameSigners`. Pure.
+- `UpdateLogic.kt`: `parseManifest`, `normalizeSha`, `hex`, `sameHash`, `isRequired`, `versionProblem`, `sameSigners`. Pure.
 - `AppUpdate.kt`: `PRIMARY_URL`; `check()` tries it first and falls back to `DEFAULT_URL` on any error; `UpdateInfo` gets `sha256`, `minSupportedCode`, `mandatory` (defaults keep old call sites valid); `download()` hashes while writing and rejects an incomplete or wrong-hash file; `downloadAndInstall()` runs `UpdateVerify.check` before `install()`; the `known` JSON keeps the new fields (`h`, `s`, `m`) so the bell still verifies after a restart.
 - `UpdateVerify.kt` (new): reads the APK with `getPackageArchiveInfo` (`GET_SIGNING_CERTIFICATES` on API 28+, `GET_SIGNATURES` below) and checks package name, versionCode, signer.
 - `UpdatePrompt.kt`: for a required update the text "This update is required." is shown and "Later" is hidden. Back still closes the dialog.
@@ -66,7 +66,7 @@ CI on PR #59 (`testDebugUnitTest` and `assembleDebug`): success, so the Android 
 
 Phone and Fire TV (use a release-signed build with a lower `versionCode` as the installed app, for example 1.3 / code 4; publish a test release with a higher code):
 
-1. **Normal path:** release `v1.4-test` as a normal release (not pre-release) with `TVMS-Streamer.apk` and a correct `update.json`. Open the app, Settings > App update > "Check for updates now". Expect "New: version …". Tap "Download and install": progress, then Android's installer. Install; playlists and settings must still be there.
+1. **Normal path:** release `v1.4-test` as a normal release (not pre-release) with `TVMS-Player.apk` and a correct `update.json`. Open the app, Settings > App update > "Check for updates now". Expect "New: version …". Tap "Download and install": progress, then Android's installer. Install; playlists and settings must still be there.
 2. **Wrong hash:** change one character of `sha256` in `update.json` (replace the asset). Expect "Checksum mismatch …"; no installer.
 3. **Wrong versionCode:** `versionCode` in `update.json` one higher than the APK's. Expect "The version number does not match the update file."
 4. **Foreign signature:** attach a debug-signed APK with a higher code (and its correct hash). Expect "The signature does not match the installed app …".

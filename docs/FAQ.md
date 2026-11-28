@@ -14,7 +14,7 @@ No. It is only a player. You add your own legal playlist (Xtream Codes, M3U or S
 The app is designed for TV and the remote. On phones and tablets it runs in landscape: tap the video to show the controls, double-tap left or right to skip, double-tap in the middle to pause.
 
 **Where can I ask questions or get news?**
-The source code and issues are on GitHub: [PasVanEDEV/TVMS-Streamer](https://github.com/PasVanEDEV/TVMS-Streamer).
+The source code and issues are on GitHub: [PasVanEDEV/TVMS-Player](https://github.com/PasVanEDEV/TVMS-Player).
 
 **Why is the app GPL-3.0?**
 It includes the Jellyfin FFmpeg audio decoder (GPL-3.0), which is needed for AC3/E-AC3/DTS sound. Derived works must stay open source under the same license.

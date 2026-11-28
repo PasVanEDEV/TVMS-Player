@@ -10,6 +10,8 @@
 - Speed: genre recognition (TMDB look-ups in the background) now also waits while the remote is in use, so lists scroll smoothly on TV boxes while it runs; it already waited during playback
 - Fix: after renaming or hiding a channel, the Live TV info panel showed the old name until the focus moved (B-023)
 - Fix: in the new connection dialog the first Right press on the remote was undone by a late focus request
+- Repository renamed to `PasVanEDEV/TVMS-Player`; the APK is now `TVMS-Player.apk`. Old addresses redirect, so installed versions keep finding updates; the update check still accepts the old APK name
+- Internal (refactoring, no behaviour change): `SettingsHub.kt` split into four files (U-4a); `Round17Logic.kt` split into `TechText.kt`, `UpdateLogic.kt`, `BufferLogic.kt` and the `Round*Test` files renamed (U-3b); 31 unused functions and constants removed (among them an unused once-a-day update check, sublist import/export, playlist CSV export and two old sports UI widgets). README rewritten
 - Internal: all references to the original project were removed from the docs, build names and the repository description (`settings.gradle.kts`: "TVMS Player"; CI artifact `tvms-player-debug`); the README keeps the origin notice that GPL-3.0 requires. Lint error `RememberReturnType` in `LiveTab.kt` fixed
 
 ## 1.5.5 (versionCode 21)
@@ -29,7 +31,7 @@
 ## 1.5.2 fork (TVMS)
 - Fork: new TVMS logo for the app icon, the Google TV banner and the mark in the app; every visible "IPVIO" text is now "TVMS" / "TVMS Streamer" (also in all languages, user agents and the phone pages). Internal file and storage names (`ipvio_*`) are unchanged so backups and settings keep working
 - Fork: the donation page (Settings > Donate, PayPal and Ko-Fi links of the upstream developer) and `.github/FUNDING.yml` are removed; Trakt sign-in uses this fork's own callback page (`site/trakt-callback/`)
-- Fork: the app is now called "TVMS Streamer" (debug build "TVMS Streamer Dev"), application ID `com.pasvanedev.tvmsstreamer`, and the in-app update check looks at the releases of `PasVanEDEV/TVMS-Streamer` instead of the upstream project. It installs next to the official TVMS Player app and does not share its data
+- Fork: the app is now called "TVMS Streamer" (debug build "TVMS Streamer Dev"), application ID `com.pasvanedev.tvmsstreamer`, and the in-app update check looks at the releases of `PasVanEDEV/TVMS-Player` instead of the upstream project. It installs next to the official TVMS Player app and does not share its data
 - VPN: WireGuard tunnel library 1.0.20230706 -> 1.0.20260102; its native libraries are now 16 KB aligned, so the VPN can load on devices with 16 KB memory pages. Not device tested yet
 - Internal: the invisible byte-order-mark characters in `ListImport.kt` and `XtreamLogic.kt` are written as the escape `\uFEFF` (same behaviour, clears 3 lint errors)
 - Text fields: a tap or mouse click on the text now starts editing (before, only the edge of the field reacted), and a field that was left no longer keeps its green border (B-022). Tested in the emulator only

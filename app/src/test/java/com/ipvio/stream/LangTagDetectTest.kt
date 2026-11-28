@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 
-class Round25Test {
+class LangTagDetectTest {
     @Test fun regionPrefixBeforeLanguageTagIsGerman() {
         assertEquals("de", LangTagLogic.detect("EU | DE | Filme und Serie"))
         assertEquals("de", LangTagLogic.detect("|DE| Netflix"))

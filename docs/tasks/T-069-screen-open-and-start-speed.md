@@ -104,7 +104,7 @@ animations, dependencies, Gradle.
   tests) and `StartupLogicTest`: 10/10 passed.
 - T-069b/c: `HomeKeepLogicTest` (3 new), `MovieSourcesLogicTest` (4 new, compiled with `Models.kt` and the 13 pure files it
   needs), `ScreenCacheLogicTest`, `StartupLogicTest`: 17/17 passed.
-- T-069d/e: `MotionTimingTest` (2 new), `BufferRelaxTest` (5 new): 7/7 passed. `PlayerBufferTest` and `Round17Test` were not
+- T-069d/e: `MotionTimingTest` (2 new), `BufferRelaxTest` (5 new): 7/7 passed. `PlayerBufferTest` and `TechTextBufferTest` were not
   run here (they need Android-only files); `BufferLogic.byteLimit`, `bump` and `scale` are unchanged.
 - Syntax check of every changed Kotlin file with the same compiler: no syntax errors. Android and Compose classes are
   not available here, so there was no type check.
@@ -276,7 +276,7 @@ Maintainer decision (26 Nov 2026): start with points 3 and 4 of the second idea 
 ### Changes
 
 - `Mem.kt`: start buffer 1.0 s / 1.25 s / 1.5 s (before 1.5 / 2 / 2.5 s). Buffer after a stall, buffer sizes and byte limits unchanged.
-- `Round17Logic.kt` (`BufferLogic`, pure, JVM tests): `afterPlayback` lowers the learned level by one after 5 clean playbacks
+- `BufferLogic.kt` (`BufferLogic`, pure, JVM tests): `afterPlayback` lowers the learned level by one after 5 clean playbacks
   in a row; `isClean` = ready, no stutter, at least 2 minutes. Short playbacks (zapping) neither count nor reset the count.
 - `Store.kt` (`AppSettings`): new key `buf_clean` in `ipvio_settings` (count of clean playbacks; no key renamed or removed);
   `learnBuffer` and `setBufferMode` reset it.

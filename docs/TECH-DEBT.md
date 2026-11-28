@@ -25,7 +25,7 @@ Planned split order (P5, each with tests and approval): `SettingsHub`, `LiveTab`
 | # | Item | Detail | Planned |
 |---|---|---|---|
 | 1 | Layer boundary | `PlayerLogic.kt` imports Media3 (`PlayerLogic.kt:3-8`); `PlayerLogicTest`, `PlayerBufferTest`, `CoreLogicTest` are not plain JVM tests | before P5 |
-| 2 | Meaningless names | `Round17Logic.kt` contains `UpdateLogic`; tests `Round17Test` to `Round25Test` | P4 |
+| 2 | Meaningless names | `UpdateLogic.kt` contains `UpdateLogic`; tests `TechTextBufferTest` to `LangTagDetectTest` | P4 |
 | 3 | Scattered storage access | 32 own `prefs(c)` helpers; no central list of store names | later (see [ADR 0003](adr/0003-shared-prefs-no-database.md)) |
 | 4 | ~~Incomplete backup~~ | Fixed in T-006: `ipvio_dual`, `ipvio_live`, `ipvio_newep`, `ipvio_importedlists`, `ipvio_resumelog` are now in `NAMES`. Still not in the backup: caches and secrets, and `ipvio_plmode` (content mode per playlist address, added in PR #41, not profile-scoped); whether it belongs in the backup is undecided | done (T-006) |
 | 5 | Outdated comment | "9 languages" (`PhoneImport.kt:40`); the app has 10 | P2 |
@@ -89,7 +89,7 @@ application ID is the upstream one; a personal release must change both before i
 
 - Documentation drift: `docs/REFACTORING-PROGRESS.md`, `docs/tasks/WORK_STATE.md` and `docs/SECURITY.md` did not exist; added in T-005.
 - `PhoneImportTest` expectation for 10 languages (T-001).
-- `Round25Test.parsesTraktJsonTolerantly` red because `org.json` is a stub in unit tests: test dependency added (T-001b, commit `75e1892`).
+- `LangTagDetectTest.parsesTraktJsonTolerantly` red because `org.json` is a stub in unit tests: test dependency added (T-001b, commit `75e1892`).
 - `*.apk` not ignored in `.gitignore` (T-003).
 
 Not debt (checked): `BuildStamp` in `Brand.kt` is already removed.

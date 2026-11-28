@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.TimeZone
 
-class Round22Test {
+class SportCategoryTest {
     private fun name(title: String, ch: String = "") = SportLogic.catName(SportLogic.categoryOf(title, ch))
 
     @Test fun sportarten() {

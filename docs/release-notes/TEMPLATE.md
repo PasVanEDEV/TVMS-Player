@@ -5,7 +5,7 @@ release.yml uses the file as the GitHub release text. Rules: CLAUDE.md section 1
 - The first four bullet lines under "Highlights" are what the app shows in the
   update dialog: release.yml copies them into update.json "notes", and the GitHub
   API fallback (AppUpdate.kt) reads them too. Together, joined with " · ", at most
-  300 characters, or the app cuts them off (Round17Logic.kt).
+  300 characters, or the app cuts them off (UpdateLogic.kt).
 - Leave out empty sections.
 -->
 ## Highlights

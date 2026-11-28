@@ -55,7 +55,7 @@ Not planned now: instrumented tests on an emulator in CI.
 
 - The audit counted 231 `@Test` functions in 31 test files.
 - `PhoneImportTest`: 10 of 10 passed in the maintainer's run on 2026-11-11 (T-001 done).
-- `Round25Test.parsesTraktJsonTolerantly` (`Round25Test.kt:70`) was red (expected `[Heat, Lost]`, was `[]`) because `org.json` is only a stub in local unit tests. T-001b added `testImplementation("org.json:json:20250517")` (commit `75e1892`). After that the maintainer reported a successful test run on 2026-11-11.
+- `LangTagDetectTest.parsesTraktJsonTolerantly` (`LangTagDetectTest.kt:70`) was red (expected `[Heat, Lost]`, was `[]`) because `org.json` is only a stub in local unit tests. T-001b added `testImplementation("org.json:json:20250517")` (commit `75e1892`). After that the maintainer reported a successful test run on 2026-11-11.
   - `org.json:json` is used for unit tests only; it is not part of the APK. Its "JSON License" is not OSI-approved (see [SECURITY.md](SECURITY.md), item 14).
 - Exact Gradle totals ("X tests completed, Y failed") after T-001b: PENDING.
 - Lint: 9 errors, 203 warnings, 10 hints (baseline 2026-11-11). Details in the baseline file.
@@ -86,4 +86,4 @@ Unit tests cannot cover these. Each needs a test step for the maintainer after a
 ## Rules
 
 - Never report a test as passed unless it was run (CLAUDE.md section 3).
-- Test names and some test classes are still German or named `Round17Test` to `Round25Test`; renaming is planned in P4.
+- Test names and some test classes are still German or named `TechTextBufferTest` to `LangTagDetectTest`; renaming is planned in P4.
