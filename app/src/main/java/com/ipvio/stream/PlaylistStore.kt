@@ -641,6 +641,9 @@ object PlaylistStore {
     fun setNativeUa(c: Context, url: String, on: Boolean) { prefs(c).edit().putBoolean(PlaylistUaLogic.prefKey(key(url)), on).apply() }
     private fun uaFor(c: Context, url: String): String = PlaylistUaLogic.pick(nativeUa(c, url), BuildConfig.VERSION_NAME)
 
+    /** User-Agent this playlist address sends (portal account check, B-024). */
+    fun userAgent(c: Context, url: String): String = uaFor(c, url)
+
     /** #111: number of live channels, movies and series of a loaded playlist (stored at load time). */
     fun saveTypeCounts(c: Context, url: String, items: List<Item>) {
         val t = PlaylistCountLogic.TypeCounts(

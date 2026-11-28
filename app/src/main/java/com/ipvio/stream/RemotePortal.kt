@@ -1,0 +1,112 @@
+package com.ipvio.stream
+
+import android.content.Context
+import okhttp3.Request
+import java.security.SecureRandom
+
+/**
+ * TVMS (B-024): the actions only the management portal ([PortalPage]) uses: bulk hide, account check, favourite order and the
+ * "Reachable while the app is open" setting. Runs on the server thread of [PhoneImport]; changes are posted to the main thread.
+ */
+internal object RemotePortal {
+    val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset")
+
+    private val client by lazy { Net.withTimeouts(10, 20) }
+
+    fun handle(name: String, q: Map<String, String>, c: Context, post: (() -> Unit) -> Unit, onMain: (() -> Boolean) -> Boolean): String? = when (name) {
+        // Hide or show many categories at once: a = area, h = 1/0, g = names, one per line
+        "vhidem" -> {
+            val a = q["a"].orEmpty(); val h = q["h"] == "1"; val names = PortalLogic.bulk(q["g"])
+            if (names.isEmpty()) null
+            else when (a) {
+                CatOrder.LIVE -> { onMain { RemoteMore.liveCatHidden(c, names, h); true }; "{\"ok\":true,\"n\":" + names.size + "}" }
+                CatOrder.MOVIE, CatOrder.SERIES -> {
+                    val kind = if (a == CatOrder.MOVIE) Kind.MOVIE else Kind.SERIES
+                    onMain { IgnoredGroups.init(c); IgnoredGroups.setMany(c, names.map { IgnoredGroups.groupKey(kind, it) }, h); true }
+                    "{\"ok\":true,\"n\":" + names.size + "}"
+                }
+                else -> null
+            }
+        }
+        // Hide or show many live channels at once: id = channel ids, one per line
+        "vchhidem" -> {
+            val ids = PortalLogic.bulk(q["id"]); val h = q["h"] == "1"
+            if (ids.isEmpty()) null
+            else {
+                onMain { IgnoredGroups.init(c); IgnoredGroups.setMany(c, ids.map { ChannelEditLogic.hideKey(it) }, h); true }
+                "{\"ok\":true,\"n\":" + ids.size + "}"
+            }
+        }
+        // Move a live favourite by d places within the live favourites (drag and drop)
+        "favmove" -> {
+            val id = q["id"] ?: return null
+            val d = q["d"]?.toIntOrNull()?.coerceIn(-5000, 5000) ?: return null
+            val live = PlaylistStore.channels.filter { it.kind == Kind.LIVE }.map { it.id }.toHashSet()
+            onMain { Library.init(c); Library.moveFav(c, Library.favs.filter { it in live }, id, d); true }
+            "{\"ok\":true}"
+        }
+        // Check an Xtream login before adding it (host, user, pass) – from the TV, like the app loads it
+        "pltest" -> {
+            val url = PlaylistStore.xtreamUrl(q["host"].orEmpty().trim(), q["user"].orEmpty().trim(), q["pass"].orEmpty().trim())
+            val acct = url?.let { XtreamLogic.fromUrl(it) }
+            if (acct == null) PortalLogic.errorJson(400) else check(acct, PlaylistUaLogic.VLC)
+        }
+        // Account details of a saved playlist (Xtream only)
+        "plinfo" -> {
+            val i = q["i"]?.toIntOrNull() ?: -1
+            val pl = PlaylistStore.lists.getOrNull(i)
+            val acct = pl?.let { XtreamLogic.fromUrl(it.url) }
+            if (pl == null) null else if (acct == null) "{\"na\":true}" else check(acct, PlaylistStore.userAgent(c, pl.url))
+        }
+        "portal" -> "{\"always\":" + PortalPrefs.always + ",\"code\":" + RemoteLogic.q(if (PortalPrefs.always) PortalPrefs.code else "") + "}"
+        "portalset" -> {
+            val on = q["v"] == "1"
+            PortalPrefs.set(c, on)
+            // The running server takes the fixed code at once, so this page keeps working with the code it gets back
+            if (on) RemoteHub.server?.code = PortalPrefs.code
+            "{\"always\":" + on + ",\"code\":" + RemoteLogic.q(if (on) PortalPrefs.code else "") + "}"
+        }
+        else -> null
+    }
+
+    private fun check(acct: XtreamLogic.Acct, ua: String): String {
+        return try {
+            client.newCall(Request.Builder().url(XtreamLogic.api(acct)).header("User-Agent", ua).header("Accept", "*/*").build()).execute().use { r ->
+                if (!r.isSuccessful) PortalLogic.errorJson(r.code)
+                else PortalLogic.account(r.body?.string().orEmpty().take(64 * 1024))?.let { PortalLogic.accountJson(it) } ?: PortalLogic.errorJson(-1)
+            }
+        } catch (e: Exception) {
+            PortalLogic.errorJson(0)
+        }
+    }
+}
+
+/**
+ * "Reachable while the app is open" (B-024). Device-wide and deliberately not part of backups (the code is an access key).
+ * Off (default): the portal runs from the moment the phone card is opened, with a new 4-digit code each time.
+ * On: the portal starts with the app and keeps one 6-digit code, so a bookmark on the laptop keeps working.
+ */
+object PortalPrefs {
+    private const val PREFS = "tvms_portal"
+
+    @Volatile var always = false
+        private set
+    @Volatile var code = ""
+        private set
+
+    private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun init(c: Context) {
+        val p = prefs(c)
+        always = p.getBoolean("always", false)
+        code = p.getString("code", "").orEmpty().takeIf { PortalLogic.isFixedCode(it) }.orEmpty()
+        if (always && code.isEmpty()) set(c, true)
+    }
+
+    fun set(c: Context, on: Boolean) {
+        if (on && code.isEmpty()) code = PortalLogic.newFixedCode(SecureRandom())
+        always = on
+        prefs(c).edit().putBoolean("always", on).putString("code", code).apply()
+    }
+
+}

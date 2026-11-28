@@ -65,20 +65,21 @@ fun RemoteOverlay(modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Mit dem Handy suchen", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Mit Handy oder Laptop verwalten", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
             if (ip == null) Text("Das Gerät ist nicht mit einem WLAN verbunden.", color = Color(0xFFFFB86B), fontSize = 17.sp)
             else if (server == null) Text("Der Server konnte nicht gestartet werden.", color = Color(0xFFFFB86B), fontSize = 17.sp)
             else {
-                val addr = "http://$ip:${server.port}/r?code=${server.code}"
+                // B-024: the QR code opens the management portal; the phone remote is one tap away there (/r)
+                val addr = "http://$ip:${server.port}/?code=${server.code}"
                 QrImage(addr, 280.dp)
                 Text("Mit der Handy-Kamera scannen", color = Muted, fontSize = 16.sp)
-                Text("http://$ip:${server.port}/r", color = Accent2, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, raw = true)
+                Text("http://$ip:${server.port}/", color = Accent2, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, raw = true)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Code", color = Muted, fontSize = 16.sp)
                     Text(server.code, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, raw = true)
                 }
                 Text(
-                    "Suche und starte Filme, Serien und Sender am Handy. Handy und Fernseher müssen im selben WLAN sein.",
+                    "Verwalte Playlists, Kategorien, Sender und Favoriten, oder suche und starte Titel. Handy oder Laptop und Fernseher müssen im selben WLAN sein.",
                     color = Muted, fontSize = 14.sp
                 )
             }

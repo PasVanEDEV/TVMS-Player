@@ -230,11 +230,12 @@ button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;backg
  * for transfer to another device) and read the last crash report ([crash]). What is not set
  * does not appear on the page.
  */
-class PhoneImport(private val onReceive: (PhoneInput) -> Unit) {
+class PhoneImport(fixedCode: String? = null, private val onReceive: (PhoneInput) -> Unit) {
     @Volatile private var server: ServerSocket? = null
     private val fails = java.util.concurrent.atomic.AtomicInteger(0)
     @Volatile private var lockedAt = 0L
-    val code: String = PhoneImportLogic.newCode(SecureRandom())
+    /** Access code; a fixed 6-digit code while "Reachable while the app is open" is on (B-024), else a new 4-digit one. */
+    @Volatile var code: String = fixedCode ?: PhoneImportLogic.newCode(SecureRandom())
     @Volatile var port: Int = 0
         private set
 
@@ -254,6 +255,8 @@ class PhoneImport(private val onReceive: (PhoneInput) -> Unit) {
     var crash: (() -> String?)? = null
     /** Phone search: answer a request under /api/<name> (JSON) or null = unknown. Set = the /r page is active. */
     var api: ((String, Map<String, String>) -> String?)? = null
+    /** Management portal (B-024): page for "/" by language index; set = "/" shows the portal and the playlist page moves to "/add". */
+    var portal: ((Int) -> String)? = null
     /** Import of an exported list file (file name, content); runs on the server thread, so the callback must post to the main thread itself. */
     var onList: ((String, ByteArray) -> Unit)? = null
     /** WireGuard configuration sent from the phone (text, checked by [VpnLogic.check] before the callback); set = the section appears on the page. Runs on the server thread, so the callback must post to the main thread itself. */
@@ -392,7 +395,8 @@ class PhoneImport(private val onReceive: (PhoneInput) -> Unit) {
         val li = PhoneImportLogic.langIndex(h.lang)
         val feats = PhoneImportLogic.Features(saveUpload != null, backup != null, crash != null, onEpg != null, onList != null, onKeys != null, onVpn != null)
         val r: Reply = when (h.method + " " + h.path) {
-            "GET /" -> html(200, PhoneImportLogic.page(li, feats))
+            "GET /" -> portal?.let { html(200, it(li)) } ?: html(200, PhoneImportLogic.page(li, feats))
+            "GET /add" -> if (portal != null) html(200, PhoneImportLogic.page(li, feats)) else html(404, PhoneImportLogic.message(li, "bad"))
             "POST /send" -> {
                 val f = PhoneImportLogic.parseForm(readSmall(ins, h.len) ?: "")
                 when (val c = codeOk(f["code"])) {
@@ -547,11 +551,13 @@ class PhoneImport(private val onReceive: (PhoneInput) -> Unit) {
             "GET /r" -> if (api != null) html(200, RemoteLogic.page(li)) else html(404, PhoneImportLogic.message(li, "bad"))
             else -> {
                 val a = api
-                if (h.method == "GET" && a != null && h.path.startsWith("/api/")) {
-                    val c = codeOk(h.query["code"])
+                if ((h.method == "GET" || h.method == "POST") && a != null && h.path.startsWith("/api/")) {
+                    // POST (portal bulk actions, B-024): the form body (at most 8 KB) adds to the query
+                    val query = if (h.method == "POST") h.query + PhoneImportLogic.parseForm(readSmall(ins, h.len) ?: "") else h.query
+                    val c = codeOk(query["code"])
                     if (c != 200) Reply(c, "{}".toByteArray(), "application/json; charset=utf-8")
                     else {
-                        val j = a(h.path.removePrefix("/api/"), h.query)
+                        val j = a(h.path.removePrefix("/api/"), query)
                         if (j == null) Reply(404, "{}".toByteArray(), "application/json; charset=utf-8")
                         else Reply(200, j.toByteArray(Charsets.UTF_8), "application/json; charset=utf-8")
                     }

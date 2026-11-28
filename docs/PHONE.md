@@ -63,6 +63,20 @@ Changes take effect on the TV at once.
 - **Live TV categories > Channels:** every channel of that category.
 - Per channel: **Hide** / **Show**, **Rename** and, for a renamed channel, **Original name**. The TV follows at once.
 
+### Management portal (TVMS, B-024)
+
+The phone card on the TV ("Manage with your phone or laptop") opens the management portal at `http://<TV address>:<port>/`.
+It works in any browser in the same Wi-Fi, on a laptop as well as a phone. Sections:
+
+- **Playlists:** add an Xtream login or M3U link; "Test first" checks a login from the TV (account status, end date, allowed and used connections) before adding it; per playlist "Use", "Check account", "Rename", "Remove". "More options" opens the old playlist page (`/add`: file upload, backup, Trakt).
+- **Categories:** Live TV, Movies, Series. Tick categories and hide or show them at once. "Only show these countries": pick country tags (taken from names like "NL | …", "[DE] …", "UK: …") and "Hide the rest". Drag a row to change its place on the TV (not while searching). A hidden Live TV category leaves All channels, genres and search too.
+- **Channels:** the hidden and renamed channels, a category, or a search; hide/show (also many at once), rename, original name, star for favourite.
+- **Favourites:** drag the live favourites into the order shown on the TV; remove one.
+- **Portal:** "Reachable while the app is open". Off (default): the portal starts when the phone card is opened, with a new 4-digit code. On: it starts with the app and keeps one 6-digit code (shown here), so a bookmark keeps working. Android pauses apps in the background, so the portal answers only while TVMS Player is on screen.
+- **Remote:** the old phone page (`/r`: search and start, player buttons, sport, settings).
+
+The browser remembers the code and the chosen countries (local storage of that browser only).
+
 ## 5. Playlists on the phone
 
 - See all your playlists and which one is the **main list**. Switch the main list from the phone.

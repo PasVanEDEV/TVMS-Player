@@ -48,7 +48,8 @@ object RemoteHub {
         appCtx = ctx.applicationContext
         server?.let { if (active) return it }
         // Playlist sent from the phone settings (issue 18): added like "Add playlist" on the TV
-        val s = PhoneImport { inp ->
+        PortalPrefs.init(appCtx!!)
+        val s = PhoneImport(if (PortalPrefs.always) PortalPrefs.code else null) { inp ->
             main.post {
                 val c = appCtx ?: return@post
                 val u = if (inp.isXtream) PlaylistStore.xtreamUrl(inp.host, inp.user, inp.pass) else inp.url
@@ -59,6 +60,7 @@ object RemoteHub {
         // Trakt sign-in from the phone page (T-031): the TV keeps the verifier and exchanges the code
         s.traktStart = { TraktSignIn.start() }
         s.traktFinish = { code, state -> appCtx?.let { TraktSignIn.finish(it, code, state) } ?: TraktAuth.Outcome.REJECTED }
+        s.portal = { li -> PortalPage.page(li) }
         s.api = { name, q ->
             // The phone opened the page or used it: close the QR card on the TV (it would otherwise stay in front of the player).
             // "state" is polled all the time and must not count.
@@ -203,6 +205,10 @@ object RemoteHub {
             "sport", "sleagues", "steams", "stfav", "spin", "swatch" -> {
                 val c = appCtx ?: return null
                 RemoteMore.handle(name, q, c, { f -> main.post { f() } }, { f -> onMain(false, f) })
+            }
+            in RemotePortal.ACTIONS -> {
+                val c = appCtx ?: return null
+                RemotePortal.handle(name, q, c, { f -> main.post { f() } }, { f -> onMain(false, f) })
             }
             "state" -> onMain(RemoteLogic.state(false, "", false, 0, 0, false)) {
                 val p = player

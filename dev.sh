@@ -16,7 +16,7 @@ if [[ "$1" == "stop" ]]; then adb emu kill; exit 0; fi
 
 if ! adb devices | grep -q "^emulator-"; then
   echo "Starting emulator $AVD..."
-  nohup "$ANDROID_HOME/emulator/emulator" -avd "$AVD" -no-snapshot-save -gpu host >/dev/null 2>&1 &
+  nohup "$ANDROID_HOME/emulator/emulator" -avd "$AVD" -no-snapshot-save -gpu host -dns-server 1.1.1.1,8.8.8.8 >/dev/null 2>&1 &
   adb wait-for-device
   until [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; do sleep 2; done
 fi

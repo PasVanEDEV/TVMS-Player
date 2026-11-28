@@ -44,6 +44,9 @@ class MainActivity : ComponentActivity() {
         val pick = Profiles.needsPicker(this)
         if (!pick) AppSettings.init(this)
         General.init(this)
+        // B-024: "Reachable while the app is open" starts the management portal with the app
+        PortalPrefs.init(this)
+        if (PortalPrefs.always && !pick) RemoteHub.start(this)
         AppDns.init(this)   // T-049f: before the first connection
         // T-047: read the stored playlist while the first screen is built (not with the profile picker: the profile is not chosen yet)
         if (!pick) Thread({ runCatching { PlaylistStore.preread(applicationContext) } }, "list-preread").start()

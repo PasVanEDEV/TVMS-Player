@@ -46,7 +46,9 @@ internal object RemoteMore {
         "vhide" -> {
             val a = q["a"].orEmpty(); val g = q["g"] ?: return null; val h = q["h"] == "1"
             when (a) {
-                CatOrder.LIVE -> post { if (h) HiddenCats.hide(c, g) else HiddenCats.show(c, g) }
+                // B-024: a provider category is hidden with the ignore filter, so its channels leave All channels, genres and
+                // search too (like single channels); genre rows keep the category-list setting. Showing clears both.
+                CatOrder.LIVE -> post { liveCatHidden(c, listOf(g), h) }
                 CatOrder.MOVIE, CatOrder.SERIES -> post { IgnoredGroups.init(c); IgnoredGroups.set(c, IgnoredGroups.groupKey(kindOf(a), g), h) }
                 else -> return null
             }
@@ -58,7 +60,7 @@ internal object RemoteMore {
             IgnoredGroups.init(c); ChannelNames.init(c)
             val hidden = IgnoredGroups.hiddenIds(Kind.LIVE)
             val names = ChannelNames.map
-            val live = PlaylistStore.unfilteredChannels().filter { it.kind == Kind.LIVE }
+            val live = base().filter { it.kind == Kind.LIVE }
             val g = q["g"]; val text = q["q"].orEmpty().trim().lowercase().take(60)
             val picked = when {
                 g != null -> live.filter { it.group == g }
@@ -96,7 +98,9 @@ internal object RemoteMore {
                     "top" -> CatOrder.toTop(c, a, names, g)
                     "bottom" -> CatOrder.toBottom(c, a, names, g)
                     "up" -> CatOrder.move(c, a, names, g, -1)
-                    else -> CatOrder.move(c, a, names, g, 1)
+                    "down", null -> CatOrder.move(c, a, names, g, 1)
+                    // Portal drag and drop (B-024): a number of places, negative = up
+                    else -> CatOrder.move(c, a, names, g, q["d"]?.toIntOrNull()?.coerceIn(-5000, 5000) ?: 1)
                 }
                 true
             }
@@ -159,11 +163,30 @@ internal object RemoteMore {
 
     private fun liveChannels() = PlaylistStore.channels.filter { it.kind == Kind.LIVE }
 
+    /**
+     * Entries the portal lists (B-024): before the ignore filter, so hidden categories and channels stay listed and can be shown
+     * again, but still without adult content while the parental filter is on.
+     */
+    private fun base(): List<Item> = PlaylistStore.unfilteredChannels().let { if (Parental.hideAdult) Parental.filter(it) else it }
+
+    /** Hide or show live categories (B-024): see "vhide". Must run on the main thread. */
+    fun liveCatHidden(c: Context, names: Collection<String>, hide: Boolean) {
+        IgnoredGroups.init(c); HiddenCats.init(c)
+        val (genres, groups) = names.partition { LiveGenre.byKey(it) != null }
+        if (hide) {
+            HiddenCats.setMany(c, genres, true)
+            IgnoredGroups.setMany(c, groups.map { IgnoredGroups.groupKey(Kind.LIVE, it) }, true)
+        } else {
+            HiddenCats.setMany(c, names, false)
+            IgnoredGroups.setMany(c, groups.map { IgnoredGroups.groupKey(Kind.LIVE, it) }, false)
+        }
+    }
+
     /** Provider categories of the area in provider order (the same base list the category pages on the TV move in). */
     private fun providerNames(area: String): List<String> {
         val kind = kindOf(area)
         val names = LinkedHashSet<String>()
-        for (i in PlaylistStore.channels) if (i.kind == kind) names.add(i.group)
+        for (i in base()) if (i.kind == kind) names.add(i.group)
         val order = PlaylistStore.catOrder
         return if (order.isEmpty()) names.toList() else names.sortedBy { order[it] ?: 1_000_000 }
     }
@@ -174,21 +197,24 @@ internal object RemoteMore {
         CatOrder.init(c)
         val kind = kindOf(area)
         val counts = HashMap<String, Int>()
-        for (i in PlaylistStore.channels) if (i.kind == kind) counts[i.group] = (counts[i.group] ?: 0) + 1
+        for (i in base()) if (i.kind == kind) counts[i.group] = (counts[i.group] ?: 0) + 1
         val shown = CatOrder.sorted(area, providerNames(area))
         val rows = ArrayList<String>()
         if (area == CatOrder.LIVE) {
-            HiddenCats.init(c); CatFavs.init(c)
-            val hidden = HiddenCats.list.toSet()
+            HiddenCats.init(c); CatFavs.init(c); IgnoredGroups.init(c)
+            val hidden = HiddenCats.list.toSet() + shown.filter { IgnoredGroups.has(IgnoredGroups.groupKey(Kind.LIVE, it)) }
             for (gen in LiveGenre.ALL) rows.add("{\"g\":" + RemoteLogic.q(gen.key) + ",\"l\":" + RemoteLogic.q(Lang.tr(gen.label)) + ",\"gen\":true,\"h\":" + (gen.key in hidden) + "}")
             val favs = CatFavs.list.toSet()
-            for (g in shown) rows.add("{\"g\":" + RemoteLogic.q(g) + ",\"n\":" + (counts[g] ?: 0) + ",\"h\":" + (g in hidden) + ",\"f\":" + (g in favs) + "}")
+            for (g in shown) rows.add("{\"g\":" + RemoteLogic.q(g) + ",\"n\":" + (counts[g] ?: 0) + ",\"h\":" + (g in hidden) + ",\"f\":" + (g in favs) + prefixJson(g) + "}")
         } else {
             IgnoredGroups.init(c)
-            for (g in shown) rows.add("{\"g\":" + RemoteLogic.q(g) + ",\"n\":" + (counts[g] ?: 0) + ",\"h\":" + IgnoredGroups.has(IgnoredGroups.groupKey(kind, g)) + "}")
+            for (g in shown) rows.add("{\"g\":" + RemoteLogic.q(g) + ",\"n\":" + (counts[g] ?: 0) + ",\"h\":" + IgnoredGroups.has(IgnoredGroups.groupKey(kind, g)) + prefixJson(g) + "}")
         }
         return "{\"mode\":" + CatOrder.mode(area) + ",\"c\":" + RemoteLogic.arr(rows) + "}"
     }
+
+    /** Country prefix of a category for the portal's "only show these countries" (B-024), as an extra JSON field. */
+    private fun prefixJson(g: String): String = PortalLogic.prefixOf(g)?.let { ",\"p\":" + RemoteLogic.q(it) }.orEmpty()
 
     private fun teamsOf(l: SportData.League): List<SportData.Team> = runBlocking(Dispatchers.IO) {
         runCatching { withTimeoutOrNull(15_000) { SportStandings.fetch(l) } }.getOrNull().orEmpty()

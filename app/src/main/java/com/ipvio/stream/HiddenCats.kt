@@ -20,4 +20,10 @@ object HiddenCats {
     fun hide(c: Context, name: String) { init(c); if (name !in list) list.add(name); save(c) }
     fun show(c: Context, name: String) { init(c); list.remove(name); save(c) }
     fun showAll(c: Context) { init(c); list.clear(); save(c) }
+    /** Hide or show many categories with one save (portal bulk action, B-024). */
+    fun setMany(c: Context, names: Collection<String>, hide: Boolean) {
+        init(c)
+        if (hide) { val have = list.toHashSet(); list.addAll(names.filter { have.add(it) }) } else list.removeAll(names.toSet())
+        save(c)
+    }
 }

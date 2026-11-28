@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.5.5 (versionCode 21)
+- Management portal in the browser (laptop or phone): the phone card on the TV ("Manage with your phone or laptop") now opens one page with Playlists, Categories, Channels, Favourites and Portal. New: hide or show many categories or channels at once, "Only show these countries" + "Hide the rest", drag categories and favourite channels into a new order, "Test first" / "Check account" (account status, end date and allowed connections, checked from the TV), a star per channel for favourites. The old phone page stays under "Remote" (`/r`), the old playlist page under "More options" (`/add`) (B-024)
+- Portal: a Live TV category hidden from the portal or the phone page now leaves All channels, the genre rows and search as well (ignore filter `g:LIVE|…`, like Settings > Genres & categories); before, it only left the category list. Hidden categories stay listed on the portal so they can be shown again; adult categories stay out of the portal while the parental filter is on (also for the channel list of B-023, which listed them before)
+- Portal setting "Reachable while the app is open" (off by default): the portal starts with the app and keeps one 6-digit code. Works while TVMS Player is on screen; Android pauses apps in the background. The code is stored in `tvms_portal` and is not part of backups
+- Tested in the Google TV emulator with a real playlist of 54,775 channels and 837 categories. Not tested on a real device
+
 ## 1.5.4 (versionCode 20)
 - Live TV: hide and rename single channels. Long OK on a channel > "Rename channel …" / "Hide channel"; bring them back under Settings > Genres & categories > "Hidden channels". The phone page has "Hide and rename channels" and a "Channels" button per Live TV category. Renamed channels keep their TV guide; both are kept in backups (B-023). Tested in the emulator only
 - Internal: the GitHub "Release" workflow no longer runs on every push to main (it failed because releases are published from the maintainer's machine and no signing secrets are on GitHub); it can be started by hand and checks this fork's own signing certificate

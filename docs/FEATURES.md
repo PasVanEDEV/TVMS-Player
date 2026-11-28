@@ -43,6 +43,7 @@ This file is the contract for what the app must keep doing. A feature is removed
 | Manual order of favorites | `FavOrderLogic.kt`, `FavReorder.kt` | yes | no | T-014 and T-018 |
 | Hide categories, ignore groups, language filter | `HiddenCats.kt`, `IgnoredGroups.kt`, `LangFilter.kt` | yes | unknown | |
 | Private categories | `PrivateLogic.kt`, `PrivateCats.kt` | yes | no | T-028 |
+| Management portal in the browser (bulk hide, countries, drag order, account check, fixed code) | `PortalPage.kt`, `PortalLogic.kt`, `RemotePortal.kt`, `PhoneImport.kt`, `RemoteMore.kt` | yes | emulator | B-024 (TVMS). Setting in `tvms_portal` (not in backups) |
 | Hide and rename single live channels (TV and phone page) | `ChannelEdits.kt`, `IgnoredGroups.kt`, `LiveTab.kt`, `RemoteMore.kt` | yes | emulator | B-023 (TVMS). Hidden = ignore key `c:LIVE|id`; names in `ipvio_chnames` |
 | Genres and categories settings (tabs) | `SettingsHub.kt`, `CategoriesScreen.kt` | yes | no | 1.4.8 |
 | Search and voice search | `SearchScreen.kt`, `SearchLogic.kt`, `VoiceSearch.kt` | yes | unknown | |
