@@ -1,11 +1,11 @@
-Last update: 2026-11-28 (TVMS Player 1.5.7). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-28 (TVMS Player 1.5.8). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
 ## Current state (2026-11-28)
 
-- Released: **1.5.7** (versionCode 23) on `PasVanEDEV/TVMS-Player`, installed by the maintainer on the Google TV
-  Streamer up to 1.5.6 (1.5.7 offered). All work is on `main`, pushed; working tree clean.
+- Released: **1.5.8** (versionCode 24) on `PasVanEDEV/TVMS-Player`, with the portal settings page (B-028); `update.json`
+  carries `notes` again. The maintainer had 1.5.7 offered on the Google TV Streamer. All work is on `main`, pushed; working tree clean.
 - Done today (TVMS fork): own name, logo and update channel; English/Dutch default (B-025); management portal (B-024)
   with bulk hide, "only these countries", drag order, account check, fixed code; hide and rename channels (B-023);
   subscription end warning and connection limit dialog (B-026); TV guide link and own logo per channel (B-027);
@@ -14,13 +14,9 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
   with the maintainer's real playlist (24,423 channels after the language default) and guide. Not tested on the real TV
   unless stated in the register.
 - Open items, by priority:
-  1. Portal: more app settings (player, subtitles and audio languages, guide, start, parental control) – step 3 of the
-     portal plan.
   2. Upload a logo file from the laptop (now only a picture address).
   3. Guide reload path of B-027 (guide channel not kept yet) not seen in a test.
   4. Refactoring U-4b to U-4e (`LiveTab`, `HomeScreen`, `PlaylistStore`, `PlayerScreen`) – each as its own step.
-  5. `update.json` of 1.5.4 to 1.5.7 has no `notes` (the update dialog shows no highlights); add them from 1.5.8 on
-     (CLAUDE.md section 16, step 5).
 - The maintainer may rename the project folder to `~/Documents/TVMS-Player`; Claude Code memory then has to be copied
   to the new project folder (`~/.claude/projects/-Users-pascalveijden-Documents-TVMS-Player/memory`).
 
