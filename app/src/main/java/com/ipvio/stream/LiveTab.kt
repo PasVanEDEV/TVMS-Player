@@ -150,6 +150,12 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
     var query by remember { mutableStateOf("") }
     var showMulti by remember { mutableStateOf(false) }
     if (showMulti) MultiViewScreen(live) { showMulti = false }
+    // B-026: a subscription with one connection cannot play several channels at once: explain first
+    var askMulti by remember { mutableStateOf(false) }
+    // Opened a moment after the OK press, so the release of the key does not reach the new screen (it closed it at once)
+    var multiSoon by remember { mutableStateOf(false) }
+    LaunchedEffect(multiSoon) { if (multiSoon) { kotlinx.coroutines.delay(300); multiSoon = false; showMulti = true } }
+    if (askMulti) ConnectionLimitDialog(onOpen = { askMulti = false; multiSoon = true }, onCancel = { askMulti = false })
     val searchReq = remember { FocusRequester() }
     // First key of the on-screen keyboard shown in the search (right side)
     val kbFirst = remember { FocusRequester() }
@@ -355,7 +361,7 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
                         return@itemsIndexed
                     }
                     if (n == "MULTI") {
-                        CatRow(Lang.tr("Mehrfachansicht"), -1, false, Modifier, onFocus = { catFocusIdx = i }, onRight = { enterChannels() }, onFav = {}, icon = AIcon.Layers, raw = true) { showMulti = true }
+                        CatRow(Lang.tr("Mehrfachansicht"), -1, false, Modifier, onFocus = { catFocusIdx = i }, onRight = { enterChannels() }, onFav = {}, icon = AIcon.Layers, raw = true) { if (AccountWatch.allows(2)) showMulti = true else askMulti = true }
                         return@itemsIndexed
                     }
                     if (n == "SEARCH") {

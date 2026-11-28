@@ -1,7 +1,6 @@
 package com.ipvio.stream
 
 import android.content.Context
-import okhttp3.Request
 import java.security.SecureRandom
 
 /**
@@ -10,8 +9,6 @@ import java.security.SecureRandom
  */
 internal object RemotePortal {
     val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset")
-
-    private val client by lazy { Net.withTimeouts(10, 20) }
 
     fun handle(name: String, q: Map<String, String>, c: Context, post: (() -> Unit) -> Unit, onMain: (() -> Boolean) -> Boolean): String? = when (name) {
         // Hide or show many categories at once: a = area, h = 1/0, g = names, one per line
@@ -56,7 +53,7 @@ internal object RemotePortal {
             val i = q["i"]?.toIntOrNull() ?: -1
             val pl = PlaylistStore.lists.getOrNull(i)
             val acct = pl?.let { XtreamLogic.fromUrl(it.url) }
-            if (pl == null) null else if (acct == null) "{\"na\":true}" else check(acct, PlaylistStore.userAgent(c, pl.url))
+            if (pl == null) null else if (acct == null) "{\"na\":true}" else check(acct, PlaylistStore.userAgent(c, pl.url), c, pl.url)
         }
         "portal" -> "{\"always\":" + PortalPrefs.always + ",\"code\":" + RemoteLogic.q(if (PortalPrefs.always) PortalPrefs.code else "") + "}"
         "portalset" -> {
@@ -69,15 +66,12 @@ internal object RemotePortal {
         else -> null
     }
 
-    private fun check(acct: XtreamLogic.Acct, ua: String): String {
-        return try {
-            client.newCall(Request.Builder().url(XtreamLogic.api(acct)).header("User-Agent", ua).header("Accept", "*/*").build()).execute().use { r ->
-                if (!r.isSuccessful) PortalLogic.errorJson(r.code)
-                else PortalLogic.account(r.body?.string().orEmpty().take(64 * 1024))?.let { PortalLogic.accountJson(it) } ?: PortalLogic.errorJson(-1)
-            }
-        } catch (e: Exception) {
-            PortalLogic.errorJson(0)
-        }
+    /** Account check as JSON for the portal; a result for a saved playlist is stored for the end warning (B-026). */
+    private fun check(acct: XtreamLogic.Acct, ua: String, c: Context? = null, url: String? = null): String {
+        val (a, code) = AccountWatch.query(acct, ua)
+        if (a == null) return PortalLogic.errorJson(code)
+        if (c != null && url != null) AccountWatch.store(c, url, a)
+        return PortalLogic.accountJson(a)
     }
 }
 

@@ -205,6 +205,8 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
     var showChannels by remember { mutableStateOf(false) }
     // Second stream (round 22): live player with a second picture; splitMode 0 = picture-in-picture, 1 = split
     var second by remember { mutableStateOf<Item?>(null) }
+    var askSecond by remember { mutableStateOf(false) }
+    var secondSoon by remember { mutableStateOf(false) }
     var pickSecond by remember { mutableStateOf(false) }
     // Quick access to the score overlay (switch off, corner, arrangement) without leaving the stream
     var scoreDlg by remember { mutableStateOf(false) }
@@ -1216,6 +1218,9 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
             modifier = if (dualSplit) Modifier.align(Alignment.CenterStart).fillMaxHeight().fillMaxWidth(0.5f) else videoMod
         )
         if (scoreDlg) ScoreOverlayDialog { scoreDlg = false }
+        if (askSecond) ConnectionLimitDialog(onOpen = { askSecond = false; secondSoon = true }, onCancel = { askSecond = false })
+        // Opened a moment after the OK press, so the release of the key does not pick a channel in the list
+        LaunchedEffect(secondSoon) { if (secondSoon) { kotlinx.coroutines.delay(300); secondSoon = false; pickSecond = true; controls = false; openChannels() } }
         second?.let { s2 ->
             SecondStream(
                 s2, dualSplit, audioOnSecond,
@@ -1536,7 +1541,10 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
                                 }
                                 // Second stream (round 22): without a second picture channel selection, otherwise the menu with arrangement, audio and swap
                                 PlayerButtonsLogic.SECOND -> PRoundButton(firstMod(id), label = "Zusatzbild", onLabel = setLabel, onClick = {
-                                    if (second == null) { pickSecond = true; controls = false; openChannels() } else openPanel(Panel.MENU)
+                                    if (second == null) {
+                                        // B-026: one connection only: explain first ("Open anyway" continues)
+                                        if (AccountWatch.allows(2)) { pickSecond = true; controls = false; openChannels() } else askSecond = true
+                                    } else openPanel(Panel.MENU)
                                 }) {
                                     AppIcon(AIcon.Layers, it, size = 26.dp)
                                 }

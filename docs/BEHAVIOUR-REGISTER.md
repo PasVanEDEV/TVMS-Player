@@ -222,3 +222,14 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `if (LangFilter.hidden.isEmpty() && !LangFilter.defaultApplied) {` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
 - Test steps: update over a version with all languages loaded: after the start Live TV > All channels drops to the English, Dutch and untagged channels. Settings > Genres & categories > Content languages shows only English and Dutch (and "no tag") switched on. Switch on another language: it stays on after a restart.
 - Status: logic tested (`DefaultLanguagesTest`); tested in the Google TV emulator (API 34) with a real playlist. Not tested on a real device.
+
+### B-026 Subscription end warning, connection limit, update address fallback
+
+- Expected: for an Xtream playlist the app reads end date and allowed connections (player_api.php) at start, at most every 12 hours. Within 7 days of the end, or after it, a dialog "Subscription ends soon" / "Subscription has ended" appears once a day (OK or Back: not again that day). With one allowed connection, "Multi view" (Live TV) and "Extra picture" (player) show "Your subscription allows 1 connection" with "Cancel" (focused) and "Open anyway"; a failed extra picture tile names the limit. The portal lists the end per playlist. A custom update address that fails falls back to the built-in source with a hint; an APK link is cleared.
+- Marker: `fun shouldWarn(exp: Long, nowSec: Long, lastWarnDay: Long): Boolean {` in `app/src/main/java/com/ipvio/stream/AccountLogic.kt`
+- Marker: `runCatching { AccountWatch.refresh(ctx) }` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
+- Marker: `if (AccountWatch.allows(2)) showMulti = true else askMulti = true` in `app/src/main/java/com/ipvio/stream/LiveTab.kt`
+- Marker: `if (AccountWatch.allows(2)) { pickSecond = true; controls = false; openChannels() } else askSecond = true` in `app/src/main/java/com/ipvio/stream/PlayerScreen.kt`
+- Marker: `if (UpdateLogic.isApkLink(u)) setUrl(c, "")` in `app/src/main/java/com/ipvio/stream/AppUpdate.kt`
+- Test steps: with a subscription ending within 7 days: start the app, the warning appears; OK, restart: not again today. Live TV > Multi view with a 1-connection account: the dialog; Right + OK on "Open anyway" opens multi view. Player > Extra picture: the same dialog. Settings > About > App update: enter the APK link as update address, "Check for updates now": the update is found and the hint appears, the field is empty.
+- Status: logic tested (`AccountLogicTest`); warning, multi view dialog (remote keys) and portal end date tested in the Google TV emulator with a real account. Extra picture dialog and update fallback not run on a device.

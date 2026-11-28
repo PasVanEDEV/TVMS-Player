@@ -45,6 +45,8 @@ object PortalPage {
         "accOk" to ("Login in Ordnung" to "Login accepted"),
         "accBad" to ("Login abgelehnt" to "Login refused"),
         "until" to ("Gültig bis" to "Valid until"),
+        "endsIn" to ("Endet in {0} Tagen" to "Ends in {0} days"),
+        "ended" to ("Abo abgelaufen" to "Subscription has ended"),
         "conns" to ("Verbindungen" to "Connections"),
         "inUse" to ("in Gebrauch" to "in use"),
         "trial" to ("Testkonto" to "Trial account"),
@@ -179,6 +181,7 @@ input[type=text],input[type=search],input[type=password],input[type=url],select{
 .pill.ok{background:#2ee59d22;color:var(--accent)}
 .pill.warn{background:#ffc85722;color:var(--gold)}
 .pill.bad{background:#ff6b6b1f;color:var(--danger)}
+.pill{background:var(--field);color:var(--mid)}
 .hint{font-size:13px;color:var(--muted);margin-top:10px}
 .result{margin-top:14px;border-radius:10px;padding:12px 14px;background:var(--field);font-size:14px}
 .result b{display:block;margin-bottom:2px}
@@ -344,8 +347,12 @@ E('plAddBtn').onclick=function(){var body='code='+encodeURIComponent(code);
  fetch('/send',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body}).then(function(r){
   if(r.status==403||r.status==429){gate(r.status==429?L.locked:L.badCode);return}
   if(!r.ok)throw r.status;toast(L.loading);E('pw').value='';setTimeout(loadPl,1500)}).catch(fail)};
+function endPill(e){if(!e)return '';var d=Math.ceil((e-Date.now()/1000)/86400);
+ if(d<=0)return '<span class="pill bad">'+esc(L.ended)+'</span>';
+ if(d<=7)return '<span class="pill warn">'+esc(L.endsIn.replace('{0}',d))+'</span>';
+ return '<span class="pill">'+esc(L.until)+' '+esc(new Date(e*1000).toLocaleDateString())+'</span>'}
 function loadPl(){api('pls').then(function(l){
- E('plList').innerHTML=l.length?l.map(function(p){return '<div class="pl" data-i="'+p.i+'"><div class="meta"><b>'+esc(p.n)+'</b><small>'+esc(p.h)+'</small></div>'+
+ E('plList').innerHTML=l.length?l.map(function(p){return '<div class="pl" data-i="'+p.i+'"><div class="meta"><b>'+esc(p.n)+'</b><small>'+esc(p.h)+'</small></div>'+endPill(p.e)+
   (p.a?'<span class="pill ok">'+esc(L.active)+'</span>':'<button class="lnk blue" data-a="use">'+esc(L.use)+'</button>')+
   '<button class="lnk" data-a="info">'+esc(L.check)+'</button><button class="lnk" data-a="ren">'+esc(L.rename)+'</button><button class="lnk" data-a="del">'+esc(L.remove)+'</button><div class="acc" style="flex-basis:100%"></div></div>'}).join(''):'<div class="empty">—</div>'
 }).catch(fail)}

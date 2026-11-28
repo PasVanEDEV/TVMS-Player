@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.5.6 (versionCode 22)
+- Subscription end: for an Xtream playlist the app asks the provider at most every 12 hours for the end of the subscription and the allowed connections (stored in `tvms_account`, not in backups). From 7 days before the end, and after it ended, a message on the TV says so, once a day ("Subscription ends soon" / "Subscription has ended"). The portal shows the end per playlist (B-026)
+- Connection limit: with a subscription that allows one connection, "Multi view" and the player's "Extra picture" first explain why extra pictures stay black ("Cancel" / "Open anyway"); a failed extra picture says the subscription allows only one connection (B-026)
+- Updates: a custom update address that does not give an update file (for example the APK link itself) no longer blocks updates: the app uses the built-in address and says so under Settings > About > App update; an APK link is cleared (B-026)
+- Tested in the Google TV emulator with a real account (end in 4 days, 1 connection). Not tested on a real device
+
 ## 1.5.5 (versionCode 21)
 - Languages: a playlist now loads only English and Dutch titles by default (plus titles without a language tag, and the adult bucket, which stays with parental control). Applied once: on the first load, or on the next start for a playlist that is already stored, also when "all languages" was chosen before. Change it under Settings > Genres & categories > "Content languages". A playlist without English or Dutch titles still loads everything. The language question of very large playlists preselects English and Dutch (B-025). Tested in the emulator: 54,775 → 24,423 channels
 - Management portal in the browser (laptop or phone): the phone card on the TV ("Manage with your phone or laptop") now opens one page with Playlists, Categories, Channels, Favourites and Portal. New: hide or show many categories or channels at once, "Only show these countries" + "Hide the rest", drag categories and favourite channels into a new order, "Test first" / "Check account" (account status, end date and allowed connections, checked from the TV), a star per channel for favourites. The old phone page stays under "Remote" (`/r`), the old playlist page under "More options" (`/add`) (B-024)

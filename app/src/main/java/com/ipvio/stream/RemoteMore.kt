@@ -24,7 +24,9 @@ internal object RemoteMore {
         "pls" -> {
             val act = PlaylistStore.active
             RemoteLogic.arr(PlaylistStore.lists.toList().mapIndexed { i, pl ->
-                "{\"i\":$i,\"n\":" + RemoteLogic.q(pl.name) + ",\"h\":" + RemoteLogic.q(PlaylistStore.hostOf(pl.url)) + ",\"a\":" + (i == act) + "}"
+                // B-026: "e" = stored end of the subscription (epoch seconds), 0 = unknown
+                "{\"i\":$i,\"n\":" + RemoteLogic.q(pl.name) + ",\"h\":" + RemoteLogic.q(PlaylistStore.hostOf(pl.url)) + ",\"a\":" + (i == act) +
+                    ",\"e\":" + (AccountWatch.stored(c, pl.url)?.expires ?: 0L) + "}"
             })
         }
         "plmain" -> {

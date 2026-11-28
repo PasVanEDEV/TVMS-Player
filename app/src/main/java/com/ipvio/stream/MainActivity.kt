@@ -184,6 +184,8 @@ fun App(pick: Boolean = false) {
         }
         // New version available: dialog with one button (above every screen)
         UpdatePromptHost()
+        // B-026: the subscription ends within 7 days or has ended (once a day)
+        AccountWarningHost()
         // Provider certificate does not match its address: ask once per host before an unencrypted connection (#69)
         TlsConsentDialog()
         // #95: keep the screen awake while the app is open, if the user switched it on (default off)
@@ -283,6 +285,8 @@ private fun AppContent() {
     LaunchedEffect(Unit) {
         delay(3_000)   // only after the start, the playlist takes priority
         runCatching { AppUpdate.startCheck(ctx) }
+        // B-026: subscription end and connection limit of the active Xtream login (at most every 12 hours)
+        runCatching { AccountWatch.refresh(ctx) }
     }
 
     LaunchedEffect(Unit) {

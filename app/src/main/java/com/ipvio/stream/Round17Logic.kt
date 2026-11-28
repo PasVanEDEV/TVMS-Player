@@ -14,6 +14,9 @@ object TechText {
 
 /** Pure rules of the app update (tested). */
 object UpdateLogic {
+    /** B-026: an address that points at an APK file (never an update description). */
+    fun isApkLink(u: String): Boolean = u.trim().substringBefore('?').substringBefore('#').lowercase().endsWith(".apk")
+
     fun isNewer(current: Long, remote: Long): Boolean = remote > current
 
     /** Numbers of a version string: "v1.2.3" → [1, 2, 3], "1.1-beta" → [1, 1]. */

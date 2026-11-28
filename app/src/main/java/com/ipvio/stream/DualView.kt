@@ -139,6 +139,8 @@ internal fun secondStreamTip(e: PlaybackException): String {
     val http = (e.cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode ?: 0
     return when {
         http == 404 || http == 410 -> "Dieser Sender ist beim Anbieter gerade nicht erreichbar. Probiere einen anderen."
+        // B-026: the account check knows the limit
+        !AccountWatch.allows(2) -> "Dein Abo erlaubt nur eine Verbindung gleichzeitig, deshalb geht kein weiteres Bild. Frage deinen Anbieter nach einem Zugang mit mehr Verbindungen."
         http in 400..599 -> "Dein Anbieter erlaubt vermutlich nur eine Verbindung gleichzeitig. Frage nach einem Zugang mit mehr Verbindungen."
         e.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED || e.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
             "Die Verbindung ist zu langsam oder wurde abgelehnt. Ein Sender in niedrigerer Qualität hilft oft."

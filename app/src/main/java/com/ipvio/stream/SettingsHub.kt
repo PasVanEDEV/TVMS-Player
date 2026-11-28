@@ -1825,8 +1825,11 @@ private fun UpdateSection(ctx: Context) {
         }
     }
     StatusLine(status, color = Muted)
+    // B-026: the custom address failed; the built-in one was used (an APK link was cleared)
+    if (AppUpdate.customBroken) StatusLine("Die eingetragene Update-Adresse liefert keine Update-Datei. Die App nutzt stattdessen die eingebaute Adresse.", color = Accent2)
     Hint("Updates kommen von der Projektseite auf GitHub. Deine Playlists, Favoriten, der Verlauf und die Einstellungen bleiben bei einem Update erhalten. Android fragt vor der Installation einmal nach.")
     var url by remember { mutableStateOf(AppUpdate.url(ctx).takeIf { it != AppUpdate.DEFAULT_URL }.orEmpty()) }
+    LaunchedEffect(AppUpdate.customBroken) { url = AppUpdate.url(ctx).takeIf { it != AppUpdate.DEFAULT_URL }.orEmpty() }
     Field(url, { url = it; AppUpdate.setUrl(ctx, it) }, "Eigene Update-Adresse (leer = GitHub)")
 }
 

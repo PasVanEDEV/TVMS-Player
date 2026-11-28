@@ -79,22 +79,39 @@ object AppUpdate {
         runCatching {
             val u = url(c)
             if (u.isBlank()) error("Keine Update-Adresse eingetragen")
-            // Built-in source: update.json first, the GitHub API if that fails for any reason (no asset yet, bad file, no network).
-            // Custom address: only that address, as before.
-            val res = if (u == DEFAULT_URL) {
+            // Built-in source: see [builtIn]. Custom address: that address; if it fails, the built-in source (B-026).
+            val res = if (u == DEFAULT_URL) builtIn(c) else {
+                customBroken = false
                 try {
-                    fetch(c, PRIMARY_URL, strict = true)
+                    fetch(c, u, strict = false)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    fetch(c, DEFAULT_URL, strict = false)
+                    // B-026: a wrong custom address (for example the APK link itself) must not block updates:
+                    // use the built-in source and say so in the settings. An APK link is cleared, it can never be right.
+                    if (UpdateLogic.isApkLink(u)) setUrl(c, "")
+                    customBroken = true
+                    builtIn(c)
                 }
-            } else fetch(c, u, strict = false)
+            }
             prefs(c).edit().putLong("last", System.currentTimeMillis()).apply()
             available = res
             remember(c, res)
             res
         }
+    }
+
+    /** The custom update address failed and the built-in one was used instead (hint in the settings, B-026). */
+    var customBroken by mutableStateOf(false)
+        private set
+
+    /** Built-in source: update.json first, the GitHub API if that fails for any reason (no asset yet, bad file, no network). */
+    private fun builtIn(c: Context): UpdateInfo? = try {
+        fetch(c, PRIMARY_URL, strict = true)
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        fetch(c, DEFAULT_URL, strict = false)
     }
 
     /** One request to [u]; returns null if the installed version is current. [strict] = the file must carry a SHA-256. */
