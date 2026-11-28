@@ -119,7 +119,11 @@ object AccountWatch {
 @Composable
 fun AccountWarningHost() {
     val ctx = LocalContext.current
-    if (!AccountWatch.warnNow || (AppUpdate.available != null && !AppUpdate.promptDismissed)) return
+    // Not over a running stream (e.g. "Play last channel on start"): wait until nothing plays. AppNav.playing is no
+    // Compose state, so it is looked at every 2 seconds while a warning is due.
+    var idle by remember { mutableStateOf(!AppNav.playing) }
+    LaunchedEffect(AccountWatch.warnNow) { while (AccountWatch.warnNow) { idle = !AppNav.playing; delay(2_000) } }
+    if (!AccountWatch.warnNow || !idle || (AppUpdate.available != null && !AppUpdate.promptDismissed)) return
     val exp = AccountWatch.expires
     val now = System.currentTimeMillis() / 1000
     val left = AccountLogic.daysLeft(exp, now) ?: return

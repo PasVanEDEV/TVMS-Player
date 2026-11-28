@@ -21,8 +21,6 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
   4. Refactoring U-4b to U-4e (`LiveTab`, `HomeScreen`, `PlaylistStore`, `PlayerScreen`) – each as its own step.
   5. `update.json` of 1.5.4 to 1.5.7 has no `notes` (the update dialog shows no highlights); add them from 1.5.8 on
      (CLAUDE.md section 16, step 5).
-  6. Settings text "Once a day" for the automatic update check is not accurate (it checks at every start, at most every
-     10 minutes).
 - The maintainer may rename the project folder to `~/Documents/TVMS-Player`; Claude Code memory then has to be copied
   to the new project folder (`~/.claude/projects/-Users-pascalveijden-Documents-TVMS-Player/memory`).
 

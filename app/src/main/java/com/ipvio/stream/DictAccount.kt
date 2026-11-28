@@ -15,6 +15,7 @@ Trotzdem öffnen¦Open anyway¦Yine de aç¦Ipak otvori¦Ipak otvori¦Ipak otvor
 Dein Abo erlaubt nur eine Verbindung gleichzeitig, deshalb geht kein weiteres Bild. Frage deinen Anbieter nach einem Zugang mit mehr Verbindungen.¦Your subscription allows only one connection at a time, so no extra picture is possible. Ask your provider for an account with more connections.¦Aboneliğiniz aynı anda yalnızca bir bağlantıya izin veriyor, bu yüzden ek görüntü mümkün değil. Sağlayıcınızdan daha fazla bağlantılı bir hesap isteyin.¦Tvoja pretplata dopušta samo jednu vezu odjednom, pa dodatna slika nije moguća. Traži od pružatelja pristup s više veza.¦Tvoja pretplata dopušta samo jednu vezu odjednom, pa dodatna slika nije moguća. Traži od pružatelja pristup s više veza.¦Tvoja pretplata dozvoljava samo jednu vezu odjednom, pa dodatna slika nije moguća. Traži od provajdera pristup sa više veza.¦Tu suscripción solo permite una conexión a la vez, así que no es posible una imagen extra. Pide a tu proveedor una cuenta con más conexiones.¦Votre abonnement n'autorise qu'une connexion à la fois, donc aucune image supplémentaire n'est possible. Demandez à votre fournisseur un accès avec plus de connexions.¦Il tuo abbonamento consente una sola connessione alla volta, quindi non è possibile un'immagine extra. Chiedi al fornitore un accesso con più connessioni.
 Die eingetragene Update-Adresse liefert keine Update-Datei. Die App nutzt stattdessen die eingebaute Adresse.¦The update address you entered does not give an update file. The app uses the built-in address instead.¦Girdiğiniz güncelleme adresi bir güncelleme dosyası vermiyor. Uygulama bunun yerine yerleşik adresi kullanıyor.¦Unesena adresa za ažuriranje ne daje datoteku ažuriranja. Aplikacija umjesto toga koristi ugrađenu adresu.¦Unesena adresa za ažuriranje ne daje datoteku ažuriranja. Aplikacija umjesto toga koristi ugrađenu adresu.¦Uneta adresa za ažuriranje ne daje fajl ažuriranja. Aplikacija umesto toga koristi ugrađenu adresu.¦La dirección de actualización que introdujiste no da un archivo de actualización. La app usa la dirección integrada.¦L'adresse de mise à jour saisie ne fournit pas de fichier de mise à jour. L'app utilise l'adresse intégrée à la place.¦L'indirizzo di aggiornamento inserito non fornisce un file di aggiornamento. L'app usa invece l'indirizzo integrato.
 Endet in {0} Tagen¦Ends in {0} days¦{0} gün içinde bitiyor¦Ističe za {0} dana¦Istječe za {0} dana¦Ističe za {0} dana¦Termina en {0} días¦Se termine dans {0} jours¦Scade tra {0} giorni
+Bei jedem Start der App, höchstens alle 10 Minuten. Ein neues Update erscheint in der Glocke oben rechts.¦At every start of the app, at most every 10 minutes. A new update appears in the bell at the top right.¦Uygulamanın her başlangıcında, en fazla 10 dakikada bir. Yeni güncelleme sağ üstteki zilde görünür.¦Pri svakom pokretanju aplikacije, najviše svakih 10 minuta. Novo ažuriranje pojavljuje se u zvonu gore desno.¦Pri svakom pokretanju aplikacije, najviše svakih 10 minuta. Novo ažuriranje pojavljuje se u zvonu gore desno.¦Pri svakom pokretanju aplikacije, najviše na svakih 10 minuta. Novo ažuriranje se pojavljuje u zvonu gore desno.¦En cada inicio de la app, como mucho cada 10 minutos. Una actualización nueva aparece en la campana de arriba a la derecha.¦À chaque démarrage de l'app, au plus toutes les 10 minutes. Une nouvelle mise à jour apparaît dans la cloche en haut à droite.¦A ogni avvio dell'app, al massimo ogni 10 minuti. Un nuovo aggiornamento compare nella campanella in alto a destra.
 """
 
 val DictAccountNl = """
@@ -29,6 +30,7 @@ Trotzdem öffnen¦Toch openen
 Dein Abo erlaubt nur eine Verbindung gleichzeitig, deshalb geht kein weiteres Bild. Frage deinen Anbieter nach einem Zugang mit mehr Verbindungen.¦Je abonnement staat maar één verbinding tegelijk toe, dus een extra beeld kan niet. Vraag je aanbieder om een abonnement met meer verbindingen.
 Die eingetragene Update-Adresse liefert keine Update-Datei. Die App nutzt stattdessen die eingebaute Adresse.¦Het ingevulde update-adres levert geen updatebestand. De app gebruikt in plaats daarvan het ingebouwde adres.
 Endet in {0} Tagen¦Loopt af over {0} dagen
+Bei jedem Start der App, höchstens alle 10 Minuten. Ein neues Update erscheint in der Glocke oben rechts.¦Bij elke start van de app, hooguit elke 10 minuten. Een nieuwe update verschijnt in de bel rechtsboven.
 """
 
 val DictAccountAr = """
@@ -43,6 +45,7 @@ Trotzdem öffnen¦فتح على أي حال
 Dein Abo erlaubt nur eine Verbindung gleichzeitig, deshalb geht kein weiteres Bild. Frage deinen Anbieter nach einem Zugang mit mehr Verbindungen.¦اشتراكك يسمح باتصال واحد فقط في الوقت نفسه، لذلك لا يمكن عرض صورة إضافية. اطلب من مزودك حسابًا بعدد اتصالات أكبر.
 Die eingetragene Update-Adresse liefert keine Update-Datei. Die App nutzt stattdessen die eingebaute Adresse.¦عنوان التحديث المُدخل لا يوفر ملف تحديث. يستخدم التطبيق العنوان المدمج بدلًا منه.
 Endet in {0} Tagen¦ينتهي بعد {0} أيام
+Bei jedem Start der App, höchstens alle 10 Minuten. Ein neues Update erscheint in der Glocke oben rechts.¦عند كل تشغيل للتطبيق، مرة كل 10 دقائق على الأكثر. يظهر التحديث الجديد في الجرس أعلى اليمين.
 """
 
 val DictAccountPl = """
@@ -57,6 +60,7 @@ Trotzdem öffnen¦Otwórz mimo to
 Dein Abo erlaubt nur eine Verbindung gleichzeitig, deshalb geht kein weiteres Bild. Frage deinen Anbieter nach einem Zugang mit mehr Verbindungen.¦Twoja subskrypcja pozwala tylko na jedno połączenie naraz, więc dodatkowy obraz nie jest możliwy. Poproś dostawcę o dostęp z większą liczbą połączeń.
 Die eingetragene Update-Adresse liefert keine Update-Datei. Die App nutzt stattdessen die eingebaute Adresse.¦Wpisany adres aktualizacji nie zwraca pliku aktualizacji. Aplikacja używa zamiast tego wbudowanego adresu.
 Endet in {0} Tagen¦Wygasa za {0} dni
+Bei jedem Start der App, höchstens alle 10 Minuten. Ein neues Update erscheint in der Glocke oben rechts.¦Przy każdym uruchomieniu aplikacji, najwyżej co 10 minut. Nowa aktualizacja pojawia się w dzwonku w prawym górnym rogu.
 """
 
 val DictAccountZh = """
@@ -71,6 +75,7 @@ Trotzdem öffnen¦仍然打开
 Dein Abo erlaubt nur eine Verbindung gleichzeitig, deshalb geht kein weiteres Bild. Frage deinen Anbieter nach einem Zugang mit mehr Verbindungen.¦你的订阅同一时间只允许一个连接，因此无法显示附加画面。请向提供商申请更多连接的账户。
 Die eingetragene Update-Adresse liefert keine Update-Datei. Die App nutzt stattdessen die eingebaute Adresse.¦填写的更新地址没有提供更新文件。应用改用内置地址。
 Endet in {0} Tagen¦{0} 天后到期
+Bei jedem Start der App, höchstens alle 10 Minuten. Ein neues Update erscheint in der Glocke oben rechts.¦每次启动应用时检查，最多每 10 分钟一次。新的更新会显示在右上角的铃铛中。
 """
 
 val DictAccountPt = """
@@ -85,4 +90,5 @@ Trotzdem öffnen¦Abrir mesmo assim
 Dein Abo erlaubt nur eine Verbindung gleichzeitig, deshalb geht kein weiteres Bild. Frage deinen Anbieter nach einem Zugang mit mehr Verbindungen.¦A sua subscrição só permite uma ligação de cada vez, por isso não é possível uma imagem extra. Peça ao fornecedor um acesso com mais ligações.
 Die eingetragene Update-Adresse liefert keine Update-Datei. Die App nutzt stattdessen die eingebaute Adresse.¦O endereço de atualização indicado não fornece um ficheiro de atualização. A app usa o endereço integrado.
 Endet in {0} Tagen¦Termina daqui a {0} dias
+Bei jedem Start der App, höchstens alle 10 Minuten. Ein neues Update erscheint in der Glocke oben rechts.¦A cada início da app, no máximo a cada 10 minutos. Uma nova atualização aparece no sino no canto superior direito.
 """
