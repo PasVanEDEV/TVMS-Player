@@ -39,6 +39,9 @@ object SettingsReset {
             SettingsResetLogic.GENRES -> {
                 IgnoredGroups.init(ctx)
                 IgnoredGroups.clear(ctx)
+                // TVMS (B-023): own channel names back to the provider's names (hidden channels are ignore keys, cleared above)
+                ChannelNames.init(ctx)
+                ChannelNames.clear(ctx)
                 // Everything on again (maintainer, 23 Nov 2026): the categories hidden in the categories view and every
                 // content language too. Before, only the ignored groups were cleared, so hidden categories and switched-off
                 // languages stayed off and the reset looked like it did nothing. Private categories stay private.

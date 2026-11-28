@@ -144,6 +144,8 @@ add:'${js(t("Playlist hinzufügen", "Add playlist"))}',m3u:'${js(t("M3U-Link", "
 usr:'${js(t("Benutzername", "Username"))}',pw:'${js(t("Passwort", "Password"))}',send:'${js(t("An den Fernseher senden", "Send to TV"))}',sent:'${js(t("Gesendet. Der Fernseher lädt die Playlist.", "Sent. The TV is loading the playlist."))}',
 cLive:'${js(t("Live-TV-Kategorien", "Live TV categories"))}',cMov:'${js(t("Film-Kategorien", "Movie categories"))}',cSer:'${js(t("Serien-Kategorien", "Series categories"))}',genres:'${js(t("Genres", "Genres"))}',
 catHint:'${js(t("Die Pfeile verschieben eine Kategorie, „Ausblenden“ blendet sie aus, der Stern macht sie zum Favoriten (nur Live TV). Gilt sofort am Fernseher.", "The arrows move a category, “Hide” hides it, the star makes it a favorite (Live TV only). Applies on the TV right away."))}',
+chans:'${js(t("Sender", "Channels"))}',chMan:'${js(t("Sender ausblenden und umbenennen", "Hide and rename channels"))}',chSearch:'${js(t("Sender suchen", "Search channels"))}',
+chHint:'${js(t("Suche einen Sender oder öffne unter „Live-TV-Kategorien“ eine Kategorie. Ausgeblendete und umbenannte Sender stehen hier.", "Search for a channel or open a category under “Live TV categories”. Hidden and renamed channels are listed here."))}',orig:'${js(t("Originalname", "Original name"))}',
 up:'${js(t("Hoch", "Up"))}',down:'${js(t("Runter", "Down"))}',top:'${js(t("Anfang", "Top"))}',bottom:'${js(t("Ende", "Bottom"))}',hide:'${js(t("Ausblenden", "Hide"))}',showC:'${js(t("Einblenden", "Show"))}',
 adult:'${js(t("Jugendschutz", "Parental control"))}',adultOn:'${js(t("Inhalte für Erwachsene sind ausgeblendet.", "Adult content is hidden."))}',adultOff:'${js(t("Inhalte für Erwachsene werden angezeigt.", "Adult content is shown."))}',
 adultHide:'${js(t("Ausblenden", "Hide"))}',adultShow:'${js(t("Anzeigen (PIN nötig)", "Show (PIN needed)"))}',adultShow0:'${js(t("Anzeigen", "Show"))}',pinQ:'${js(t("PIN vom Fernseher:", "PIN from the TV:"))}',pinBad:'${js(t("Falsche PIN.", "Wrong PIN."))}',
@@ -205,7 +207,7 @@ function card(title,sub,badge){var c=el('div','card');var b=el('b',null,title);i
 function head(title,backFn){list.innerHTML='';var bk=el('button','back','< '+L.back);bk.onclick=backFn;list.appendChild(bk);if(title)list.appendChild(el('div','sec',title))}
 function fail(e){if(e!==0)toast(L.err)}
 function settings(){head(L.set,show);
- [[L.pls,plView],[L.cLive,function(){catView('live')}],[L.cMov,function(){catView('movie')}],[L.cSer,function(){catView('series')}],
+ [[L.pls,plView],[L.cLive,function(){catView('live')}],[L.chMan,function(){chanView({},settings)}],[L.cMov,function(){catView('movie')}],[L.cSer,function(){catView('series')}],
   [L.imp,importList],[L.teams,function(){teamsView(false)}],[L.adult,adultView],[L.lang,langView]].forEach(function(x){list.appendChild(row(x[0],null,null,x[1]))})}
 function plView(){msg(L.load);api('pls').then(function(a){head(L.pls,settings);
  a.forEach(function(p){var c=card(p.n,p.h,p.a?L.main:null),acts=el('div','acts');
@@ -231,8 +233,19 @@ function catView(a,keep){var y=keep?window.scrollY:0;if(!keep)msg(L.load);api('v
   function mv(dir){api('vmove',{a:a,g:x.g,d:dir}).then(function(){catView(a,1)}).catch(fail)}
   acts.appendChild(sb('↑ '+L.up,function(){mv('up')}));acts.appendChild(sb('↓ '+L.down,function(){mv('down')}));
   acts.appendChild(sb('⇡ '+L.top,function(){mv('top')}));acts.appendChild(sb('⇣ '+L.bottom,function(){mv('bottom')}));
+  if(a=='live')acts.appendChild(sb(L.chans,function(){chanView({g:x.g},function(){catView('live')})}));
   if(a=='live')acts.appendChild(sb(x.f?'★':'☆',function(){api('vfav',{g:x.g}).then(function(){setTimeout(function(){catView(a,1)},200)}).catch(fail)},x.f));
   acts.appendChild(sb(x.h?L.showC:L.hide,function(){api('vhide',{a:a,g:x.g,h:x.h?0:1}).then(function(){setTimeout(function(){catView(a,1)},200)}).catch(fail)}));
+  c.appendChild(acts);if(x.h)c.style.opacity=0.55;list.appendChild(c)});
+ if(keep)window.scrollTo(0,y)}).catch(function(e){if(e!==0)msg(L.err)})}
+function chanView(o,back,keep){var y=keep?window.scrollY:0;if(!keep)msg(L.load);api('vchans',o).then(function(a){head(o.g||L.chMan,back);
+ var again=function(){setTimeout(function(){chanView(o,back,1)},250)};
+ if(!o.g){var s=el('input','fld');s.placeholder=L.chSearch;s.value=o.q||'';s.enterKeyHint='search';s.onkeydown=function(e){if(e.key=='Enter'){var v=s.value.trim();chanView(v?{q:v}:{},back)}};list.appendChild(s);
+  if(!a.length)list.appendChild(el('div','msg',o.q?L.none:L.chHint))}
+ a.forEach(function(x){var c=card(x.t,x.r?x.o:(o.g?null:x.g),x.h?L.hidden:null),acts=el('div','acts');
+  acts.appendChild(sb(x.h?L.showC:L.hide,function(){api('vchhide',{id:x.i,h:x.h?0:1}).then(again).catch(fail)}));
+  acts.appendChild(sb(L.ren,function(){var n=prompt(L.newName,x.t);if(n!=null)api('vchren',{id:x.i,n:n.trim()}).then(again).catch(fail)}));
+  if(x.r)acts.appendChild(sb(L.orig,function(){api('vchren',{id:x.i,n:''}).then(again).catch(fail)}));
   c.appendChild(acts);if(x.h)c.style.opacity=0.55;list.appendChild(c)});
  if(keep)window.scrollTo(0,y)}).catch(function(e){if(e!==0)msg(L.err)})}
 function adultView(){msg(L.load);api('adult').then(function(d){head(L.adult,settings);var c=card(d.hide?L.adultOn:L.adultOff,null,null),acts=el('div','acts');

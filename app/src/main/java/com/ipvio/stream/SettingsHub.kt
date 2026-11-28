@@ -1116,7 +1116,7 @@ private fun FilterPage(ctx: Context) {
         onDispose { val (b, dr) = latest; IgnoredGroups.applyDraft(ctx, dr - b, b - dr) }
     }
     // One place for everything that filters the playlist. The tabs, from the biggest cut to the smallest:
-    SettingsTabs(listOf("Sprachen der Inhalte", "Gruppen ignorieren", "Kategorien ein- und ausblenden", "Automatische Genres"), "filter") { tab ->
+    SettingsTabs(listOf("Sprachen der Inhalte", "Gruppen ignorieren", "Kategorien ein- und ausblenden", "Automatische Genres", "Ausgeblendete Sender"), "filter") { tab ->
         when (tab) {
             0 -> {
                 Hint("1. What is loaded at all: languages you switch off are not read from the playlist, which saves memory and makes big playlists faster. Changing it loads the playlist again.")
@@ -1130,7 +1130,49 @@ private fun FilterPage(ctx: Context) {
                 Hint("3. Hide single categories, or search for a name and switch all hits at once. It works instantly, without reloading. Groups and categories use the same hide list, so what you hide in either tab adds up.")
                 CategoryFilterSection(d)
             }
-            else -> GenresFilterBlock(ctx)
+            3 -> GenresFilterBlock(ctx)
+            else -> HiddenChannelsSection(ctx, d)
+        }
+    }
+}
+
+/**
+ * TVMS (B-023): single live channels hidden or renamed with long OK on a channel (Live TV). Showing a channel again
+ * changes the draft like the other tabs; resetting a name works at once (own store, [ChannelNames]).
+ */
+@Composable
+private fun HiddenChannelsSection(ctx: Context, d: IgnoreDraft) {
+    ChannelNames.init(ctx)
+    val prefix = "c:" + Kind.LIVE.name + "|"
+    val hiddenKeys = remember(d.keys) { d.keys.filter { it.startsWith(prefix) } }
+    val rawAll = PlaylistStore.unfilteredChannels()
+    val byId by produceState<Map<String, Item>>(emptyMap(), rawAll) {
+        value = withContext(Dispatchers.Default) { PlaylistStore.unfilteredChannels().filter { it.kind == Kind.LIVE }.associateBy { it.id } }
+    }
+    Hint("Einzelne Sender blendest du in Live-TV aus: OK auf einem Sender gedrückt halten > „Sender ausblenden“. Dort kannst du einen Sender auch umbenennen. Hier holst du sie zurück.")
+    IgnoreDraftBar(d)
+    SectionTitle("Ausgeblendete Sender")
+    if (hiddenKeys.isEmpty()) Hint("Keine Sender ausgeblendet.")
+    else {
+        PillButton("Alle einblenden") { d.onEdit(d.keys - hiddenKeys.toSet()) }
+        for (k in hiddenKeys) {
+            val id = k.removePrefix(prefix)
+            val it = byId[id]
+            val name = it?.let { ChannelNames.map[id]?.name ?: it.title } ?: Lang.tr("Nicht in der geladenen Playlist")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PillButton("Einblenden", icon = AIcon.Check) { d.onEdit(d.keys - k) }
+                Text(name + (it?.group?.let { g -> "  ·  $g" } ?: ""), color = Color.White, fontSize = 16.sp, raw = true, maxLines = 1)
+            }
+        }
+    }
+    SectionTitle("Umbenannte Sender")
+    val renamed = ChannelNames.map.values.toList()
+    @Suppress("UNUSED_VARIABLE") val v = ChannelNames.version
+    if (renamed.isEmpty()) Hint("Keine Sender umbenannt.")
+    else for (r in renamed) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PillButton("Originalnamen", icon = AIcon.Edit) { ChannelNames.reset(ctx, r.id) }
+            Text(r.name + "  ←  " + r.original, color = Color.White, fontSize = 16.sp, raw = true, maxLines = 1)
         }
     }
 }

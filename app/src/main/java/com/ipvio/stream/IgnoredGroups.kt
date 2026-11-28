@@ -9,19 +9,21 @@ import androidx.compose.runtime.setValue
  * "Ignore": titles and channels you do not need disappear everywhere (home, movies, series, Live TV, search),
  * without reloading the playlist. Grouping is by the provider's tag – "TR |", "[EN]", "DE:" – first from the
  * category name, otherwise from the title. This complements the language filter for cases where its detection is not enough.
- * Keys: bundle = "t:KIND|TAG" (KIND = LIVE, MOVIE, SERIES), single category = "g:KIND|CATEGORY".
+ * Keys: bundle = "t:KIND|TAG" (KIND = LIVE, MOVIE, SERIES), single category = "g:KIND|CATEGORY",
+ * single channel = "c:KIND|ID" (TVMS, B-023: hidden live channel, see [ChannelEditLogic]).
  */
 object IgnoredGroups {
     private const val PREFS = "ipvio_ignored"
     @Volatile private var keys: Set<String> = emptySet()
 
     /** [keys] split by kind, so filtering needs no string building per title. */
-    private class Index(val groups: Map<Kind, Set<String>>, val tags: Map<Kind, Set<String>>)
+    private class Index(val groups: Map<Kind, Set<String>>, val tags: Map<Kind, Set<String>>, val ids: Map<Kind, Set<String>> = emptyMap())
     @Volatile private var idx = Index(emptyMap(), emptyMap())
 
     private fun indexOf(s: Set<String>): Index {
         val g = HashMap<Kind, MutableSet<String>>()
         val t = HashMap<Kind, MutableSet<String>>()
+        val ids = HashMap<Kind, MutableSet<String>>()
         for (k in s) {
             val bar = k.indexOf('|')
             if (bar < 3 || k[1] != ':') continue
@@ -30,9 +32,10 @@ object IgnoredGroups {
             when (k[0]) {
                 'g' -> g.getOrPut(kind) { HashSet() }.add(v)
                 't' -> t.getOrPut(kind) { HashSet() }.add(v)
+                'c' -> ids.getOrPut(kind) { HashSet() }.add(v)
             }
         }
-        return Index(g, t)
+        return Index(g, t, ids)
     }
     /** Changes with every switch (trigger to rebuild the shown list). */
     var version by mutableIntStateOf(0)
@@ -78,10 +81,15 @@ object IgnoredGroups {
 
     fun bundleKey(kind: Kind, tag: String) = "t:" + kind.name + "|" + tag
     fun groupKey(kind: Kind, group: String) = "g:" + kind.name + "|" + group
+    fun channelKey(kind: Kind, id: String) = "c:" + kind.name + "|" + id
+
+    /** Ids of the hidden single channels of [kind] (TVMS, B-023). */
+    fun hiddenIds(kind: Kind): Set<String> = idx.ids[kind] ?: emptySet()
 
     fun isIgnored(i: Item): Boolean {
         if (keys.isEmpty()) return false
         val x = idx
+        if (x.ids[i.kind]?.contains(i.id) == true) return true
         if (x.groups[i.kind]?.contains(i.group) == true) return true
         val tags = x.tags[i.kind] ?: return false
         val t = tagOf(i)
@@ -97,6 +105,7 @@ object IgnoredGroups {
         val x = idx
         val groupTag = HashMap<String, String>()
         return l.filter { i ->
+            if (x.ids[i.kind]?.contains(i.id) == true) return@filter false
             if (x.groups[i.kind]?.contains(i.group) == true) return@filter false
             val tags = x.tags[i.kind] ?: return@filter true
             val t = groupTag.getOrPut(i.group) { tagIn(i.group) ?: "" }.ifEmpty { tagIn(i.title) ?: "" }

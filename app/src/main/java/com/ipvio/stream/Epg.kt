@@ -104,7 +104,8 @@ object Xmltv {
         val wanted = liveItems.mapNotNull { it.tvgId?.lowercase() }.toHashSet()
         // T-067: channels without tvg-id are matched by name, so a list without IDs can still get the program
         if (liveItems.isEmpty()) { status = "Playlist enthält keine Sender-IDs (tvg-id)"; return }
-        val chans = liveItems.map { EpgMatchLogic.Channel(it.id, it.title, it.tvgId, it.lang) }
+        // TVMS (B-023): a renamed channel is matched by the provider's name, so it keeps its programme
+        val chans = liveItems.map { EpgMatchLogic.Channel(it.id, ChannelNames.originalTitle(it), it.tvgId, it.lang) }
         job?.cancel()
         job = scope.launch {
             if (delayMs > 0) kotlinx.coroutines.delay(delayMs)

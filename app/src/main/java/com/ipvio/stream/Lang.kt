@@ -46,6 +46,13 @@ object Lang {
         I18nCore.loadColumn(I18nCore.CODES.indexOf("zh"), DictSportZh)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("pt"), DictSportPt)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("pt"), DictPt1, DictPt2, DictPt3, DictPt4, DictPt5, DictPt6, DictPt7, DictT070Pt)
+        // TVMS (B-023): hide and rename single channels
+        I18nCore.load(DictTvms)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("nl"), DictTvmsNl)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("ar"), DictTvmsAr)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("pl"), DictTvmsPl)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("zh"), DictTvmsZh)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("pt"), DictTvmsPt)
         loadMs = android.os.SystemClock.elapsedRealtime() - t0
         loaded = true
     }

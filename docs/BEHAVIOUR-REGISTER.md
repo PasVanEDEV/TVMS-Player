@@ -190,3 +190,14 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `else if (hadFocus) { hadFocus = false; f = false; if (editing) editing = false }` in `app/src/main/java/com/ipvio/stream/Ui.kt`
 - Test steps: Add playlist > Xtream login. Click into Server, Username and Password one after another and type: each field takes the text and only the current field is green. With the remote: Down to a field, OK, type, Done: the text stays and the field is highlighted.
 - Status: tested in the Google TV emulator (API 34) with mouse clicks and D-pad. Not tested on a real device.
+
+### B-023 Live TV: hide and rename single channels (TV and phone page)
+
+- Expected: long OK on a live channel offers "Rename channel …", "Hide channel" and, for a renamed channel, "Restore original name". A hidden channel disappears everywhere (Live TV, guide, search, multi view, home) without reloading. Settings > Genres & categories > "Hidden channels" lists hidden channels ("Show", "Show all", saved with "Apply") and renamed channels ("Original name"). The phone page has "Hide and rename channels" (search, hidden and renamed list) and a "Channels" button per Live TV category, with the same actions. A renamed channel keeps its TV guide (matched by the provider's name).
+- Marker: `fun hideKey(id: String) = "c:" + Kind.LIVE.name + "|" + id` in `app/src/main/java/com/ipvio/stream/ChannelEdits.kt`
+- Marker: `if (x.ids[i.kind]?.contains(i.id) == true) return@filter false` in `app/src/main/java/com/ipvio/stream/IgnoredGroups.kt`
+- Marker: `if (!ChannelNames.isEmpty) r = ChannelNames.apply(r)` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Marker: `EpgMatchLogic.Channel(it.id, ChannelNames.originalTitle(it), it.tvgId, it.lang)` in `app/src/main/java/com/ipvio/stream/Epg.kt`
+- Marker: `"vchans" -> {` in `app/src/main/java/com/ipvio/stream/RemoteMore.kt`
+- Test steps: Live TV > a category > long OK on a channel > "Rename channel …", save a new name: the row and the info panel show it. Long OK > "Hide channel": the channel and the category count drop by one. Settings > Genres & categories > Hidden channels: "Show" + "Apply" brings it back, "Original name" restores the name. Phone page > Settings > "Hide and rename channels": search a channel, hide and rename it; the TV follows at once.
+- Status: logic tested (`ChannelEditLogicTest`, `DictTvmsTest`); tested in the Google TV emulator (API 34) with remote keys, the settings tab and the phone page API. Not tested on a real device.

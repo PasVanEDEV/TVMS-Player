@@ -53,6 +53,37 @@ internal object RemoteMore {
             OK
         }
         "vfav" -> { val g = q["g"] ?: return null; post { CatFavs.init(c); CatFavs.toggle(c, g) }; OK }
+        // ───── Single live channels: hide and rename (TVMS, B-023). Same stores as long OK on a channel on the TV.
+        "vchans" -> {
+            IgnoredGroups.init(c); ChannelNames.init(c)
+            val hidden = IgnoredGroups.hiddenIds(Kind.LIVE)
+            val names = ChannelNames.map
+            val live = PlaylistStore.unfilteredChannels().filter { it.kind == Kind.LIVE }
+            val g = q["g"]; val text = q["q"].orEmpty().trim().lowercase().take(60)
+            val picked = when {
+                g != null -> live.filter { it.group == g }
+                text.isNotEmpty() -> live.filter { (names[it.id]?.name ?: it.title).lowercase().contains(text) || it.title.lowercase().contains(text) }
+                else -> live.filter { it.id in hidden || it.id in names }
+            }
+            RemoteLogic.arr(picked.take(CHANNEL_LIMIT).map { i ->
+                "{\"i\":" + RemoteLogic.q(i.id) + ",\"t\":" + RemoteLogic.q(names[i.id]?.name ?: i.title) + ",\"o\":" + RemoteLogic.q(i.title) +
+                    ",\"g\":" + RemoteLogic.q(i.group) + ",\"h\":" + (i.id in hidden) + ",\"r\":" + (i.id in names) + "}"
+            })
+        }
+        "vchhide" -> {
+            val id = q["id"] ?: return null
+            if (PlaylistStore.unfilteredChannels().none { it.id == id && it.kind == Kind.LIVE } && q["h"] == "1") return null
+            val h = q["h"] == "1"
+            post { IgnoredGroups.init(c); IgnoredGroups.set(c, ChannelEditLogic.hideKey(id), h) }
+            OK
+        }
+        "vchren" -> {
+            val id = q["id"] ?: return null
+            val item = PlaylistStore.unfilteredChannels().firstOrNull { it.id == id && it.kind == Kind.LIVE } ?: return null
+            val n = ChannelEditLogic.clean(q["n"].orEmpty())
+            post { ChannelNames.init(c); if (n.isEmpty()) ChannelNames.reset(c, id) else ChannelNames.rename(c, item, n) }
+            OK
+        }
         "vmove" -> {
             val a = q["a"].orEmpty(); val g = q["g"] ?: return null
             if (a != CatOrder.LIVE && a != CatOrder.MOVIE && a != CatOrder.SERIES) return null
@@ -121,6 +152,8 @@ internal object RemoteMore {
     } }
 
     private const val OK = "{\"ok\":true}"
+    /** Most channels sent for one category or search (big playlists have thousands). */
+    private const val CHANNEL_LIMIT = 400
 
     private fun kindOf(area: String) = when (area) { CatOrder.MOVIE -> Kind.MOVIE; CatOrder.SERIES -> Kind.SERIES; else -> Kind.LIVE }
 

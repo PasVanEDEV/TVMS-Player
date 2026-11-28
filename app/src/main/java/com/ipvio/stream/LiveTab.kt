@@ -698,8 +698,18 @@ private val ROW_DIMS = arrayOf(
 private fun ChannelLine(item: Item, modifier: Modifier, inList: ChList?, onNewList: () -> Unit, onFocus: () -> Unit = {}, variants: List<Item> = emptyList(), onVariant: (Item) -> Unit = {}, favShown: List<Item>? = null, onClick: () -> Unit) {
     var f by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf(false) }
     Box {
-    if (menu) ChannelMenu(item, inList, onNewList, variants, onVariant, favShown) { menu = false }
+    if (menu) ChannelMenu(item, inList, onNewList, variants, onVariant, favShown, onRename = { renaming = true }) { menu = false }
+    if (renaming) {
+        val ctx = LocalContext.current
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { renaming = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            NameDialog("Sender umbenennen", item.title, onDismiss = { renaming = false }) { ChannelNames.rename(ctx, item, it); renaming = false }
+        }
+    }
     val shape = RoundedCornerShape(DS.RadiusM)
     // Wait briefly before loading the guide data: rows that only fly past while scrolling are cancelled and cost nothing
     // While Up/Down is held no guide data is loaded: the row would grow by two lines and the list would re-measure while it scrolls
@@ -785,7 +795,7 @@ private fun ChannelLogo(logo: String?, title: String, size: Dp) {
  * move within the list, new list. [onNewList] = null hides "New channel list" (player).
  */
 @Composable
-fun ChannelMenu(item: Item, inList: ChList?, onNewList: (() -> Unit)?, variants: List<Item> = emptyList(), onVariant: (Item) -> Unit = {}, favShown: List<Item>? = null, onClose: () -> Unit) {
+fun ChannelMenu(item: Item, inList: ChList?, onNewList: (() -> Unit)?, variants: List<Item> = emptyList(), onVariant: (Item) -> Unit = {}, favShown: List<Item>? = null, onRename: (() -> Unit)? = null, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val acts = ArrayList<Triple<String, AIcon?, () -> Unit>>()
     // Bundled quality variants: pick one to play (best first)
@@ -804,6 +814,16 @@ fun ChannelMenu(item: Item, inList: ChList?, onNewList: (() -> Unit)?, variants:
         else acts.add(Triple("Zu „${l.name}“", AIcon.Plus) { ChannelLists.add(ctx, l.id, item.id) })
     }
     if (onNewList != null) acts.add(Triple("Neue Senderliste …", AIcon.Plus, onNewList))
+    // TVMS (B-023): rename and hide a single channel (back via Settings > Genres & categories > Hidden channels)
+    if (item.kind == Kind.LIVE) {
+        if (onRename != null) acts.add(Triple("Sender umbenennen …", AIcon.Edit, onRename))
+        if (ChannelNames.isRenamed(item.id)) acts.add(Triple("Originalnamen wiederherstellen", AIcon.Edit) { ChannelNames.reset(ctx, item.id) })
+        acts.add(Triple("Sender ausblenden", AIcon.Close) {
+            IgnoredGroups.init(ctx)
+            IgnoredGroups.set(ctx, ChannelEditLogic.hideKey(item.id), true)
+            android.widget.Toast.makeText(ctx, Lang.tr("Sender ausgeblendet. Zurückholen: Einstellungen > Genres & Kategorien."), android.widget.Toast.LENGTH_LONG).show()
+        })
+    }
     OptionPopup(acts.map { it.first }, -1, onClose, acts.map { it.second }) { i -> onClose(); acts[i].third() }
 }
 

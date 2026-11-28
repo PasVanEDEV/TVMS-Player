@@ -57,6 +57,12 @@ The category settings can be changed from the phone, separately for Live TV, mov
 
 Changes take effect on the TV at once.
 
+### Channels on the phone
+
+- **Settings > Hide and rename channels:** search a live channel by name; the list starts with the channels you hid or renamed.
+- **Live TV categories > Channels:** every channel of that category.
+- Per channel: **Hide** / **Show**, **Rename** and, for a renamed channel, **Original name**. The TV follows at once.
+
 ## 5. Playlists on the phone
 
 - See all your playlists and which one is the **main list**. Switch the main list from the phone.
