@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- Fork: new TVMS logo for the app icon, the Google TV banner and the mark in the app; every visible "IPVIO" text is now "TVMS" / "TVMS Streamer" (also in all languages, user agents and the phone pages). Internal file and storage names (`ipvio_*`) are unchanged so backups and settings keep working
+- Fork: the donation page (Settings > Donate, PayPal and Ko-Fi links of the upstream developer) and `.github/FUNDING.yml` are removed; Trakt sign-in uses this fork's own callback page (`site/trakt-callback/`)
+- Fork: the app is now called "TVMS Streamer" (debug build "TVMS Streamer Dev"), application ID `com.pasvanedev.tvmsstreamer`, and the in-app update check looks at the releases of `PasVanEDEV/TVMS-Streamer` instead of the upstream project. It installs next to the official IPVIO Stream app and does not share its data
+- VPN: WireGuard tunnel library 1.0.20230706 -> 1.0.20260102; its native libraries are now 16 KB aligned, so the VPN can load on devices with 16 KB memory pages. Not device tested yet
+- Internal: the invisible byte-order-mark characters in `ListImport.kt` and `XtreamLogic.kt` are written as the escape `\uFEFF` (same behaviour, clears 3 lint errors)
+- Text fields: a tap or mouse click on the text now starts editing (before, only the edge of the field reacted), and a field that was left no longer keeps its green border (B-022). Tested in the emulator only
+- Multi view: an empty tile can now be filled with long OK; before, picking a channel for a tile beyond the filled ones did nothing (B-021). Not device tested yet
 
 ## 1.5.2 (versionCode 18)
 - Profiles: "Add profile" asks for an optional 4-digit PIN (entered twice). A profile with a PIN is locked: its PIN is asked when it is opened, and adult content is hidden there (B-018, T-078). Not device tested yet

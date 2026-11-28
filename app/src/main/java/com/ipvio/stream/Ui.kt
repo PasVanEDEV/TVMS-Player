@@ -1,6 +1,8 @@
 package com.ipvio.stream
 
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -67,14 +69,14 @@ val Surf: Color get() = Look.surf
 val Surf2: Color get() = Look.surf2
 val Accent1: Color get() = Look.accent1
 val Accent2: Color get() = Look.accent2
-/** Text color on Accent1 surfaces (dark for very light colors such as IPVIO green). */
+/** Text color on Accent1 surfaces (dark for very light colors such as TVMS green). */
 val OnAccent: Color get() = Look.onAccent
 /** Metadata gray (round 17 lighter: contrast ≥ 6:1 on all surfaces, readable even on glass over images). */
 val Muted = Color(0xFFA0A6B8)
 
 /**
  * Color tokens (round 17). Neutral text levels apply in every design; surfaces derive from the chosen design (Look).
- * Contrast on IPVIO Navy #0B0F19 (WCAG): TextHi 17:1, TextMid 12:1, TextLow/Muted 7.9:1; on the lightest surface always ≥ 5.9:1.
+ * Contrast on TVMS Navy #0B0F19 (WCAG): TextHi 17:1, TextMid 12:1, TextLow/Muted 7.9:1; on the lightest surface always ≥ 5.9:1.
  * Focus: buttons white with dark text, cards white frame with shadow.
  */
 object Tok {
@@ -254,7 +256,8 @@ fun Field(
                 .focusRequester(textReq)
                 .onFocusChanged {
                     if (it.isFocused) { hadFocus = true; f = true }
-                    else if (hadFocus) { hadFocus = false; if (editing) editing = false }
+                    // Leaving the text also drops the highlight (before, the border stayed lit on fields already left)
+                    else if (hadFocus) { hadFocus = false; f = false; if (editing) editing = false }
                 }
                 .onPreviewKeyEvent { e ->
                     val up = e.key == Key.DirectionUp
@@ -266,6 +269,9 @@ fun Field(
                 }
         )
         if (value.isEmpty()) Text(hint, color = Muted, fontSize = 20.sp)
+        // Touch / mouse (B-022): the disabled text field above the focus box swallowed taps, so a tap on the text did not
+        // start editing. This layer lies on top while not editing; it is not focusable, so D-pad focus is unchanged.
+        if (!editing) Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { editing = true } })
     }
 }
 

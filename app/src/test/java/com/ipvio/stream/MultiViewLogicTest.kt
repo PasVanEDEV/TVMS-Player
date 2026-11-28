@@ -1,6 +1,7 @@
 package com.ipvio.stream
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -26,6 +27,20 @@ class MultiViewLogicTest {
 
     @Test fun startChannelsWithFewChannelsReturnsWhatExists() {
         assertEquals(listOf("c1"), MultiViewLogic.startChannels(listOf(ch("c1")), emptyList(), emptyList()).map { it.id })
+    }
+
+    @Test fun startSlotsAlwaysHaveOnePositionPerTile() {
+        val slots = MultiViewLogic.startSlots(listOf(ch("c1"), ch("c2")), emptyList(), emptyList())
+        assertEquals(MultiViewLogic.SLOTS, slots.size)
+        assertEquals(listOf("c1", "c2", null, null), slots.map { it?.id })
+    }
+
+    @Test fun emptyTileCanBeFilled() {
+        // B-021: with two channels, long OK on tile 4 (index 3) must fill that tile
+        assertTrue(MultiViewLogic.canAssign(MultiViewLogic.SLOTS, 3))
+        assertTrue(MultiViewLogic.canAssign(MultiViewLogic.SLOTS, 0))
+        assertFalse(MultiViewLogic.canAssign(MultiViewLogic.SLOTS, -1))
+        assertFalse(MultiViewLogic.canAssign(MultiViewLogic.SLOTS, MultiViewLogic.SLOTS))
     }
 
     @Test fun startStepIsSmallButPositive() {

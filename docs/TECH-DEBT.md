@@ -41,7 +41,51 @@ Planned split order (P5, each with tests and approval): `SettingsHub`, `LiveTab`
 | 15 | CI | actions pinned to `@v4`, not SHAs; Java 21 in CI vs toolchain 25; run status unknown (`build.yml:13-25`, `gradle-daemon-jvm.properties`) | later (approval needed) |
 | 16 | Lint findings | 9 errors (3 ByteOrderMark in `ListImport.kt:19, 38` and `XtreamLogic.kt:183`), 203 warnings, 10 hints (baseline 2026-11-11) | after baseline |
 
+## Measured 2026-11-28 (local build: JDK 25, AGP 9.4.1, Google TV emulator API 34)
+
+First run with a real Android SDK; the numbers above are from the 2026-11-11 audit.
+
+**Tests:** 806 unit tests, all green. 6 tests in `PhoneImportTest`/`PhoneTransferTest` fail when port 8765 is taken
+(for example by `adb forward tcp:8765`), because the server then moves to 8766 while the tests expect 8765. Test fragility, not an app bug.
+
+**Size, growing since the audit:**
+
+| File | 2026-11-11 | 2026-11-28 |
+|---|---|---|
+| `PlayerScreen.kt` | 1870 | 2002 |
+| `PlaylistStore.kt` | 1185 | 1998 |
+| `SettingsHub.kt` | 1356 | 1820 |
+| `HomeScreen.kt` | 972 | 1147 |
+| `SearchScreen.kt` | – | 1053 |
+| `LiveTab.kt` | 622 | 877 |
+
+323 Kotlin files / 62,700 lines in one package (70 dictionary files, 13,400 lines). `object` singletons: 273 (was 179).
+Own `prefs(c)` helpers: 47 (was 32). `runCatching`: 388 uses; many swallow errors without a log line, which makes field bugs hard to trace.
+
+**Android Lint (debug):** 11 errors, 307 warnings, 21 hints (was 9 / 203 / 10).
+
+| Lint ID | Where | Assessment |
+|---|---|---|
+| ByteOrderMark (3) | `ListImport.kt:19, 38`, `XtreamLogic.kt:200` | Intentional invisible BOM character inside a string literal; replace by the escape `"\uFEFF"`. Trivial |
+| RestrictedApi (3) | `MainActivity.kt:76, 82` | False positive (`super.dispatchKeyEvent` in an Activity) |
+| RememberInComposition (2) | `PlayerGuide.kt:604`, `PlayerPanels.kt:214` | `getOrPut` on a remembered map; harmless, could be silenced with a reason |
+| RememberReturnType (1) | `LiveTab.kt:136` | `remember { LiveQuality.init(ctx) }` used as "run once"; works, but not idiomatic |
+| NonObservableLocale (2) | `Header.kt:333, 335` | Clock format does not follow a language change until recomposition; minor |
+| Aligned16KB | `com.wireguard.android:tunnel:1.0.20230706` | `libwg-go.so` is not 16 KB aligned. Devices with 16 KB memory pages (newer Android 15+ hardware) may fail to load the VPN library. Newer tunnel version available (1.0.20260102) |
+| StaticFieldLeak (11) | `AppVpn`, `LiveSync`, `Recorder`, `RemoteHub`, `StalkerMore`, `TlsFallback` | Objects keep a Context; harmless when it is the application context (to verify per file) |
+| SetJavaScriptEnabled (2) | `TrailerDialog.kt:108`, `TrailerPreview.kt:156` | Needed for trailer playback; check that only trusted URLs load |
+| UseKtx (222) | everywhere | Style only |
+
+**Dependencies with newer versions:** Gradle 9.6.0 → 9.9.3, AGP 9.4.1 → 9.5.3, Kotlin Compose plugin 2.2.10 → 2.4.21,
+Compose BOM 2026.09.00 → 2026.11.01, WorkManager 2.10.0 → 2.12.0, WireGuard tunnel → 1.0.20260102, OkHttp 4.12.0 → 5.5.1 (major), org.json.
+Upgrades need approval (CLAUDE.md section 6).
+
+**Fork-specific (this copy):** the in-app updater points to the upstream repository (`AppUpdate.kt:46, 49`) and the
+application ID is the upstream one; a personal release must change both before it is installed next to or instead of the official app.
+
 ## Resolved since the audit
+
+- 2026-11-28: ByteOrderMark lint errors (escape `\uFEFF` instead of the literal character); WireGuard tunnel updated to 1.0.20260102, `libwg*.so` checked: LOAD segments 16 KB aligned.
 
 - Documentation drift: `docs/REFACTORING-PROGRESS.md`, `docs/tasks/WORK_STATE.md` and `docs/SECURITY.md` did not exist; added in T-005.
 - `PhoneImportTest` expectation for 10 languages (T-001).

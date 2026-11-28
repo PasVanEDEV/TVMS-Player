@@ -53,6 +53,15 @@ object MultiViewLogic {
         for (i in live) { if (out.size >= SLOTS) break; out.putIfAbsent(i.id, i) }
         return out.values.take(SLOTS)
     }
+
+    /** Start tiles: always [SLOTS] entries, one per tile position; null = empty tile (fewer channels than tiles). */
+    fun startSlots(live: List<Item>, favs: List<String>, hist: List<String>): List<Item?> {
+        val picked = startChannels(live, favs, hist)
+        return List(SLOTS) { picked.getOrNull(it) }
+    }
+
+    /** True when a channel may be put on tile [index]: every tile position, also an empty one (B-021). */
+    fun canAssign(slotCount: Int, index: Int): Boolean = index in 0 until slotCount
 }
 
 /**
@@ -63,7 +72,8 @@ object MultiViewLogic {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MultiViewScreen(live: List<Item>, onClose: () -> Unit) {
-    val slots = remember { mutableStateListOf<Item>().also { it.addAll(MultiViewLogic.startChannels(live, Library.favs.toList(), History.ids.toList())) } }
+    // Fixed tile positions (B-021): slots[i] belongs to tile i; null = empty tile that long OK can fill
+    val slots = remember { mutableStateListOf<Item?>().also { it.addAll(MultiViewLogic.startSlots(live, Library.favs.toList(), History.ids.toList())) } }
     var layout by remember { mutableIntStateOf(MultiViewLogic.GRID) }
     var audio by remember { mutableIntStateOf(0) }
     var picking by remember { mutableIntStateOf(-1) }
@@ -110,8 +120,8 @@ fun MultiViewScreen(live: List<Item>, onClose: () -> Unit) {
             }
         }
         if (picking >= 0) GuideSearchDialog(live, onPick = { ch ->
-            val p = picking
-            if (p in 0 until slots.size) slots[p] = ch else if (p == slots.size) slots.add(ch)
+            // Only this one tile changes; the other streams keep playing
+            if (MultiViewLogic.canAssign(slots.size, picking)) slots[picking] = ch
             picking = -1
         }, onClose = { picking = -1 })
     }

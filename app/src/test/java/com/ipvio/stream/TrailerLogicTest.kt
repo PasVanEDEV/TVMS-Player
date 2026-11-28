@@ -34,12 +34,12 @@ class TrailerLogicTest {
 
     @Test
     fun diagLine_acceptsOnlyKnownConsoleLines() {
-        assertTrue(TrailerLogic.diagLine("IPVIO_TRAILER_ERR 153") == "Trailer: player error 153")
-        assertTrue(TrailerLogic.diagLine("IPVIO_TRAILER_STATE -1") == "Trailer: player state -1")
-        assertTrue(TrailerLogic.diagLine("IPVIO_TRAILER_LOAD") == "Trailer: iframe loaded")
+        assertTrue(TrailerLogic.diagLine("TVMS_TRAILER_ERR 153") == "Trailer: player error 153")
+        assertTrue(TrailerLogic.diagLine("TVMS_TRAILER_STATE -1") == "Trailer: player state -1")
+        assertTrue(TrailerLogic.diagLine("TVMS_TRAILER_LOAD") == "Trailer: iframe loaded")
         assertNull(TrailerLogic.diagLine(null))
-        assertNull(TrailerLogic.diagLine("IPVIO_TRAILER_ERR abc"))
-        assertNull(TrailerLogic.diagLine("IPVIO_TRAILER_ERR 12345"))
+        assertNull(TrailerLogic.diagLine("TVMS_TRAILER_ERR abc"))
+        assertNull(TrailerLogic.diagLine("TVMS_TRAILER_ERR 12345"))
         assertNull(TrailerLogic.diagLine("Uncaught TypeError: x"))
     }
 
@@ -47,7 +47,7 @@ class TrailerLogicTest {
     fun embedHtml_enablesPlayerReports() {
         val html = TrailerLogic.embedHtml("dQw4w9WgXcQ")!!
         assertTrue(html.contains("enablejsapi=1"))
-        assertTrue(html.contains("IPVIO_TRAILER_ERR"))
+        assertTrue(html.contains("TVMS_TRAILER_ERR"))
     }
 
     @Test
@@ -66,11 +66,11 @@ class TrailerLogicTest {
 
     @Test
     fun consoleLines_playingAndBlockedErrors() {
-        assertTrue(TrailerLogic.isPlaying("IPVIO_TRAILER_STATE 1"))
-        assertFalse(TrailerLogic.isPlaying("IPVIO_TRAILER_STATE 3"))
+        assertTrue(TrailerLogic.isPlaying("TVMS_TRAILER_STATE 1"))
+        assertFalse(TrailerLogic.isPlaying("TVMS_TRAILER_STATE 3"))
         assertFalse(TrailerLogic.isPlaying(null))
-        assertTrue(TrailerLogic.playerError("IPVIO_TRAILER_ERR 153") == 153)
-        assertNull(TrailerLogic.playerError("IPVIO_TRAILER_STATE 1"))
+        assertTrue(TrailerLogic.playerError("TVMS_TRAILER_ERR 153") == 153)
+        assertNull(TrailerLogic.playerError("TVMS_TRAILER_STATE 1"))
         assertTrue(TrailerLogic.isVideoBlocked(101))
         assertTrue(TrailerLogic.isVideoBlocked(150))
         assertFalse(TrailerLogic.isVideoBlocked(153))
@@ -90,10 +90,10 @@ class TrailerLogicTest {
 
     @Test
     fun diagLine_info_isParsedAndRejectsOddInput() {
-        assertTrue(TrailerLogic.diagLine("IPVIO_TRAILER_INFO t=3.4 v=100 m=0 q=hd720") == "Trailer: info t=3.4s vol=100 muted=0 quality=hd720")
-        assertTrue(TrailerLogic.diagLine("IPVIO_TRAILER_INFO t=0 v=0 m=1 q=na") == "Trailer: info t=0s vol=0 muted=1 quality=na")
-        assertNull(TrailerLogic.diagLine("IPVIO_TRAILER_INFO t=x v=1 m=0 q=na"))
-        assertNull(TrailerLogic.diagLine("IPVIO_TRAILER_INFO t=1 v=1 m=0 q=a b"))
+        assertTrue(TrailerLogic.diagLine("TVMS_TRAILER_INFO t=3.4 v=100 m=0 q=hd720") == "Trailer: info t=3.4s vol=100 muted=0 quality=hd720")
+        assertTrue(TrailerLogic.diagLine("TVMS_TRAILER_INFO t=0 v=0 m=1 q=na") == "Trailer: info t=0s vol=0 muted=1 quality=na")
+        assertNull(TrailerLogic.diagLine("TVMS_TRAILER_INFO t=x v=1 m=0 q=na"))
+        assertNull(TrailerLogic.diagLine("TVMS_TRAILER_INFO t=1 v=1 m=0 q=a b"))
     }
 
     @Test
@@ -114,8 +114,8 @@ class TrailerLogicTest {
 
     @Test
     fun endedState_isRecognised() {
-        assertTrue(TrailerLogic.isEnded("IPVIO_TRAILER_STATE 0"))
-        assertFalse(TrailerLogic.isEnded("IPVIO_TRAILER_STATE 1"))
+        assertTrue(TrailerLogic.isEnded("TVMS_TRAILER_STATE 0"))
+        assertFalse(TrailerLogic.isEnded("TVMS_TRAILER_STATE 1"))
         assertFalse(TrailerLogic.isEnded(null))
         assertTrue(TrailerLogic.PREVIEW_DELAY_MS == 2_000L)
     }

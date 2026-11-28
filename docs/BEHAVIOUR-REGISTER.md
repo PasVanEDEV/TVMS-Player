@@ -174,3 +174,19 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Expected: one switch "Live results" on the Sports Hub settings page (25 Nov 2026).
 - Marker: `ToggleRow("Live-Ergebnisse"` in `app/src/main/java/com/ipvio/stream/SportSettings.kt`
 - Test steps: Settings > Sports Hub: the switch appears once.
+
+### B-021 Multi view: an empty tile can be filled
+
+- Expected: with fewer live channels than tiles (for example two channels and the four-tile grid), long OK on an empty tile opens the channel picker and the picked channel plays on exactly that tile. The other tiles keep playing.
+- Marker: `if (MultiViewLogic.canAssign(slots.size, picking)) slots[picking] = ch` in `app/src/main/java/com/ipvio/stream/MultiView.kt`
+- Marker: `fun startSlots(live: List<Item>, favs: List<String>, hist: List<String>): List<Item?>` in `app/src/main/java/com/ipvio/stream/MultiView.kt`
+- Test steps: Live TV > Multi view, switch to "Four in a grid". Long OK on an empty tile (or on tile 4 after a playlist with few channels), pick a channel: it plays on that tile. Long OK on a filled tile still replaces only that tile.
+- Status: logic tested (`MultiViewLogicTest`). Not device tested.
+
+### B-022 Text fields: a tap or click on the text starts editing; only the active field is highlighted
+
+- Expected: a tap (touch screen) or mouse click anywhere on a text field starts editing, like OK on the remote. A field that was left has no highlight any more; only the focused or edited field has the green border. Remote control is unchanged: focus highlights the field, OK starts editing, Up/Down leave it.
+- Marker: `if (!editing) Box(Modifier.matchParentSize().pointerInput(Unit) { detectTapGestures { editing = true } })` in `app/src/main/java/com/ipvio/stream/Ui.kt`
+- Marker: `else if (hadFocus) { hadFocus = false; f = false; if (editing) editing = false }` in `app/src/main/java/com/ipvio/stream/Ui.kt`
+- Test steps: Add playlist > Xtream login. Click into Server, Username and Password one after another and type: each field takes the text and only the current field is green. With the remote: Down to a field, OK, type, Done: the text stays and the field is highlighted.
+- Status: tested in the Google TV emulator (API 34) with mouse clicks and D-pad. Not tested on a real device.

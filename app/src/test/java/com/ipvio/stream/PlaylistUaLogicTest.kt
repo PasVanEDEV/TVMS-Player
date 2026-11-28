@@ -14,12 +14,12 @@ class PlaylistUaLogicTest {
 
     @Test
     fun nativeOptIn_usesAppIdentifierWithVersion() {
-        assertEquals("IPVIOStream/1.4.3", PlaylistUaLogic.pick(native = true, appVersion = "1.4.3"))
+        assertEquals("TVMSStreamer/1.4.3", PlaylistUaLogic.pick(native = true, appVersion = "1.4.3"))
     }
 
     @Test
     fun blankVersion_getsPlaceholder() {
-        assertEquals("IPVIOStream/unknown", PlaylistUaLogic.pick(native = true, appVersion = " "))
+        assertEquals("TVMSStreamer/unknown", PlaylistUaLogic.pick(native = true, appVersion = " "))
     }
 
     @Test

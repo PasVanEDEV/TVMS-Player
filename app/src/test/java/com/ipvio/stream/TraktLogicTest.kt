@@ -67,7 +67,7 @@ class TraktLogicTest {
 
     @Test fun registeredRedirectIsHttps() {
         assertTrue(TraktLogic.isHttpsRedirect(TraktLogic.REDIRECT_URI))
-        assertEquals("https://emrodev.github.io/IPVIO-Stream/trakt-callback/", TraktLogic.REDIRECT_URI)
+        assertEquals("https://pasvanedev.github.io/TVMS-Streamer/trakt-callback/", TraktLogic.REDIRECT_URI)
     }
 
     @Test fun clientIdCheck() {

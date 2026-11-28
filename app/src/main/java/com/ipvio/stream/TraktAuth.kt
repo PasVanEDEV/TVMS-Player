@@ -28,7 +28,7 @@ object TraktAuth {
         val body = TraktSyncLogic.exchangeBody(form).toRequestBody("application/json".toMediaType())
         val raw: String = try {
             Net.base.newCall(
-                Request.Builder().url(TraktLogic.TOKEN_URL).header("User-Agent", "IPVIO Stream/" + BuildConfig.VERSION_NAME).post(body).build()
+                Request.Builder().url(TraktLogic.TOKEN_URL).header("User-Agent", "TVMS Streamer/" + BuildConfig.VERSION_NAME).post(body).build()
             ).execute().use { r ->
                 if (!r.isSuccessful) return Outcome.REJECTED
                 r.body?.string().orEmpty()

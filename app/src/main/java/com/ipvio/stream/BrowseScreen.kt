@@ -41,7 +41,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-/** [genre]: set when the view was opened from an IPVIO genre category; the Genre pill then shows it (#27). */
+/** [genre]: set when the view was opened from an TVMS genre category; the Genre pill then shows it (#27). */
 data class BrowseReq(val title: String, val items: List<Item>, val sort: Int = 0, val genre: String? = null)
 
 class BrowseState(req0: BrowseReq) {
@@ -203,7 +203,7 @@ var restoreIdx by remember { mutableIntStateOf(state.focused) }
         value = withContext(Dispatchers.Default) { facetsOf(req.items) }.also { state.lastFacets = ver to it }
     }
     val genres = facets?.genres.orEmpty()
-    // #27: opened from an IPVIO genre category: show it in the Genre pill. The list already is that genre, so it does not change.
+    // #27: opened from an TVMS genre category: show it in the Genre pill. The list already is that genre, so it does not change.
     // Only a real genre of this list is taken over (not "Sonstige" or the name of an imported source).
     LaunchedEffect(genres) {
         if (!state.genreInit && genres.isNotEmpty()) {

@@ -131,11 +131,11 @@ jobs:
             exit 1
           fi
 
-      - name: Create IPVIO-Stream.apk and update.json
+      - name: Create TVMS-Streamer.apk and update.json
         run: |
-          cp app/build/outputs/apk/release/app-release.apk IPVIO-Stream.apk
-          SHA=$(sha256sum IPVIO-Stream.apk | cut -d' ' -f1)
-          printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "apk": "IPVIO-Stream.apk",\n  "sha256": "%s",\n  "minSupportedCode": 0,\n  "mandatory": false\n}\n' \
+          cp app/build/outputs/apk/release/app-release.apk TVMS-Streamer.apk
+          SHA=$(sha256sum TVMS-Streamer.apk | cut -d' ' -f1)
+          printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "apk": "TVMS-Streamer.apk",\n  "sha256": "%s",\n  "minSupportedCode": 0,\n  "mandatory": false\n}\n' \
             "${{ steps.version.outputs.code }}" "${{ steps.version.outputs.name }}" "$SHA" > update.json
           # Update dialog text: the first four highlight lines of the release notes, max 300 characters (Round17Logic.kt)
           NOTES_FILE="docs/release-notes/v${{ steps.version.outputs.name }}.md"
@@ -150,7 +150,7 @@ jobs:
         run: |
           NOTES_FILE="docs/release-notes/v${{ steps.version.outputs.name }}.md"
           if [ -f "$NOTES_FILE" ]; then NOTES_ARGS=(--notes-file "$NOTES_FILE"); else NOTES_ARGS=(--generate-notes); fi
-          gh release create "v${{ steps.version.outputs.name }}" IPVIO-Stream.apk update.json \
+          gh release create "v${{ steps.version.outputs.name }}" TVMS-Streamer.apk update.json \
             --target "$GITHUB_SHA" \
-            --title "IPVIO Stream ${{ steps.version.outputs.name }}" \
+            --title "TVMS Streamer ${{ steps.version.outputs.name }}" \
             "${NOTES_ARGS[@]}"
