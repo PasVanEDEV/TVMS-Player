@@ -18,6 +18,10 @@ Füge die Adresse eines Bildes ein (PNG oder JPG). Das Logo erscheint überall a
 Logo des Anbieters¦Provider's logo¦Sağlayıcının logosu¦Logo pružatelja¦Logo pružatelja¦Logo provajdera¦Logo del proveedor¦Logo du fournisseur¦Logo del fornitore
 Logo gespeichert¦Logo saved¦Logo kaydedildi¦Logo sačuvan¦Logo spremljen¦Logo sačuvan¦Logo guardado¦Logo enregistré¦Logo salvato
 Keine gültige Bildadresse. Sie muss mit http:// oder https:// beginnen.¦Not a valid picture address. It must start with http:// or https://.¦Geçerli bir resim adresi değil. http:// veya https:// ile başlamalı.¦Nije valjana adresa slike. Mora počinjati s http:// ili https://.¦Nije valjana adresa slike. Mora počinjati s http:// ili https://.¦Nije ispravna adresa slike. Mora počinjati sa http:// ili https://.¦No es una dirección de imagen válida. Debe empezar por http:// o https://.¦Adresse d'image non valide. Elle doit commencer par http:// ou https://.¦Indirizzo dell'immagine non valido. Deve iniziare con http:// o https://.
+Die Einstellungen der App auf dem Fernseher. Änderungen gelten sofort.¦The app's settings on the TV. Changes apply at once.¦Uygulamanın TV'deki ayarları. Değişiklikler hemen geçerli olur.¦Postavke aplikacije na TV-u. Promjene vrijede odmah.¦Postavke aplikacije na TV-u. Promjene vrijede odmah.¦Podešavanja aplikacije na TV-u. Promene važe odmah.¦Los ajustes de la app en la TV. Los cambios se aplican al instante.¦Les réglages de l'app sur la TV. Les changements s'appliquent tout de suite.¦Le impostazioni dell'app sulla TV. Le modifiche valgono subito.
+Eigene XMLTV-Adresse¦Own XMLTV address¦Kendi XMLTV adresi¦Vlastita XMLTV adresa¦Vlastita XMLTV adresa¦Sopstvena XMLTV adresa¦Dirección XMLTV propia¦Adresse XMLTV personnelle¦Indirizzo XMLTV personale
+TV-Guide geladen: {0} Sender mit Programm¦TV guide loaded: {0} channels with programme¦TV rehberi yüklendi: programı olan {0} kanal¦TV vodič učitan: {0} kanala s programom¦TV vodič učitan: {0} kanala s programom¦TV vodič učitan: {0} kanala sa programom¦Guía de TV cargada: {0} canales con programación¦Guide TV chargé : {0} chaînes avec programme¦Guida TV caricata: {0} canali con programma
+Keine gültige Adresse. Sie muss mit http:// oder https:// beginnen.¦Not a valid address. It must start with http:// or https://.¦Geçerli bir adres değil. http:// veya https:// ile başlamalı.¦Nije valjana adresa. Mora počinjati s http:// ili https://.¦Nije valjana adresa. Mora počinjati s http:// ili https://.¦Nije ispravna adresa. Mora počinjati sa http:// ili https://.¦No es una dirección válida. Debe empezar por http:// o https://.¦Adresse non valide. Elle doit commencer par http:// ou https://.¦Indirizzo non valido. Deve iniziare con http:// o https://.
 """
 
 val DictGuideLinkNl = """
@@ -35,6 +39,10 @@ Füge die Adresse eines Bildes ein (PNG oder JPG). Das Logo erscheint überall a
 Logo des Anbieters¦Logo van de aanbieder
 Logo gespeichert¦Logo opgeslagen
 Keine gültige Bildadresse. Sie muss mit http:// oder https:// beginnen.¦Geen geldig afbeeldingsadres. Het moet beginnen met http:// of https://.
+Die Einstellungen der App auf dem Fernseher. Änderungen gelten sofort.¦De instellingen van de app op de TV. Wijzigingen gelden meteen.
+Eigene XMLTV-Adresse¦Eigen XMLTV-adres
+TV-Guide geladen: {0} Sender mit Programm¦TV-gids geladen: {0} zenders met programma
+Keine gültige Adresse. Sie muss mit http:// oder https:// beginnen.¦Geen geldig adres. Het moet beginnen met http:// of https://.
 """
 
 val DictGuideLinkAr = """
@@ -52,6 +60,10 @@ Füge die Adresse eines Bildes ein (PNG oder JPG). Das Logo erscheint überall a
 Logo des Anbieters¦شعار المزود
 Logo gespeichert¦تم حفظ الشعار
 Keine gültige Bildadresse. Sie muss mit http:// oder https:// beginnen.¦عنوان صورة غير صالح. يجب أن يبدأ بـ http:// أو https://.
+Die Einstellungen der App auf dem Fernseher. Änderungen gelten sofort.¦إعدادات التطبيق على التلفاز. تسري التغييرات فورًا.
+Eigene XMLTV-Adresse¦عنوان XMLTV خاص
+TV-Guide geladen: {0} Sender mit Programm¦تم تحميل دليل التلفاز: {0} قناة لها برنامج
+Keine gültige Adresse. Sie muss mit http:// oder https:// beginnen.¦عنوان غير صالح. يجب أن يبدأ بـ http:// أو https://.
 """
 
 val DictGuideLinkPl = """
@@ -69,6 +81,10 @@ Füge die Adresse eines Bildes ein (PNG oder JPG). Das Logo erscheint überall a
 Logo des Anbieters¦Logo dostawcy
 Logo gespeichert¦Logo zapisane
 Keine gültige Bildadresse. Sie muss mit http:// oder https:// beginnen.¦Nieprawidłowy adres obrazu. Musi zaczynać się od http:// lub https://.
+Die Einstellungen der App auf dem Fernseher. Änderungen gelten sofort.¦Ustawienia aplikacji na telewizorze. Zmiany działają od razu.
+Eigene XMLTV-Adresse¦Własny adres XMLTV
+TV-Guide geladen: {0} Sender mit Programm¦Przewodnik TV wczytany: {0} kanałów z programem
+Keine gültige Adresse. Sie muss mit http:// oder https:// beginnen.¦Nieprawidłowy adres. Musi zaczynać się od http:// lub https://.
 """
 
 val DictGuideLinkZh = """
@@ -86,6 +102,10 @@ Füge die Adresse eines Bildes ein (PNG oder JPG). Das Logo erscheint überall a
 Logo des Anbieters¦提供商的标志
 Logo gespeichert¦标志已保存
 Keine gültige Bildadresse. Sie muss mit http:// oder https:// beginnen.¦图片地址无效。必须以 http:// 或 https:// 开头。
+Die Einstellungen der App auf dem Fernseher. Änderungen gelten sofort.¦电视上的应用设置。更改立即生效。
+Eigene XMLTV-Adresse¦自定义 XMLTV 地址
+TV-Guide geladen: {0} Sender mit Programm¦电视指南已加载：{0} 个频道有节目
+Keine gültige Adresse. Sie muss mit http:// oder https:// beginnen.¦地址无效。必须以 http:// 或 https:// 开头。
 """
 
 val DictGuideLinkPt = """
@@ -103,4 +123,8 @@ Füge die Adresse eines Bildes ein (PNG oder JPG). Das Logo erscheint überall a
 Logo des Anbieters¦Logótipo do fornecedor
 Logo gespeichert¦Logótipo guardado
 Keine gültige Bildadresse. Sie muss mit http:// oder https:// beginnen.¦Endereço de imagem inválido. Tem de começar por http:// ou https://.
+Die Einstellungen der App auf dem Fernseher. Änderungen gelten sofort.¦As definições da app na TV. As alterações aplicam-se de imediato.
+Eigene XMLTV-Adresse¦Endereço XMLTV próprio
+TV-Guide geladen: {0} Sender mit Programm¦Guia de TV carregado: {0} canais com programação
+Keine gültige Adresse. Sie muss mit http:// oder https:// beginnen.¦Endereço inválido. Tem de começar por http:// ou https://.
 """

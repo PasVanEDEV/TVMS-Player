@@ -8,7 +8,7 @@ import java.security.SecureRandom
  * "Reachable while the app is open" setting. Runs on the server thread of [PhoneImport]; changes are posted to the main thread.
  */
 internal object RemotePortal {
-    val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset", "guides", "chguide", "chlogo")
+    val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset", "guides", "chguide", "chlogo", "sets", "setv", "setguide")
 
     fun handle(name: String, q: Map<String, String>, c: Context, post: (() -> Unit) -> Unit, onMain: (() -> Boolean) -> Boolean): String? { return when (name) {
         // Hide or show many categories at once: a = area, h = 1/0, g = names, one per line
@@ -82,6 +82,27 @@ internal object RemotePortal {
             val l = q["l"].orEmpty().trim()
             val url = if (l.isEmpty()) null else ChannelLinkLogic.cleanLogo(l) ?: return "{\"ok\":false}"
             onMain { ChannelLinks.init(c); ChannelLinks.setLogo(c, id, url); true }
+            "{\"ok\":true}"
+        }
+        // B-028: the app settings for the portal page "Settings" (li = language of the page), plus guide address,
+        // parental control and app language
+        "sets" -> {
+            val li = q["li"]?.toIntOrNull()?.coerceIn(0, I18nCore.CODES.lastIndex) ?: 1
+            "{\"s\":" + PortalSettings.json(li) + ",\"guide\":{\"u\":" + RemoteLogic.q(Xmltv.customUrl(c)) + ",\"st\":" +
+                RemoteLogic.q(PortalSettings.tr(Xmltv.status, li)) + ",\"n\":" + Xmltv.channelCount + "}" +
+                ",\"adult\":{\"pin\":" + Parental.pinSet + ",\"hide\":" + Parental.hideAdult + "}" +
+                ",\"lang\":" + RemoteLogic.q(General.lang) + "}"
+        }
+        "setv" -> {
+            val e = PortalSettings.entry(q["id"].orEmpty()) ?: return null
+            val v = q["v"]?.toIntOrNull() ?: return null
+            if (!PortalLogic.validSetting(e.options?.size, v)) return null
+            onMain { e.set(c, v); true }
+            "{\"ok\":true,\"v\":" + e.get() + "}"
+        }
+        "setguide" -> {
+            val u = PortalLogic.cleanGuideUrl(q["u"]) ?: return "{\"ok\":false}"
+            onMain { Xmltv.setCustom(c, u); Xmltv.start(c, PlaylistStore.epgUrls, PlaylistStore.channels); true }
             "{\"ok\":true}"
         }
         "portal" -> "{\"always\":" + PortalPrefs.always + ",\"code\":" + RemoteLogic.q(if (PortalPrefs.always) PortalPrefs.code else "") + "}"

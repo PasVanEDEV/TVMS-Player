@@ -208,7 +208,7 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `"GET /" -> portal?.let { html(200, it(li)) } ?: html(200, PhoneImportLogic.page(li, feats))` in `app/src/main/java/com/ipvio/stream/PhoneImport.kt`
 - Marker: `val query = if (h.method == "POST") h.query + PhoneImportLogic.parseForm(readSmall(ins, h.len) ?: "") else h.query` in `app/src/main/java/com/ipvio/stream/PhoneImport.kt`
 - Marker: `s.portal = { li -> PortalPage.page(li) }` in `app/src/main/java/com/ipvio/stream/RemoteHub.kt`
-- Marker: `val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset", "guides", "chguide", "chlogo")` in `app/src/main/java/com/ipvio/stream/RemotePortal.kt`
+- Marker: `val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset"` in `app/src/main/java/com/ipvio/stream/RemotePortal.kt`
 - Marker: `CatOrder.LIVE -> post { liveCatHidden(c, listOf(g), h) }` in `app/src/main/java/com/ipvio/stream/RemoteMore.kt`
 - Marker: `if (PortalPrefs.always && !pick) RemoteHub.start(this)` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
 - Test steps: TV: phone icon at the bottom of the side bar; open the shown address on a laptop and enter the code. Categories: pick "NL", "Hide the rest": Live TV > All channels shows only the remaining categories' channels. Tick two categories > "Show". Drag a category; the TV list follows. Channels: search, rename, star, hide. Favourites: drag. Playlists: "Check account" shows status and end date. Portal: switch on, restart the app without opening the card: the portal answers with the shown 6-digit code; switch off again.
@@ -243,3 +243,12 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `"chguide" -> {` in `app/src/main/java/com/ipvio/stream/RemotePortal.kt`
 - Test steps: portal > Channels > "Without TV guide", a channel > "TV guide", choose a match: the channel leaves the list; on the TV its programme shows in the player bar. "Logo", paste an address, Save: the logo shows in the portal and on the TV. Undo both.
 - Status: logic tested (`ChannelLinkLogicTest`); tested in the Google TV emulator with a real playlist and guide: "NL| NPO 1 LQ" linked to NPO 1 shows its programme and the NPO 1 logo in the player. The reload case (guide channel not kept yet) not seen in the test, the chosen channels were already kept.
+
+### B-028 App settings in the portal
+
+- Expected: portal > "Settings" lists the settings of General, Player, Sound & subtitles and Live TV with the TV's texts in the page language, plus app language (with "Automatic"), parental controls and the own XMLTV address. A change is saved at once and shows on the TV's settings page; rows that depend on another one appear and disappear like on the TV (second audio track, subtitle language, CC). Showing adult content again needs the PIN when one is set. An address that is not http(s) is refused.
+- Marker: `internal object PortalSettings {` in `app/src/main/java/com/ipvio/stream/PortalSettings.kt`
+- Marker: `"setv" -> {` in `app/src/main/java/com/ipvio/stream/RemotePortal.kt`
+- Marker: `function loadSets(){` in `app/src/main/java/com/ipvio/stream/PortalPage.kt`
+- Test steps: portal > Settings: change "Start page" and switch "Stream info at start"; on the TV, Settings > General and Player show the new values. Set "Subtitles" to Off: "Subtitle language" and CC disappear. Parental controls with a PIN: switching "Hide adult content" off asks for the PIN; a wrong PIN is refused. Enter "ftp://x" as XMLTV address: refused.
+- Status: logic tested (`PortalSettingsTest`); start page, stream info and the address check tested in the Google TV emulator. PIN path not tested in the emulator (no PIN set there).

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Portal: new page "Settings" with the app's settings, the same rows as on the TV and changed at once: General (start page, play last channel or resume last title on start, movies and series straight to categories, confirm exit, keep the screen awake, device performance, trailers), Player (skip step, aspect ratio, control bar, stream info, end time, intro and next episode, buffer, frame rate, clock), Sound & subtitles (audio tracks, subtitles, language, CC), Live TV (genre categories, bundle qualities, row size), app language (including "Automatic"), parental controls (hiding adult content; showing it again asks for the PIN) and the own XMLTV address of the TV guide ("Save & load", "Reload") (B-028). Tested in the emulator: changes appeared on the TV's settings pages
 
 ## 1.5.7 (versionCode 23)
 - Portal, Channels: choose the TV guide channel of a live channel by hand ("TV guide": search the loaded guide by name, with what is on now; "Automatic" undoes it) and give a channel an own logo ("Logo": picture address with preview; "Provider's logo" undoes it). New filter "Without TV guide" lists the channels without programme. Logos replace the provider's everywhere on the TV; guide links win over the automatic match and keep working after renaming. Stored per profile in `tvms_chlinks` (in backups). Guide search ignores the country prefix and quality labels ("NL| NPO 1 LQ" finds "NPO 1") (B-027). Tested in the emulator with a real guide (5,305 guide channels)

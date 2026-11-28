@@ -16,6 +16,19 @@ object PortalPage {
         "nCh" to ("Sender" to "Channels"),
         "nFav" to ("Favoriten" to "Favourites"),
         "nPortal" to ("Portal" to "Portal"),
+        "nSet" to ("Einstellungen" to "Settings"),
+        "setLead" to ("Die Einstellungen der App auf dem Fernseher. Änderungen gelten sofort." to "The app's settings on the TV. Changes apply at once."),
+        "language" to ("Sprache" to "Language"),
+        "parental" to ("Jugendschutz" to "Parental controls"),
+        "hideAdult" to ("Inhalte für Erwachsene ausblenden" to "Hide adult content"),
+        "pinNeed" to ("PIN eingeben" to "Enter PIN"),
+        "pinBad" to ("Falsche PIN" to "Wrong PIN"),
+        "guideUrlL" to ("Eigene XMLTV-Adresse" to "Own XMLTV address"),
+        "guideUrlH" to ("Die App sucht die Programmdaten automatisch (Xtream-Schnittstelle oder XMLTV-Adresse aus der Playlist). Wenn dein Anbieter eine eigene XMLTV-Adresse nennt, trage sie hier ein." to "The app finds the schedule automatically (Xtream interface or XMLTV address from the playlist). If your provider gives its own XMLTV address, enter it here."),
+        "saveLoad" to ("Speichern & laden" to "Save & load"),
+        "reloadG" to ("Neu laden" to "Reload"),
+        "guideCount" to ("TV-Guide geladen: {0} Sender mit Programm" to "TV guide loaded: {0} channels with programme"),
+        "badUrl" to ("Keine gültige Adresse. Sie muss mit http:// oder https:// beginnen." to "Not a valid address. It must start with http:// or https://."),
         "nRemote" to ("Fernbedienung" to "Remote"),
         "tvOk" to ("Mit dem Fernseher verbunden" to "Connected to the TV"),
         "tvOkSub" to ("Änderungen sind sofort auf dem Fernseher." to "Changes appear on the TV right away."),
@@ -254,6 +267,10 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none
 .switch:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--mid);transition:transform .15s}
 .switch[aria-checked=true]{background:var(--accent)}
 .switch[aria-checked=true]:after{transform:translateX(20px);background:var(--ink)}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:18px;align-items:start}
+.setgrid .card h2{margin-bottom:4px}
+.setgrid select{width:auto;max-width:230px;flex:none}
+.setgrid .setting b{display:block}
 .codebox{font-size:22px;letter-spacing:.2em;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .gate{max-width:380px;margin:12vh auto 0;padding:0 16px}
 .gate input{font-size:26px;letter-spacing:.3em;text-align:center}
@@ -279,6 +296,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none
 <a href="#categories" data-v="categories"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-t="nCat"></span></a>
 <a href="#channels" data-v="channels"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg><span data-t="nCh"></span></a>
 <a href="#favourites" data-v="favourites"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg><span data-t="nFav"></span></a>
+<a href="#settings" data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-t="nSet"></span></a>
 <a href="#portal" data-v="portal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span data-t="nPortal"></span></a>
 <a href="/r" id="remoteLink"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="8" r="2"/><path d="M10 14h4M10 17h4"/></svg><span data-t="nRemote"></span></a>
 </nav>
@@ -309,6 +327,9 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none
 </section>
 <section id="v-favourites" hidden>
 <h1 data-t="nFav"></h1><p class="lead" data-t="favLead"></p><div class="list" id="favList"></div>
+</section>
+<section id="v-settings" hidden>
+<h1 data-t="nSet"></h1><p class="lead" data-t="setLead"></p><div id="setBody" class="setgrid"></div>
 </section>
 <section id="v-portal" hidden>
 <h1 data-t="nPortal"></h1>
@@ -349,13 +370,13 @@ function tryCode(c){saveCode(c);api('pls').then(function(){E('gate').hidden=true
 E('gGo').onclick=function(){var c=E('gCode').value.trim();if(c)tryCode(c)};
 E('gCode').onkeydown=function(e){if(e.key==='Enter')E('gGo').click()};
 // Navigation (hash)
-var views=['playlists','categories','channels','favourites','portal'];
+var views=['playlists','categories','channels','favourites','settings','portal'];
 function route(){var v=location.hash.slice(1);if(views.indexOf(v)<0)v='playlists';
  views.forEach(function(x){E('v-'+x).hidden=x!==v});
  document.querySelectorAll('#nav a[data-v]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-v')===v)});
  sel={};selKind='';bulk();
  E('remoteLink').href='/r?code='+encodeURIComponent(code);E('moreLink').href='/add';
- ({playlists:loadPl,categories:loadCats,channels:loadChans,favourites:loadFavs,portal:loadPortal})[v]()}
+ ({playlists:loadPl,categories:loadCats,channels:loadChans,favourites:loadFavs,settings:loadSets,portal:loadPortal})[v]()}
 window.addEventListener('hashchange',route);
 function seg(id,cb){E(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;E(id).querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});cb(b)})}
 // ---------- Playlists
@@ -495,6 +516,36 @@ function loadFavs(){api('favs').then(function(l){favs=l;
  E('favList').innerHTML=l.length?l.map(function(f,i){return '<div class="item" draggable="true" data-i="'+esc(f.id)+'"><span class="handle" title="'+esc(L.dragHint)+'">⋮⋮</span><span class="count">'+(i+1)+'</span><span class="name">'+esc(f.t)+'<small>'+esc(f.g)+'</small></span><button class="lnk" data-a="rm">'+esc(L.remove)+'</button></div>'}).join(''):'<div class="empty">'+esc(L.noFav)+'</div>'}).catch(fail)}
 E('favList').addEventListener('click',function(e){if(e.target.getAttribute('data-a')!=='rm')return;var id=e.target.closest('.item').getAttribute('data-i');api('fav',{id:id}).then(function(){toast(L.favRm);loadFavs()}).catch(fail)});
 dragList(E('favList'),function(row,d){api('favmove',{id:row.getAttribute('data-i'),d:d}).then(function(){toast(L.moved);loadFavs()}).catch(fail)});
+// ---------- App settings (B-028)
+var LI=(function(){var c=document.documentElement.lang;var i=['de','en','tr','bs','hr','sr','es','fr','it','nl','ar','pl','zh','pt'].indexOf(c);return i<0?1:i})();
+function swHtml(on,attrs){return '<button class="switch" role="switch" aria-checked="'+(on?'true':'false')+'" '+attrs+'></button>'}
+function loadSets(){Promise.all([api('sets',{li:LI}),api('langs')]).then(function(r){var d=r[0],langs=r[1];
+ var h=d.s.map(function(sec){return '<div class="card"><h2>'+esc(sec.t)+'</h2>'+sec.i.map(function(e){
+  var ctl=e.o?'<select data-set="'+esc(e.id)+'">'+e.o.map(function(o,i){return '<option value="'+i+'"'+(i===e.v?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'
+   :swHtml(e.v===1,'data-set="'+esc(e.id)+'"');
+  return '<div class="setting"><div><b>'+esc(e.l)+'</b>'+(e.d?'<p>'+esc(e.d)+'</p>':'')+'</div>'+ctl+'</div>'}).join('')+'</div>'}).join('');
+ h+='<div class="card"><h2>'+esc(L.language)+'</h2><div class="setting"><div><b>'+esc(L.language)+'</b></div><select id="appLang"><option value=""'+(langs.c?'':' selected')+'>'+esc(L.auto)+'</option>'+
+  langs.l.map(function(x){return '<option value="'+esc(x.c)+'"'+(x.c===langs.c?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</select></div></div>';
+ h+='<div class="card"><h2>'+esc(L.parental)+'</h2><div class="setting"><div><b>'+esc(L.hideAdult)+'</b></div>'+swHtml(d.adult.hide,'id="adultSw"')+'</div>'+
+  '<div class="setting" id="pinRow" hidden><div><b>'+esc(L.pinNeed)+'</b></div><div class="row" style="display:flex;gap:8px"><input id="pinIn" type="password" inputmode="numeric" maxlength="8" style="width:120px"><button class="btn primary small" id="pinGo">OK</button></div></div></div>';
+ h+='<div class="card"><h2>'+esc(L.guide)+'</h2><p class="hint" style="margin-top:0">'+esc(d.guide.n>0?L.guideCount.replace('{0}',d.guide.n):d.guide.st)+'</p>'+
+  '<label for="gUrl">'+esc(L.guideUrlL)+'</label><input id="gUrl" type="url" placeholder="https://…/xmltv.php?username=…&amp;password=…" value="'+esc(d.guide.u)+'">'+
+  '<p class="hint">'+esc(L.guideUrlH)+'</p><div class="actions"><button class="btn primary small" id="gSave">'+esc(L.saveLoad)+'</button><button class="btn small" id="gReload">'+esc(L.reloadG)+'</button></div></div>';
+ E('setBody').innerHTML=h;setPin=d.adult;
+}).catch(fail)}
+var setPin={};
+function setValue(id,v){api('setv',{id:id,v:v}).then(function(){toast(L.saved);loadSets()}).catch(fail)}
+E('setBody').addEventListener('change',function(e){var s=e.target;
+ if(s.getAttribute('data-set'))setValue(s.getAttribute('data-set'),s.value);
+ if(s.id==='appLang')api('setlang',{c:s.value}).then(function(){toast(L.saved)}).catch(fail)});
+E('setBody').addEventListener('click',function(e){var b=e.target;
+ if(b.classList.contains('switch')&&b.getAttribute('data-set')){setValue(b.getAttribute('data-set'),b.getAttribute('aria-checked')==='true'?0:1);return}
+ if(b.id==='adultSw'){var on=b.getAttribute('aria-checked')!=='true';
+  if(!on&&setPin.pin){E('pinRow').hidden=false;E('pinIn').focus();return}
+  api('adultset',{v:on?1:0}).then(function(){toast(L.saved);loadSets()}).catch(fail);return}
+ if(b.id==='pinGo')api('adultset',{v:0,pin:E('pinIn').value}).then(function(r){if(r.ok===false){toast(L.pinBad,true);E('pinIn').value='';return}toast(L.saved);loadSets()}).catch(fail);
+ if(b.id==='gSave'){var u=E('gUrl').value.trim();api('setguide',{u:u},true).then(function(r){if(!r.ok){toast(L.badUrl,true);return}toast(L.saved);setTimeout(loadSets,1500)}).catch(fail)}
+ if(b.id==='gReload')api('setguide',{u:E('gUrl').value.trim()},true).then(function(r){if(!r.ok){toast(L.badUrl,true);return}toast(L.saved);setTimeout(loadSets,1500)}).catch(fail)});
 // ---------- Portal setting
 function drawPortal(r){E('always').setAttribute('aria-checked',r.always?'true':'false');E('fixedRow').hidden=!r.always;E('fixedCode').textContent=r.code||''}
 function loadPortal(){api('portal').then(drawPortal).catch(fail)}

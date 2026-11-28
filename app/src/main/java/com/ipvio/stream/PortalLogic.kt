@@ -72,4 +72,16 @@ object PortalLogic {
             ",\"act\":" + a.activeConnections + ",\"trial\":" + a.trial + "}"
 
     fun errorJson(code: Int): String = "{\"ok\":false,\"err\":$code}"
+
+    /** B-028: a value for a portal setting: 0/1 for a switch ([options] null), else an index into its options. */
+    fun validSetting(options: Int?, v: Int): Boolean = if (options == null) v == 0 || v == 1 else v in 0 until options
+
+    /** B-028: own XMLTV address: "" = none (use the playlist's), else http(s) on one line, at most 1,000 characters. Null = invalid. */
+    fun cleanGuideUrl(u: String?): String? {
+        val s = u?.trim() ?: return null
+        if (s.isEmpty()) return ""
+        if (s.length > 1000 || s.any { it == '\n' || it == '\r' || it == ' ' }) return null
+        val l = s.lowercase()
+        return if (l.startsWith("http://") || l.startsWith("https://")) s else null
+    }
 }
