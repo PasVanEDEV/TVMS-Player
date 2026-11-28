@@ -152,5 +152,5 @@ jobs:
           if [ -f "$NOTES_FILE" ]; then NOTES_ARGS=(--notes-file "$NOTES_FILE"); else NOTES_ARGS=(--generate-notes); fi
           gh release create "v${{ steps.version.outputs.name }}" TVMS-Streamer.apk update.json \
             --target "$GITHUB_SHA" \
-            --title "TVMS Streamer ${{ steps.version.outputs.name }}" \
+            --title "TVMS Player ${{ steps.version.outputs.name }}" \
             "${NOTES_ARGS[@]}"

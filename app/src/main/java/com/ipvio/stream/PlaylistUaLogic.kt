@@ -10,7 +10,7 @@ object PlaylistUaLogic {
 
     /** User-Agent for a request. [native] = the playlist opted into the app identifier. */
     fun pick(native: Boolean, appVersion: String): String =
-        if (native) "TVMSStreamer/" + appVersion.ifBlank { "unknown" } else VLC
+        if (native) "TVMSPlayer/" + appVersion.ifBlank { "unknown" } else VLC
 
     /** Key in the `ipvio` preferences for one playlist address (urlKey = PlaylistStore's key of the address). */
     fun prefKey(urlKey: Int): String = "ua_native_$urlKey"

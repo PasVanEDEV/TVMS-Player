@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.3 (versionCode 19)
+- The app is now called "TVMS Player" (matches the logo); application ID, repository and download link stay the same, so 1.5.2 updates in place
+
+## 1.5.2 fork (TVMS)
 - Fork: new TVMS logo for the app icon, the Google TV banner and the mark in the app; every visible "IPVIO" text is now "TVMS" / "TVMS Streamer" (also in all languages, user agents and the phone pages). Internal file and storage names (`ipvio_*`) are unchanged so backups and settings keep working
 - Fork: the donation page (Settings > Donate, PayPal and Ko-Fi links of the upstream developer) and `.github/FUNDING.yml` are removed; Trakt sign-in uses this fork's own callback page (`site/trakt-callback/`)
 - Fork: the app is now called "TVMS Streamer" (debug build "TVMS Streamer Dev"), application ID `com.pasvanedev.tvmsstreamer`, and the in-app update check looks at the releases of `PasVanEDEV/TVMS-Streamer` instead of the upstream project. It installs next to the official IPVIO Stream app and does not share its data

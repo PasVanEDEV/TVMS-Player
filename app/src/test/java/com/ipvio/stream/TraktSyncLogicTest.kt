@@ -91,7 +91,7 @@ class TraktSyncLogicTest {
     }
 
     @Test fun requestsCarryTheTraktHeadersAndAJsonRefresh() {
-        val h = TraktSyncLogic.headers("cid", "tok", "TVMS Streamer/1.5.1")
+        val h = TraktSyncLogic.headers("cid", "tok", "TVMS Player/1.5.1")
         assertEquals("2", h["trakt-api-version"])
         assertEquals("cid", h["trakt-api-key"])
         assertEquals("Bearer tok", h["Authorization"])

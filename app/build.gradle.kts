@@ -36,10 +36,10 @@ android {
         minSdk = 24
         targetSdk = 37
         // Raise both for every release; the GitHub release tag must match versionName (e.g. tag "v1.1").
-        versionCode = 18
-        versionName = "1.5.2"
+        versionCode = 19
+        versionName = "1.5.3"
         // Name under the icon; the debug build overrides it (see buildTypes)
-        manifestPlaceholders["appLabel"] = "TVMS Streamer"
+        manifestPlaceholders["appLabel"] = "TVMS Player"
 
         buildConfigField("String", "TMDB_KEY", "\"${secret("TMDB_KEY")}\"")
         buildConfigField("String", "OMDB_KEY", "\"${secret("OMDB_KEY")}\"")
@@ -63,7 +63,7 @@ android {
         // is not overwritten. Both apps can be installed side by side (own data, own name).
         debug {
             applicationIdSuffix = ".test"
-            manifestPlaceholders["appLabel"] = "TVMS Streamer Dev"
+            manifestPlaceholders["appLabel"] = "TVMS Player Dev"
         }
         release {
             if (hasKeystore) signingConfig = signingConfigs.getByName("release")

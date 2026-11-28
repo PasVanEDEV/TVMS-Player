@@ -289,7 +289,7 @@ Speicher¦التخزين
 Cache, Verlauf, Fortsetzen¦ذاكرة التخزين المؤقت والسجل والمتابعة
 Diagnose¦التشخيص
 Status und Fehlersuche¦الحالة واستكشاف الأخطاء
-Über TVMS Streamer¦حول TVMS Streamer
+Über TVMS Player¦حول TVMS Player
 Version, Quellen, Zurücksetzen¦الإصدار والمصادر وإعادة التعيين
 Wirklich? OK zum Bestätigen¦هل أنت متأكد؟ اضغط OK للتأكيد
 ‹ Zurück¦‹ رجوع
@@ -326,7 +326,7 @@ PIN entfernen¦إزالة رمز PIN
 Mit einer PIN lässt sich der Schutz nur nach Eingabe der PIN ändern. Die Erkennung arbeitet mit Stichwörtern in Kategorie- und Titelnamen und ist kein vollständiger Filter. Beim Zurücksetzen aller Einstellungen bleibt die PIN erhalten.¦عند تعيين رمز PIN، لا يمكن تغيير الحماية إلا بعد إدخاله. يعتمد الاكتشاف على كلمات مفتاحية في أسماء الفئات والعناوين، وهو ليس مرشحاً كاملاً. عند إعادة تعيين جميع الإعدادات، يبقى رمز PIN كما هو.
 Start¦البدء
 Beim Einschalten des Geräts öffnen¦فتح عند تشغيل الجهاز
-TVMS Streamer startet automatisch, sobald der Fernseher oder die Box hochgefahren ist.¦يبدأ TVMS Streamer تلقائياً بمجرد تشغيل التلفاز أو جهاز البث.
+TVMS Player startet automatisch, sobald der Fernseher oder die Box hochgefahren ist.¦يبدأ TVMS Player تلقائياً بمجرد تشغيل التلفاز أو جهاز البث.
 Berechtigung erteilt¦تم منح الإذن
 Berechtigung „Über anderen Apps einblenden“ fehlt¦إذن «العرض فوق التطبيقات الأخرى» غير ممنوح
 Einstellung öffnen¦فتح الإعداد

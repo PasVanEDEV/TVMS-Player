@@ -209,7 +209,7 @@ object LiveTaps {
     private val taps = HashMap<Int, LiveTap>()
     private var next = 1
     private var leftoversCleared = false
-    const val UA = "TVMSStreamer/1.0"
+    const val UA = "TVMSPlayer/1.0"
 
     @Synchronized fun get(id: Int): LiveTap? = taps[id]?.takeIf { !it.closed }
 

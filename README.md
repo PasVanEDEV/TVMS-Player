@@ -1,15 +1,15 @@
-# TVMS Streamer
+# TVMS Player
 
-<img src="docs/brand/logo.jpeg" alt="TVMS Streamer logo" width="160" align="right">
+<img src="docs/brand/logo.jpeg" alt="TVMS Player logo" width="160" align="right">
 
 A free, open-source IPTV player for Android TV, Google TV and Fire TV, built for the TV remote:
 live TV with a TV guide and rewind, movies, series, sports and favourites, from your own playlists.
 
-> **TVMS Streamer does not provide any content.** It contains no channels, playlists, films or series.
+> **TVMS Player does not provide any content.** It contains no channels, playlists, films or series.
 > It only plays playlists that **you** add (Xtream Codes login, M3U address or file, or Stalker portal).
 > Only use sources you are legally allowed to use.
 
-TVMS Streamer is free: no ads, no subscription, no paid features.
+TVMS Player is free: no ads, no subscription, no paid features.
 
 ## Install on Google TV / Android TV / Fire TV
 
@@ -17,7 +17,7 @@ TVMS Streamer is free: no ads, no subscription, no paid features.
 2. Open Downloader and enter this address:
    `https://github.com/PasVanEDEV/TVMS-Streamer/releases/latest/download/TVMS-Streamer.apk`
 3. Allow **Install unknown apps** for Downloader when asked, then install.
-4. Start TVMS Streamer and add your playlist. Typing with the remote is slow: scan the QR code on the
+4. Start TVMS Player and add your playlist. Typing with the remote is slow: scan the QR code on the
    screen with your phone and send the login or link from there.
 
 Requirements: Android 7.0 (API 24) or newer. No account needed.
@@ -46,7 +46,7 @@ Release builds are signed with a key that is not in this repository (`keystore.p
 
 ## License and origin
 
-TVMS Streamer is licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)).
+TVMS Player is licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)).
 
 It is a modified version of [IPVIO Stream](https://github.com/Emrodev/IPVIO-Stream) by Emrodev (GPL-3.0),
 changed from November 2026 on: new name and logo, own application ID and update channel, donation page removed,
