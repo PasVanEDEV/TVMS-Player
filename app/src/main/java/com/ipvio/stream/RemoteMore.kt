@@ -59,19 +59,27 @@ internal object RemoteMore {
         "vfav" -> { val g = q["g"] ?: return null; post { CatFavs.init(c); CatFavs.toggle(c, g) }; OK }
         // ───── Single live channels: hide and rename (TVMS, B-023). Same stores as long OK on a channel on the TV.
         "vchans" -> {
-            IgnoredGroups.init(c); ChannelNames.init(c)
+            IgnoredGroups.init(c); ChannelNames.init(c); ChannelLinks.init(c)
             val hidden = IgnoredGroups.hiddenIds(Kind.LIVE)
             val names = ChannelNames.map
             val live = base().filter { it.kind == Kind.LIVE }
             val g = q["g"]; val text = q["q"].orEmpty().trim().lowercase().take(60)
+            // B-027: f=ng = only channels without a TV guide
+            val noGuide = q["f"] == "ng"
             val picked = when {
                 g != null -> live.filter { it.group == g }
                 text.isNotEmpty() -> live.filter { (names[it.id]?.name ?: it.title).lowercase().contains(text) || it.title.lowercase().contains(text) }
-                else -> live.filter { it.id in hidden || it.id in names }
-            }
+                noGuide -> live
+                else -> live.filter { it.id in hidden || it.id in names || it.id in ChannelLinks.guides || it.id in ChannelLinks.logos }
+            }.let { l -> if (noGuide) l.filter { it.id !in hidden && !Xmltv.hasItem(it) } else l }
+            val guideNames = if (ChannelLinks.guides.isEmpty()) emptyMap() else Xmltv.guideChannels.toMap()
             RemoteLogic.arr(picked.take(CHANNEL_LIMIT).map { i ->
+                val mg = ChannelLinks.guides[i.id]
                 "{\"i\":" + RemoteLogic.q(i.id) + ",\"t\":" + RemoteLogic.q(names[i.id]?.name ?: i.title) + ",\"o\":" + RemoteLogic.q(i.title) +
-                    ",\"g\":" + RemoteLogic.q(i.group) + ",\"h\":" + (i.id in hidden) + ",\"r\":" + (i.id in names) + "}"
+                    ",\"g\":" + RemoteLogic.q(i.group) + ",\"h\":" + (i.id in hidden) + ",\"r\":" + (i.id in names) +
+                    // B-027: logo shown (own or provider's), own logo set, guide present, guide chosen by hand (id and name)
+                    ",\"l\":" + RemoteLogic.q(ChannelLinks.logos[i.id] ?: i.logo.orEmpty()) + ",\"cl\":" + (i.id in ChannelLinks.logos) +
+                    ",\"gd\":" + Xmltv.hasItem(i) + ",\"gm\":" + RemoteLogic.q(mg.orEmpty()) + ",\"gn\":" + RemoteLogic.q(mg?.let { guideNames[it] }.orEmpty()) + "}"
             })
         }
         "vchhide" -> {

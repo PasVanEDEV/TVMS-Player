@@ -85,6 +85,25 @@ object PortalPage {
         "noCh" to ("Keine Sender gefunden." to "No channels found."),
         "noEdited" to ("Noch nichts ausgeblendet oder umbenannt. Wähle eine Kategorie oder suche einen Sender." to "Nothing hidden or renamed yet. Pick a category or search a channel."),
         "favAdd" to ("Zu Favoriten" to "Add to favourites"),
+        "guide" to ("TV-Guide" to "TV guide"),
+        "now" to ("Jetzt" to "Now"),
+        "logo" to ("Logo" to "Logo"),
+        "auto" to ("Automatisch" to "Automatic"),
+        "save" to ("Speichern" to "Save"),
+        "noGuideF" to ("Ohne TV-Guide" to "Without TV guide"),
+        "noGuide" to ("Kein Programm" to "No programme"),
+        "guideSearch" to ("Sender im TV-Guide suchen" to "Search a channel in the TV guide"),
+        "guideHint" to ("Wähle den Sender aus dem TV-Guide, dessen Programm dieser Sender zeigen soll." to "Choose the TV guide channel whose programme this channel should show."),
+        "pick" to ("Auswählen" to "Choose"),
+        "guideSet" to ("TV-Guide verknüpft" to "TV guide linked"),
+        "guideReload" to ("TV-Guide verknüpft. Er wird neu geladen, das Programm erscheint in ein paar Minuten." to "TV guide linked. It is loading again; the programme appears in a few minutes."),
+        "guideNotLoaded" to ("Der TV-Guide ist noch nicht geladen. Versuche es in ein paar Minuten noch einmal." to "The TV guide has not loaded yet. Try again in a few minutes."),
+        "noGuideList" to ("Alle Sender haben einen TV-Guide." to "All channels have a TV guide."),
+        "logoUrl" to ("Bildadresse (https://…)" to "Picture address (https://…)"),
+        "logoHint" to ("Füge die Adresse eines Bildes ein (PNG oder JPG). Das Logo erscheint überall auf dem Fernseher." to "Paste the address of a picture (PNG or JPG). The logo appears everywhere on the TV."),
+        "logoProv" to ("Logo des Anbieters" to "Provider's logo"),
+        "logoSet" to ("Logo gespeichert" to "Logo saved"),
+        "logoBad" to ("Keine gültige Bildadresse. Sie muss mit http:// oder https:// beginnen." to "Not a valid picture address. It must start with http:// or https://."),
         "favRm" to ("Aus Favoriten" to "Remove from favourites"),
         "selected" to ("ausgewählt" to "selected"),
         "selAll" to ("Alle auswählen" to "Select all"),
@@ -211,6 +230,17 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none
 .lnk{border:0;background:none;padding:4px 8px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mid);white-space:nowrap}
 .lnk:hover{background:var(--field)}
 .lnk.blue{color:var(--blue)}
+.logo{width:44px;height:30px;object-fit:contain;flex:none;border-radius:6px;background:#00000033}
+.logo.none{visibility:hidden}
+.editor{padding:12px 14px 14px 62px;border-top:1px solid var(--line);background:#0b122099;display:flex;flex-direction:column;gap:10px}
+.editor p{margin:0;color:var(--muted);font-size:13px}
+.editor .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.editor .row input{flex:1 1 260px;width:auto}
+.gres{display:flex;flex-direction:column;gap:2px;max-height:320px;overflow:auto}
+.gres button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;color:var(--fg)}
+.gres button:hover,.gres button:focus-visible{background:var(--field)}
+.gres small{color:var(--muted);margin-left:8px}
+.prev{width:88px;height:56px;object-fit:contain;border-radius:8px;background:#00000033}
 .star{border:0;background:none;font-size:18px;color:var(--muted);padding:0 4px;line-height:1}
 .star.on{color:var(--gold)}
 .bulk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:#0f1730;border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 18px;display:flex;gap:10px;align-items:center;box-shadow:0 12px 40px #000a;z-index:20;max-width:calc(100% - 32px);flex-wrap:wrap}
@@ -412,20 +442,46 @@ dragList(E('catList'),function(row,d){var g=row.getAttribute('data-g');
 // ---------- Channels
 var chans=[],favIds={};
 function loadChCats(){api('vcats',{a:'live'}).then(function(r){var cur=E('chCat').value;
- E('chCat').innerHTML='<option value="">'+esc(L.chEdited)+'</option>'+(r.c||[]).filter(function(c){return !c.gen}).map(function(c){return '<option'+(c.g===cur?' selected':'')+'>'+esc(c.g)+'</option>'}).join('')}).catch(fail)}
+ E('chCat').innerHTML='<option value="">'+esc(L.chEdited)+'</option><option value="__ng">'+esc(L.noGuideF)+'</option>'+(r.c||[]).filter(function(c){return !c.gen}).map(function(c){return '<option'+(c.g===cur?' selected':'')+'>'+esc(c.g)+'</option>'}).join('')}).catch(fail)}
 var chTimer;E('chQ').oninput=function(){clearTimeout(chTimer);chTimer=setTimeout(loadChans,300)};
 E('chCat').onchange=function(){E('chQ').value='';loadChans()};
-function loadChans(){if(!E('chCat').options.length)loadChCats();var g=E('chCat').value,q=E('chQ').value.trim(),o={};if(q)o.q=q;else if(g)o.g=g;
- Promise.all([api('vchans',o),api('favs')]).then(function(r){chans=r[0];favIds={};r[1].forEach(function(f){favIds[f.id]=1});drawChans(!q&&!g)}).catch(fail)}
+var openEd=null;
+function loadChans(){if(!E('chCat').options.length)loadChCats();var g=E('chCat').value,q=E('chQ').value.trim(),o={};
+ if(g==='__ng'){o.f='ng';if(q)o.q=q}else if(q)o.q=q;else if(g)o.g=g;
+ Promise.all([api('vchans',o),api('favs')]).then(function(r){chans=r[0];favIds={};r[1].forEach(function(f){favIds[f.id]=1});drawChans(g==='__ng'?'ng':(!q&&!g))}).catch(fail)}
+function editorHtml(c){
+ if(!openEd||openEd.id!==c.i)return '';
+ if(openEd.k==='g')return '<div class="editor" data-for="'+esc(c.i)+'"><p>'+esc(L.guideHint)+'</p><div class="row"><input type="search" class="gq" placeholder="'+esc(L.guideSearch)+'" value="'+esc(openEd.q||'')+'">'+
+  (c.gm?'<button class="btn small" data-e="gauto">'+esc(L.auto)+'</button>':'')+'</div><div class="gres"></div></div>';
+ return '<div class="editor" data-for="'+esc(c.i)+'"><p>'+esc(L.logoHint)+'</p><div class="row"><img class="prev" alt=""'+(c.l?' src="'+esc(c.l)+'"':'')+'><input type="url" class="lu" placeholder="'+esc(L.logoUrl)+'" value="'+esc(c.cl?c.l:'')+'">'+
+  '<button class="btn primary small" data-e="lsave">'+esc(L.save)+'</button>'+(c.cl?'<button class="btn small" data-e="lprov">'+esc(L.logoProv)+'</button>':'')+'</div></div>'}
+function guideSearch(box,c){var q=box.querySelector('.gq').value.trim();openEd.q=q;var res=box.querySelector('.gres');if(q.length<2){res.innerHTML='';return}
+ api('guides',{q:q}).then(function(r){if(!r.n){res.innerHTML='<p>'+esc(L.guideNotLoaded)+'</p>';return}
+  res.innerHTML=r.c.length?r.c.map(function(x){return '<button data-g="'+esc(x.g)+'">'+esc(x.n)+'<small>'+esc(x.p?L.now+': '+x.p:x.g)+'</small></button>'}).join(''):'<p>'+esc(L.noCh)+'</p>'}).catch(fail)}
 function low(s){return document.documentElement.lang==='de'?s:String(s).toLowerCase()}
-function drawChans(edited){var hid=0,ren=0;chans.forEach(function(c){if(c.h)hid++;if(c.r)ren++});
+function drawChans(edited){if(edited!==undefined)drawChans.mode=edited;edited=drawChans.mode;var hid=0,ren=0;chans.forEach(function(c){if(c.h)hid++;if(c.r)ren++});
  E('chStats').innerHTML='<span><b>'+chans.length+'</b> '+esc(low(L.nCh))+'</span><span><b>'+hid+'</b> '+esc(L.hiddenN)+'</span><span><b>'+ren+'</b> '+esc(low(L.renamed))+'</span>';
  E('chList').innerHTML=chans.length?chans.map(function(c){var on=!!sel[c.i];return '<div class="item'+(c.h?' off':'')+(on?' sel':'')+'" data-i="'+esc(c.i)+'"><input type="checkbox"'+(on?' checked':'')+'>'+
   '<button class="star'+(favIds[c.i]?' on':'')+'" data-a="f" title="'+esc(favIds[c.i]?L.favRm:L.favAdd)+'">★</button>'+
+  '<img class="logo'+(c.l?'':' none')+'" alt="" loading="lazy"'+(c.l?' src="'+esc(c.l)+'"':'')+' onerror="this.classList.add(\'none\')">'+
   '<span class="name">'+esc(c.t)+(c.r?'<small>'+esc(L.was)+' '+esc(c.o)+'</small>':'<small>'+esc(c.g)+'</small>')+'</span>'+
-  '<button class="lnk blue" data-a="r">'+esc(c.r?L.orig:L.rename)+'</button><button class="lnk" data-a="t">'+esc(c.h?L.show:L.hide)+'</button></div>'}).join(''):'<div class="empty">'+esc(edited===true?L.noEdited:L.noCh)+'</div>'}
-E('chList').addEventListener('click',function(e){var it=e.target.closest('.item');if(!it)return;var id=it.getAttribute('data-i'),c=chans.filter(function(x){return x.i===id})[0];if(!c)return;
+  (c.gm?'<span class="pill">'+esc(L.guide)+': '+esc(c.gn||c.gm)+'</span>':(c.gd?'':'<span class="pill warn">'+esc(L.noGuide)+'</span>'))+
+  '<button class="lnk" data-a="gd">'+esc(L.guide)+'</button><button class="lnk" data-a="lg">'+esc(L.logo)+'</button>'+
+  '<button class="lnk blue" data-a="r">'+esc(c.r?L.orig:L.rename)+'</button><button class="lnk" data-a="t">'+esc(c.h?L.show:L.hide)+'</button></div>'+editorHtml(c)}).join(''):'<div class="empty">'+esc(edited==='ng'?L.noGuideList:edited===true?L.noEdited:L.noCh)+'</div>'
+ var ed=E('chList').querySelector('.editor');if(ed){var f=ed.querySelector('.gq,.lu');if(f)f.focus();if(openEd.k==='g'&&openEd.q)guideSearch(ed,null)}}
+E('chList').addEventListener('input',function(e){if(e.target.classList.contains('gq')){clearTimeout(chTimer);var box=e.target.closest('.editor');chTimer=setTimeout(function(){guideSearch(box)},300)}
+ if(e.target.classList.contains('lu')){var p=e.target.closest('.editor').querySelector('.prev'),v=e.target.value.trim();if(/^https?:\/\//i.test(v))p.src=v}});
+E('chList').addEventListener('click',function(e){var box=e.target.closest('.editor');
+ if(box){var cid=box.getAttribute('data-for');var gb=e.target.closest('[data-g]'),ea=e.target.getAttribute('data-e');
+  if(gb)api('chguide',{id:cid,g:gb.getAttribute('data-g')}).then(function(r){toast(r.reload?L.guideReload:L.guideSet);openEd=null;loadChans()}).catch(fail);
+  else if(ea==='gauto')api('chguide',{id:cid,g:''}).then(function(){toast(L.saved);openEd=null;loadChans()}).catch(fail);
+  else if(ea==='lsave'){var v=box.querySelector('.lu').value.trim();if(!/^https?:\/\//i.test(v)){toast(L.logoBad,true);return}
+   api('chlogo',{id:cid,l:v}).then(function(r){if(!r.ok){toast(L.logoBad,true);return}toast(L.logoSet);openEd=null;loadChans()}).catch(fail)}
+  else if(ea==='lprov')api('chlogo',{id:cid,l:''}).then(function(){toast(L.saved);openEd=null;loadChans()}).catch(fail);
+  return}
+ var it=e.target.closest('.item');if(!it)return;var id=it.getAttribute('data-i'),c=chans.filter(function(x){return x.i===id})[0];if(!c)return;
  var a=e.target.getAttribute('data-a');
+ if(a==='gd'||a==='lg'){var k=a==='gd'?'g':'l';openEd=(openEd&&openEd.id===id&&openEd.k===k)?null:{id:id,k:k,q:a==='gd'?(c.o||c.t).replace(/^[^|]*\|\s*/,''):''};drawChans();return}
  if(a==='t')api('vchhide',{id:id,h:c.h?0:1}).then(function(){toast(c.h?L.shown:L.hidden);c.h=!c.h;drawChans()}).catch(fail);
  else if(a==='f')api('fav',{id:id}).then(function(r){if(r.f)favIds[id]=1;else delete favIds[id];drawChans()}).catch(fail);
  else if(a==='r'){if(c.r)api('vchren',{id:id,n:''}).then(function(){toast(L.restored);c.t=c.o;c.r=false;drawChans()}).catch(fail);

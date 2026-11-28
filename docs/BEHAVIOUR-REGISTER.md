@@ -233,3 +233,13 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `if (UpdateLogic.isApkLink(u)) setUrl(c, "")` in `app/src/main/java/com/ipvio/stream/AppUpdate.kt`
 - Test steps: with a subscription ending within 7 days: start the app, the warning appears; OK, restart: not again today. Live TV > Multi view with a 1-connection account: the dialog; Right + OK on "Open anyway" opens multi view. Player > Extra picture: the same dialog. Settings > About > App update: enter the APK link as update address, "Check for updates now": the update is found and the hint appears, the field is empty.
 - Status: logic tested (`AccountLogicTest`); warning, multi view dialog (remote keys) and portal end date tested in the Google TV emulator with a real account. Extra picture dialog and update fallback not run on a device.
+
+### B-027 TV guide channel and logo chosen by hand (portal)
+
+- Expected: portal > Channels: per channel "TV guide" opens a search over the loaded guide (name, what is on now); choosing one links it at once (or reloads the guide when that channel's programme was not kept, with a message). "Automatic" removes the link. "Logo" takes a picture address (http/https, preview), "Provider's logo" removes it. The list shows the logo, "No programme" when a channel has no guide and "TV guide: <name>" for a linked one. "Without TV guide" in the category box lists channels without programme. On the TV the linked programme appears in lists, guide and player, the own logo everywhere.
+- Marker: `ChannelLinks.guides[i.id]?.let { return progs[it] ?: emptyList() }` in `app/src/main/java/com/ipvio/stream/Epg.kt`
+- Marker: `wanted.addAll(ChannelLinks.guides.values)` in `app/src/main/java/com/ipvio/stream/Epg.kt`
+- Marker: `if (!ChannelLinks.noLogos) r = ChannelLinks.applyLogos(r)` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Marker: `"chguide" -> {` in `app/src/main/java/com/ipvio/stream/RemotePortal.kt`
+- Test steps: portal > Channels > "Without TV guide", a channel > "TV guide", choose a match: the channel leaves the list; on the TV its programme shows in the player bar. "Logo", paste an address, Save: the logo shows in the portal and on the TV. Undo both.
+- Status: logic tested (`ChannelLinkLogicTest`); tested in the Google TV emulator with a real playlist and guide: "NL| NPO 1 LQ" linked to NPO 1 shows its programme and the NPO 1 logo in the player. The reload case (guide channel not kept yet) not seen in the test, the chosen channels were already kept.

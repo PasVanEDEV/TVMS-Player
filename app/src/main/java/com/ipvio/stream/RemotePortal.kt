@@ -8,9 +8,9 @@ import java.security.SecureRandom
  * "Reachable while the app is open" setting. Runs on the server thread of [PhoneImport]; changes are posted to the main thread.
  */
 internal object RemotePortal {
-    val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset")
+    val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset", "guides", "chguide", "chlogo")
 
-    fun handle(name: String, q: Map<String, String>, c: Context, post: (() -> Unit) -> Unit, onMain: (() -> Boolean) -> Boolean): String? = when (name) {
+    fun handle(name: String, q: Map<String, String>, c: Context, post: (() -> Unit) -> Unit, onMain: (() -> Boolean) -> Boolean): String? { return when (name) {
         // Hide or show many categories at once: a = area, h = 1/0, g = names, one per line
         "vhidem" -> {
             val a = q["a"].orEmpty(); val h = q["h"] == "1"; val names = PortalLogic.bulk(q["g"])
@@ -55,6 +55,35 @@ internal object RemotePortal {
             val acct = pl?.let { XtreamLogic.fromUrl(it.url) }
             if (pl == null) null else if (acct == null) "{\"na\":true}" else check(acct, PlaylistStore.userAgent(c, pl.url), c, pl.url)
         }
+        // B-027: guide channels of the loaded XMLTV that match q, with what runs now
+        "guides" -> {
+            val hits = ChannelLinkLogic.searchGuide(Xmltv.guideChannels, q["q"].orEmpty().take(60))
+            "{\"n\":" + Xmltv.guideChannels.size + ",\"c\":" + RemoteLogic.arr(hits.map { (id, name) ->
+                val now = Epg.current(Xmltv.forChannel(id))?.title.orEmpty()
+                "{\"g\":" + RemoteLogic.q(id) + ",\"n\":" + RemoteLogic.q(name) + ",\"p\":" + RemoteLogic.q(now) + "}"
+            }) + "}"
+        }
+        // B-027: choose the guide channel of a live channel (g empty = automatic again). The guide is read again if the chosen
+        // channel's programme was not kept yet (only the programmes of the playlist's channels are kept).
+        "chguide" -> {
+            val id = q["id"] ?: return null
+            if (PlaylistStore.unfilteredChannels().none { it.id == id && it.kind == Kind.LIVE }) return null
+            val g = q["g"].orEmpty().trim()
+            val gid = if (g.isEmpty()) null else ChannelLinkLogic.cleanGuide(g) ?: return null
+            val reload = gid != null && !Xmltv.has(gid)
+            onMain { ChannelLinks.init(c); ChannelLinks.setGuide(c, id, gid); Epg.trim(); true }
+            if (reload) Xmltv.reload()
+            "{\"ok\":true,\"reload\":" + reload + "}"
+        }
+        // B-027: own logo of a live channel (l empty = the provider's logo again)
+        "chlogo" -> {
+            val id = q["id"] ?: return null
+            if (PlaylistStore.unfilteredChannels().none { it.id == id && it.kind == Kind.LIVE }) return null
+            val l = q["l"].orEmpty().trim()
+            val url = if (l.isEmpty()) null else ChannelLinkLogic.cleanLogo(l) ?: return "{\"ok\":false}"
+            onMain { ChannelLinks.init(c); ChannelLinks.setLogo(c, id, url); true }
+            "{\"ok\":true}"
+        }
         "portal" -> "{\"always\":" + PortalPrefs.always + ",\"code\":" + RemoteLogic.q(if (PortalPrefs.always) PortalPrefs.code else "") + "}"
         "portalset" -> {
             val on = q["v"] == "1"
@@ -64,7 +93,7 @@ internal object RemotePortal {
             "{\"always\":" + on + ",\"code\":" + RemoteLogic.q(if (on) PortalPrefs.code else "") + "}"
         }
         else -> null
-    }
+    } }
 
     /** Account check as JSON for the portal; a result for a saved playlist is stored for the end warning (B-026). */
     private fun check(acct: XtreamLogic.Acct, ua: String, c: Context? = null, url: String? = null): String {

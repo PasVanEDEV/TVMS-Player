@@ -72,7 +72,7 @@ object PlaylistStore {
 
     /** State of the filters (parental control, "hide broken titles"): when it changes, the shown list is rebuilt. */
     private fun filterVer(): Int = Parental.version * 10_000 + (if (DeadLinks.hide) DeadLinks.version else 0) +
-        (IgnoredGroups.version + ChannelNames.version * 7919) * 1_000_000
+        (IgnoredGroups.version + ChannelNames.version * 7919 + ChannelLinks.version * 104_729) * 1_000_000
 
     /** Filter state without the "ignore" part: a change here (e.g. parental control) is applied at once. */
     private fun baseVer(): Int = Parental.version * 10_000 + (if (DeadLinks.hide) DeadLinks.version else 0)
@@ -110,6 +110,8 @@ object PlaylistStore {
         if (!IgnoredGroups.isEmpty) r = IgnoredGroups.filter(r)
         // TVMS (B-023): own channel names; treated like "ignore" (rebuilt in the background, no reload)
         if (!ChannelNames.isEmpty) r = ChannelNames.apply(r)
+        // TVMS (B-027): own channel logos, same way
+        if (!ChannelLinks.noLogos) r = ChannelLinks.applyLogos(r)
         return r
     }
     @Volatile private var filteredFor: List<Item>? = null
@@ -131,7 +133,7 @@ object PlaylistStore {
             val raw = rawChannels
             val ver = filterVer()
             @Suppress("UNUSED_VARIABLE") val tick = refilterTick
-            if (!Parental.hideAdult && !DeadLinks.hide && IgnoredGroups.isEmpty && ChannelNames.isEmpty) return raw
+            if (!Parental.hideAdult && !DeadLinks.hide && IgnoredGroups.isEmpty && ChannelNames.isEmpty && ChannelLinks.noLogos) return raw
             if (raw === filteredFor && ver != filteredVer && baseVer() == filteredBase) {
                 // Only "ignore" changed: keep the previous list for a moment, filter in the background
                 refilterLater(raw, ver)
@@ -1491,6 +1493,7 @@ object PlaylistStore {
         val u = primaryUrl ?: return
         IgnoredGroups.init(c)
         ChannelNames.init(c)
+        ChannelLinks.init(c)
         val urls = extraUrls(c)
         extras.keys.retainAll(urls.toSet())
         val ex = urls.mapNotNull { url -> extras[url]?.let { url to it } }
@@ -1782,7 +1785,7 @@ object PlaylistStore {
         runCatching {
             var live = 0; var movies = 0; var series = 0
             for (i in p.items) when (i.kind) { Kind.LIVE -> live++; Kind.MOVIE -> movies++; Kind.SERIES -> series++ }
-            val filters = Parental.hideAdult || DeadLinks.hide || !IgnoredGroups.isEmpty || !ChannelNames.isEmpty
+            val filters = Parental.hideAdult || DeadLinks.hide || !IgnoredGroups.isEmpty || !ChannelNames.isEmpty || !ChannelLinks.noLogos
             val shown = if (filters) shownOf(p.items).size else p.items.size
             Diag.note(LoadReportLogic.line(hostOf(u), p.report, live, movies, series, shown, p.items.size, hidden - LangTagLogic.PSEUDO))
         }

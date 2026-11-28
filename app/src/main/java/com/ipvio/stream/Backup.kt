@@ -27,7 +27,7 @@ object Backup {
         // Round 20: live buffer/recordings, sidebar, phone, updates
         "ipvio_livetv", "ipvio_side", "ipvio_mobile", "ipvio_upd",
         // 1.2: sports (teams, notifications, leagues, channel correction), hidden/ignored groups, learned live quality
-        "ipvio_sportfavs", "ipvio_sportalerts", "ipvio_sportleagues", "ipvio_sporthub", "ipvio_sportfix", "ipvio_hidecats", "ipvio_browselang", "ipvio_ignored", "ipvio_chnames", "ipvio_livequal",
+        "ipvio_sportfavs", "ipvio_sportalerts", "ipvio_sportleagues", "ipvio_sporthub", "ipvio_sportfix", "ipvio_hidecats", "ipvio_browselang", "ipvio_ignored", "ipvio_chnames", "tvms_chlinks", "ipvio_livequal",
         // Home block builder and Boomer mode
         "ipvio_homelayout", "ipvio_boomerlayout", "ipvio_boomer",
         // T-006: dual view, last live category, new episodes, imported lists, resume log (profile-scoped like the others)

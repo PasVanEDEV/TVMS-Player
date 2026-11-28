@@ -76,6 +76,13 @@ object Xmltv {
 
     /** T-067: tvg-id (lower case) not found in the guide → guide ID matched by normalized ID or name ([EpgMatchLogic]). */
     @Volatile private var redirect: Map<String, String> = emptyMap()
+    /** TVMS (B-027): all channels of the loaded guide (id in lower case, name), for choosing one by hand in the portal. */
+    @Volatile var guideChannels: List<Pair<String, String>> = emptyList()
+        private set
+    @Volatile private var lastStart: Triple<List<String>, List<Item>, Context>? = null
+
+    /** Load the guide again with the last addresses and channels (after a guide channel was chosen by hand). */
+    fun reload() { lastStart?.let { (u, i, c) -> start(c, u, i) } }
     /** T-067: channel ID of a channel without tvg-id → guide ID matched by its name. */
     @Volatile private var byItem: Map<String, String> = emptyMap()
 
@@ -85,11 +92,13 @@ object Xmltv {
 
     /** Program of a channel: by its tvg-id, or (T-067) by the guide channel its name was matched with. */
     fun forItem(i: Item): List<EpgEntry> {
+        // TVMS (B-027): a guide channel chosen by hand wins over the automatic match
+        ChannelLinks.guides[i.id]?.let { return progs[it] ?: emptyList() }
         if (i.tvgId != null) return forChannel(i.tvgId)
         val k = byItem[i.id] ?: return emptyList()
         return progs[k] ?: emptyList()
     }
-    fun hasItem(i: Item): Boolean = if (i.tvgId != null) has(i.tvgId) else byItem[i.id]?.let { progs.containsKey(it) } == true
+    fun hasItem(i: Item): Boolean = ChannelLinks.guides[i.id]?.let { progs.containsKey(it) } ?: if (i.tvgId != null) has(i.tvgId) else byItem[i.id]?.let { progs.containsKey(it) } == true
 
     /**
      * Loads the XMLTV program for the visible channels (hidden languages do not even arrive).
@@ -102,6 +111,9 @@ object Xmltv {
         if (all.isEmpty()) { status = "Keine EPG-Adresse gefunden"; return }
         val liveItems = items.filter { it.kind == Kind.LIVE }
         val wanted = liveItems.mapNotNull { it.tvgId?.lowercase() }.toHashSet()
+        // TVMS (B-027): programmes of the guide channels chosen by hand are kept too
+        wanted.addAll(ChannelLinks.guides.values)
+        lastStart = Triple(urls, items, c.applicationContext)
         // T-067: channels without tvg-id are matched by name, so a list without IDs can still get the program
         if (liveItems.isEmpty()) { status = "Playlist enthält keine Sender-IDs (tvg-id)"; return }
         // TVMS (B-023): a renamed channel is matched by the provider's name, so it keeps its programme
@@ -123,13 +135,15 @@ object Xmltv {
             }
             val red = HashMap<String, String>()
             val bi = HashMap<String, String>()
+            val gc = HashMap<String, String>()
             for (u in all) {
-                try { parse(u, wanted, map, past, chans, red, bi) } catch (e: Exception) { err = if (e is PlaylistError) e.message else e.javaClass.simpleName }
+                try { parse(u, wanted, map, past, chans, red, bi, gc) } catch (e: Exception) { err = if (e is PlaylistError) e.message else e.javaClass.simpleName }
             }
             progs.clear()
             for ((k, v) in map) progs[k] = v.sortedBy { it.start }
             redirect = red
             byItem = bi
+            if (gc.isNotEmpty()) guideChannels = gc.entries.map { it.key to it.value }.sortedBy { it.second.lowercase() }
             if (red.isNotEmpty() || bi.isNotEmpty()) Diag.note("Guide: ${red.size} channels matched by a similar ID or name, ${bi.size} channels without tvg-id matched by name")
             channelCount = progs.size
             status = if (progs.isEmpty()) "Keine Programmdaten erhalten (${err ?: "leer"})"
@@ -149,7 +163,8 @@ object Xmltv {
 
     private fun parse(
         url: String, wantedIds: Set<String>, out: HashMap<String, MutableList<EpgEntry>>, past: Map<String, Int> = emptyMap(),
-        chans: List<EpgMatchLogic.Channel> = emptyList(), red: HashMap<String, String> = HashMap(), bi: HashMap<String, String> = HashMap()
+        chans: List<EpgMatchLogic.Channel> = emptyList(), red: HashMap<String, String> = HashMap(), bi: HashMap<String, String> = HashMap(),
+        gc: HashMap<String, String>? = null
     ) {
         // T-067: the <channel> elements come before the programmes (XMLTV order); collected first, matched at the first programme
         val guide = HashMap<String, List<String>>()
@@ -183,7 +198,7 @@ object Xmltv {
                         }
                         inner = p.next()
                     }
-                    if (!id.isNullOrEmpty()) guide[id] = names
+                    if (!id.isNullOrEmpty()) { guide[id] = names; gc?.putIfAbsent(id.lowercase(), names.firstOrNull()?.trim()?.ifEmpty { null } ?: id) }
                 }
                 if (ev == XmlPullParser.START_TAG && p.name == "programme" && !matched) {
                     matched = true

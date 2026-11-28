@@ -65,6 +65,12 @@ object Lang {
         I18nCore.loadColumn(I18nCore.CODES.indexOf("pl"), DictAccountPl)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("zh"), DictAccountZh)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("pt"), DictAccountPt)
+        I18nCore.load(DictGuideLink)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("nl"), DictGuideLinkNl)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("ar"), DictGuideLinkAr)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("pl"), DictGuideLinkPl)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("zh"), DictGuideLinkZh)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("pt"), DictGuideLinkPt)
         loadMs = android.os.SystemClock.elapsedRealtime() - t0
         loaded = true
     }
