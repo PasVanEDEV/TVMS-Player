@@ -1,14 +1,23 @@
 # CLAUDE.md – TVMS Player
 
-Working rules for AI-assisted changes to this repository. Read this file first in every session.
+Working rules for AI-assisted changes to this repository. Read this file first in every session, then
+`docs/tasks/WORK_STATE.md`.
 
 ## 1. Project
 
-- **TVMS Player**: free, open-source IPTV player (GPL-3.0) for Android TV, Google TV and Fire TV.
-- Stack (from project notes, re-verify in the code): Kotlin, Jetpack Compose without material3, Media3/ExoPlayer, OkHttp, Coil, WorkManager. Package `com.ipvio.stream`.
-- The app is in active use. Existing features and user data must be preserved.
-- Persistence seen so far: SharedPreferences and app files. Verify whether a database exists before writing anything about migrations.
-- Google Drive backup and sync are in the code again since 1.4.2 (`DriveSync.kt`, `drive.file` scope). Keep the BuildConfig fields and `docs/GOOGLE_DRIVE.md` in line with the code.
+- **TVMS Player**: free, open-source IPTV player (GPL-3.0) for Google TV, Android TV and Fire TV, made for the remote.
+- Owner and maintainer: **PasVanEDEV**. Repository: `PasVanEDEV/TVMS-Player` (renamed from `TVMS-Streamer` on
+  2026-11-28; GitHub redirects the old addresses, and installed apps up to 1.5.5 still use them).
+- Origin: a modified version of IPVIO Stream (GPL-3.0). GPL-3.0 section 5 requires the one origin line at the end of
+  `README.md`; keep it. Do not add other references to the original project.
+- Application ID `com.pasvanedev.tvmsstreamer` (debug build: suffix `.test`, name "TVMS Player Dev"). The Kotlin package
+  stays `com.ipvio.stream`: it is internal only, and renaming it touches every file and the manifest components.
+- Stack: Kotlin, Jetpack Compose without material3, Media3/ExoPlayer, OkHttp, Coil, WorkManager. AGP 9.4, Gradle 9.6,
+  JDK 25, compileSdk 37.
+- The maintainer uses the app on **one Google TV Streamer** with a large Xtream playlist (subscription with one
+  connection). Judge features by their value on that setup.
+- The app is in active use. Existing features and user data must be preserved. Persistence: SharedPreferences and app
+  files (no database).
 
 ## 2. Principles
 
@@ -19,29 +28,48 @@ Working rules for AI-assisted changes to this repository. Read this file first i
 5. Prefer the smallest change that solves the problem.
 6. One task, one problem. Do not mix unrelated issues.
 
-## 3. Environment limits
+## 3. Environment
 
-- The assistant cannot run Gradle, has no Android SDK, and cannot test on a device.
-- Checks that can run: syntax checks of changed files and pure-Kotlin logic tests (JUnit, no Android imports).
-- The maintainer builds in Android Studio and tests on device or Fire TV. Every change ends with concrete test steps for the maintainer.
-- Never report tests as passed unless they were actually run. State which checks ran and which did not.
-- Work reaches the repository through feature branches and pull requests into `dev`. Nothing goes straight to `main` (section 16). Commit messages are in English.
+The assistant works on the maintainer's MacBook and can build and test:
+
+- Environment for Gradle: `JAVA_HOME=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home`,
+  `ANDROID_HOME=$HOME/Library/Android/sdk`, `PATH` with `$ANDROID_HOME/platform-tools`.
+- Unit tests: `./gradlew testDebugUnitTest`. Release build: `./gradlew assembleRelease` (signed with the local key from
+  `keystore.properties`; the key itself lives outside the repository).
+- **Before unit tests, remove adb port forwards** (`adb forward --remove-all`): the phone-server tests bind ports
+  8765–8775 and fail while a forward holds them.
+- Emulator: AVD `GoogleTV_34`. `./dev.sh` starts it (with fixed DNS servers), builds, installs and starts the debug
+  app; `./dev.sh stop` stops it. The release APK can be installed over the emulator's release app to test with the
+  maintainer's real playlist. The portal is reached with `adb forward tcp:8765 tcp:8765` and `http://127.0.0.1:8765/`.
+- Emulator pitfalls: after a tap the emulator is in touch mode, so the first remote key only enters key mode; zsh does
+  not split unquoted variables (`${=var}`); a full reload of all languages of the 443 MB playlist can stop with "memory".
+- Not possible: testing on the real Streamer, unless the maintainer enables wireless debugging there.
+- Never report tests as passed unless they were run. Say which checks ran, which ran only in the emulator, and which
+  did not run.
 
 ## 4. Language
 
-- Everything in the repository is in **English**: comments, KDoc, identifiers, file names, test names, commit messages, PR text, README, CHANGELOG, `docs/`.
-- Conversation with the maintainer may be in German.
-- **No German terms on GitHub, ever.** This covers CHANGELOG, README, `docs/`, release notes, release text, PR and issue text, commit messages and code comments. When text refers to something on screen, quote the English label from the dictionaries (the English column in `Dict*.kt`), never the German key. Exception: the German source strings inside the `Dict*.kt` dictionary files themselves (they are the translation keys).
-- Existing German identifiers and comments are translated in stages (see `docs/REFACTORING-PROGRESS.md`), not all at once.
+- Everything in the repository is in **English**: comments, KDoc, identifiers, file names, test names, commit messages,
+  README, CHANGELOG, `docs/`, release notes.
+- The conversation with the maintainer is in **Dutch**.
+- **UI texts:** the German text is the translation key (`I18nCore`). New texts get a dictionary file with all 13
+  languages: a main block `key¦en¦tr¦bs¦hr¦sr¦es¦fr¦it` plus own columns for nl, ar, pl, zh, pt (`loadColumn`), registered
+  in `Lang.kt`, with a test that every key is in every column (examples: `DictPortal.kt`, `DictAccount.kt`,
+  `DictGuideLink.kt`). Mark drafted translations as "not reviewed by a native speaker".
+- **No German terms on GitHub.** In the CHANGELOG, README, docs and release notes quote the English label from the
+  dictionaries, never the German key.
 
 ## 5. Protected areas (no change without an approved plan)
 
-- **SharedPreferences names and keys** (e.g. `ipvio_sportfavs`, `ipvio_sportleagues`, `ipvio_sporthub`). Renaming loses user data.
-- **Stored file names, cache formats, backup JSON keys** (`Backup.kt`, list `NAMES`). Profile files use the suffix `_p<ID>`; profile 0 uses the original names.
-- **Manifest components** and any class referenced by name (receivers, services, activities).
-- **Phone-remote routes and parameters** (`/r`, `/b/CODE`).
-- **UI strings**: the German text is the translation key (`I18nCore`, `DictJ`, `DictNl5`). Do not change without a decision by the maintainer.
-- **Player and IPTV core**: `PlayerScreen.kt`, playlist sources (Xtream, Stalker, M3U), EPG.
+- **SharedPreferences names and keys**: `ipvio_*` (inherited, never rename) and `tvms_*` (`tvms_portal`,
+  `tvms_account`, `tvms_chlinks`). Renaming loses user data.
+- **Stored file names, cache formats, backup JSON keys** (`Backup.kt`, list `NAMES`). Profile files use the suffix
+  `_p<ID>`; profile 0 uses the original names. Per-profile stores are listed in `Profiles.SCOPED`.
+- **Manifest components** and any class referenced by name.
+- **Phone and portal routes**: `/` (portal), `/add` (playlist page), `/api/<action>` (GET and POST), `/r` (phone
+  remote), `/send`, `/b/CODE`.
+- **UI strings** (translation keys, section 4).
+- **Player and IPTV core**: `PlayerScreen.kt`, `PlaylistStore.kt`, playlist sources (Xtream, Stalker, M3U), EPG.
 
 ## 6. Approval required before implementation
 
@@ -52,130 +80,131 @@ Working rules for AI-assisted changes to this repository. Read this file first i
 - Adding, removing or upgrading dependencies.
 - Gradle restructuring or new modules.
 - New CI workflows, or automatic formatting of the whole project.
-- Anything with a visible effect on existing users.
+- Anything with a visible effect on existing users: describe it first; for larger UI work show a sketch first.
+- **Pushing, publishing a release, and outward-facing GitHub changes** (repository name, description): only after the
+  maintainer's explicit OK in the chat for that action.
 
 ## 7. Tasks and workflow
 
-- Every task has an ID (`T-001`, `T-002`, …) and lives in `docs/tasks/`. Each task file states: goal, affected files, acceptance criteria, risks, documentation needed, test results, status.
-- Split large work into subtasks. Work only on the assigned task. List dependencies between tasks.
-- Large features and refactorings: plan first, implement only after approval. Simple bug fixes: no planning phase.
-
 `ANALYZE → PLAN → APPROVAL → IMPLEMENT → VALIDATE → DOCUMENT → REPORT`
 
-- **Analyze:** read the relevant code, find callers, note risks. Do not assume a technology is present. Do not analyse the whole codebase for a single task.
-- **Plan:** list affected files and the reason for each change.
-- **Implement:** keep unrelated code untouched.
-- **Validate:** run what is possible (section 3); list the rest as test steps.
-- **Behaviour check (mandatory, section 7a):** before reporting a change as done, run `.claude/scripts/behaviour-check.sh` and go through the test steps of every entry in `docs/BEHAVIOUR-REGISTER.md` that the change touches.
-- **Document:** update the affected file under `docs/` and `CHANGELOG.md`.
-- **Report:** what changed, which files, why, which checks ran and passed, what remains open, what the risks are.
-
-## 8. Session handoff
-
-- Before ending a session or switching chats, update `docs/tasks/WORK_STATE.md`: current task, completed steps, changed files, test results, open problems, next step.
-- Start a new session by reading `CLAUDE.md` and `docs/tasks/WORK_STATE.md`. Do not repeat analyses already recorded in `docs/`.
-- Use separate sessions for independent tasks.
-
-## 9. Subagents
-
-- Use subagents only for large, clearly separated read-only questions, e.g. "list every place that reads `ipvio_sportfavs`" or "review this file for security issues".
-- Each subagent gets a precise brief and only the relevant files.
-- No parallel edits to the same file.
-- Results are checked by the main agent before use. The main agent owns architecture and integration.
-- Simple tasks: no subagents.
-
-## 10. Security rules
-
-- No API keys, passwords, tokens or payment links in source code or logs.
-- Do not print secrets in reports. Never commit `secrets.properties`, `keystore.properties` or key files.
-- Validate input from playlists, phone-remote requests and backups.
-- Do not weaken security settings to make a build pass.
-- Analyse the impact before any change to authentication, storage or network code.
-- Known open items (from project notes, verify before acting):
-  - Phone-remote pages use plain HTTP on the local network.
-  - `Secrets` falls back to plaintext on devices without an Android keystore.
-  - `PhoneImport` failure counter is not atomic; the access code has 4 digits.
-
-## 11. Quality tools
-
-ktlint, detekt, Android Lint, mobsfscan, OSV-Scanner. Rules:
-
-- Baseline first. Existing findings are recorded as **existing**; new findings must not slip in unnoticed.
-- No blanket suppressions. Suppress a single finding only with a written reason.
-- No project-wide auto-formatting without approval.
-- Reports go to `docs/quality/` (one baseline file per date).
-- Tool versions are checked for compatibility before they are added.
-
-## 12. CI
-
-- `.github/workflows/build.yml`: unit tests and a debug build on push to `main` and `dev` and on pull requests.
-- `.github/workflows/release.yml`: runs on push to `main` (a merge from `dev`). Steps: unit tests, lint report, signed release build, then a GitHub release `v<versionName>` with `TVMS-Player.apk` and `update.json`. The publish step runs only when the tests are green. An existing tag stops the run.
-- Changing either workflow needs the maintainer's approval (section 6).
-- Actions in `release.yml` are pinned to commit SHAs. `build.yml` still uses `@v4` tags (open item).
-- The signing key and its passwords are GitHub secrets only. Never in the repository or in logs.
-- README badges only show workflows that exist and succeed.
-
-## 13. Documentation
-
-Maintained in `docs/` (English), kept in line with the code:
-
-- `ARCHITECTURE.md` – arc42 overview (12 chapters). Start here when you need the structure. Facts are checked against the code; unknowns are marked TODO.
-- `DIAGRAMS.md` – C4 level 1 and 2 in Mermaid
-- `adr/NNNN-title.md` – one decision record per architectural decision (not for every small change)
-- `FEATURES.md`, `IPTV.md`, `PLAYER.md`, `SECURITY.md`, `TESTING.md`, `TECH-DEBT.md`, `REFACTORING-PROGRESS.md`
-- `RELEASE.md` (exists); `CHANGELOG.md` at repo root, updated for every task
-- `release-notes/vX.Y.md` – user-facing notes for every GitHub release (section 18)
-
-Documentation must describe the actual code. Mark unknowns as unknown.
-
-Task state and progress live in `docs/tasks/WORK_STATE.md` and `docs/REFACTORING-PROGRESS.md` (the restructuring steps U-1 to U-5 are listed there).
-
-## 14. Uncertainty
-
-If you do not know how something works: read the code first. Do not guess. Ask before any risky decision. When several options exist, compare maintainability, stability, complexity, performance, security impact and migration risk, and recommend the option with the best balance.
-
-## 15. Current state
-
-The status list lives only in `docs/tasks/WORK_STATE.md` and `docs/REFACTORING-PROGRESS.md`. It is not repeated here, because it went stale.
-
-## 16. Branches and releases
-
-- `main`: releases only. It changes only through a merge commit from `dev`, via a pull request. No direct commits.
-- `dev`: development. Feature and fix branches start from `dev`; pull requests go into `dev`.
-- Merge `dev` into `main` with **"Create a merge commit"**, not squash. This keeps `dev` related to `main`.
-- Prepare a release in `dev`: raise `versionCode` and `versionName` in `app/build.gradle.kts`, add the CHANGELOG entry. After the merge into `main`, `release.yml` publishes `v<versionName>`. Manual fallback: `docs/RELEASE.md`.
-- No force pushes to `main` or `dev`.
-
-## 17. Tests for every change
-
-- Every feature, bug fix or change of existing behaviour in `app/src/main` comes with a test in `app/src/test/java/com/ipvio/stream/`. If that is not possible (device-only behaviour), the pull request says why and lists the manual test steps.
-- Test names are in English. Put logic that can run without Android into `*Logic.kt` files without Android imports, so JVM tests can cover it.
-- The test list (planned and existing checks) is in `docs/TESTING.md`.
-- CI warns when `app/src/main` changes without a change under `app/src/test`. The warning does not block.
-- Claude cannot run Gradle here. Report a test as passed only when CI or the maintainer shows it.
+- **Analyze:** read the relevant code, find callers, note risks. Do not analyse the whole codebase for a single task.
+- **Plan:** list affected files and the reason for each change. Large features and refactorings: plan first.
+- **Implement:** keep unrelated code untouched. Pure logic goes into `*Logic` objects without Android imports.
+- **Validate:** unit tests, a release build, and an emulator check of the changed screens (with remote keys where focus
+  matters). Syntax-check the portal JavaScript with `node --check` after changes to `PortalPage.kt`.
+- **Behaviour check (mandatory, section 7a).**
+- **Document:** `CHANGELOG.md` (`## Unreleased`), the affected file under `docs/`, the behaviour register.
+- **Commit** locally with an English message ending with the co-author line. Push only with approval (section 6).
+- **Report** to the maintainer in Dutch: what changed, what was tested and where, what is open.
 
 ## 7a. Behaviour register (mandatory)
 
-`docs/BEHAVIOUR-REGISTER.md` lists the user-visible behaviours that must survive code changes. It was created after a
-regression: a Left-key change silently broke the category memory of Movies and Series.
+`docs/BEHAVIOUR-REGISTER.md` lists the user-visible behaviours that must survive code changes (B-001 … B-027; the
+TVMS entries start at B-021).
 
-- **Every new feature or changed behaviour** gets an entry (expected behaviour, code markers, device test steps) in the same change.
-- **Every change** is checked against the register: run `.claude/scripts/behaviour-check.sh` (fails when a marker is gone) and go through the test steps of the entries the change touches. Report which ones were checked and which were not.
-- **Removing a behaviour** needs approval (section 6). Its entry is removed in the same change, and the CHANGELOG says so.
-- A passing marker check is not a device test. Entries without a device test are marked **not device tested**.
+- Every new feature or changed behaviour gets an entry (expected behaviour, code markers, test steps) in the same change.
+- Every change: run `.claude/scripts/behaviour-check.sh` (fails when a marker is gone). When code moves to another
+  file, update the marker's file in the register.
+- Removing a behaviour needs approval; its entry is removed in the same change.
+- A marker check is not a device test. Say "tested in the emulator" or "not tested on a real device".
+
+## 8. Session handoff
+
+- Before ending a session, update `docs/tasks/WORK_STATE.md`: what was done, the released version, open items, next step.
+- Start a new session by reading `CLAUDE.md` and `docs/tasks/WORK_STATE.md`. Do not repeat analyses recorded in `docs/`.
+
+## 9. Subagents
+
+- Only for large, clearly separated read-only questions, with a precise brief. No parallel edits to one file.
+- Results are checked by the main agent before use. Simple tasks: no subagents.
+
+## 10. Security rules
+
+- No API keys, passwords, tokens or payment links in source code, logs or chat. Never commit `secrets.properties`,
+  `keystore.properties` or key files.
+- Validate input from playlists, portal and phone requests and backups (lengths, http/https only for addresses).
+- Do not weaken security settings to make a build pass.
+- Known items:
+  - Portal and phone pages use plain HTTP in the local network.
+  - Access code: 4 digits, new per server start; with "Reachable while the app is open" a fixed 6-digit code
+    (`tvms_portal`, not in backups). Lock for one minute after 5 wrong codes.
+  - The portal CSP allows images from http/https (channel logos); scripts and styles stay inline-only.
+  - `Secrets` falls back to plaintext on devices without an Android keystore.
+
+## 11. Quality tools
+
+Android Lint (release) is the main check: 7 existing errors are assessed in `docs/TECH-DEBT.md` (no crashes); new
+errors must not slip in. No blanket suppressions, no project-wide auto-formatting without approval.
+
+## 12. CI
+
+- `.github/workflows/build.yml`: unit tests and a debug build on every push to `main`. Must be green after a push.
+- `.github/workflows/release.yml`: **manual only** (`workflow_dispatch`). It needs signing secrets that are not on
+  GitHub; it checks the release certificate digest `14ff52508dfb47fad5d5bace51740224327e26ff749af7e0b9aca8e5422d3921`.
+  Releases are published from the MacBook (section 16).
+- Changing either workflow needs approval.
+
+## 13. Documentation
+
+In `docs/` (English), kept in line with the code: `ARCHITECTURE.md`, `DIAGRAMS.md`, `adr/`, `FEATURES.md`, `PHONE.md`
+(phone pages and the management portal), `IPTV.md`, `PLAYER.md`, `SECURITY.md`, `TESTING.md`, `TECH-DEBT.md`,
+`REFACTORING-PROGRESS.md` (steps U-1 to U-5; U-3b and U-4a done), `RELEASE.md`, `release-notes/vX.Y.Z.md`.
+`CHANGELOG.md` and `README.md` at the root. Documentation must describe the actual code.
+
+## 14. Uncertainty
+
+Read the code first; do not guess. Ask before risky decisions. When several options exist, recommend one.
+
+## 15. Where things are (TVMS additions)
+
+- **Management portal** (B-024): page `PortalPage.kt` (Kotlin raw string, so the JavaScript avoids `$` and template
+  literals), server `PhoneImport.kt` (`portal` hook, POST `/api/`), actions in `RemoteHub.kt`, `RemoteMore.kt`,
+  `RemotePortal.kt`, pure parts in `PortalLogic.kt`.
+- **Channels:** hide and rename `ChannelEdits.kt` (B-023), guide link and own logo `ChannelLinks.kt` (B-027),
+  hidden live categories use the ignore filter `IgnoredGroups` (`g:LIVE|…`, `c:LIVE|id`).
+- **Languages:** English and Dutch by default, applied once (`LoadLogic.defaultHidden`, `LangFilter.defaultApplied`, B-025).
+- **Account:** end of subscription and connection limit `AccountWatch.kt`, `AccountLogic.kt` (B-026).
+- **Updates:** `AppUpdate.kt`, `UpdateLogic.kt`; a broken custom update address falls back to the built-in one.
+
+## 16. Branches and releases
+
+- One branch: `main`. Work is committed there locally; it is pushed only with the maintainer's OK. No force pushes.
+- **Release steps** (only after the maintainer said to publish):
+  1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`; CHANGELOG: `## Unreleased` → `## X.Y.Z
+     (versionCode N)` with a new empty `## Unreleased` above; write `docs/release-notes/vX.Y.Z.md` (section 18).
+  2. `adb forward --remove-all`, then `./gradlew testDebugUnitTest assembleRelease`; all tests green.
+  3. Check the APK: `aapt2 dump badging` (version) and `apksigner verify --print-certs` (digest from section 12).
+  4. Commit, `git push origin main`.
+  5. `update.json` next to the APK: `versionCode`, `versionName`, `"apk": "TVMS-Player.apk"`, `sha256` of the APK,
+     `minSupportedCode` 0, `mandatory` false, and `notes` = the four highlight lines of the release notes joined with
+     " · " (at most 300 characters; the update dialog on the TV shows them).
+  6. `gh release create vX.Y.Z -R PasVanEDEV/TVMS-Player --target main --title "TVMS Player X.Y.Z"
+     --notes-file docs/release-notes/vX.Y.Z.md TVMS-Player.apk update.json TVMS-Streamer.apk` (the last one is a copy
+     of the same APK, so the old Downloader link keeps working).
+  7. Check: `update.json` via `releases/latest/download/` of both `TVMS-Player` and `TVMS-Streamer` shows the new
+     version, both APK links answer 200, and the "Build APK" run on GitHub is green.
+- Downloader link for the TV: `https://github.com/PasVanEDEV/TVMS-Player/releases/latest/download/TVMS-Player.apk`.
+- On the TV, "Check for updates now" (Settings > About TVMS Player) checks at once; the start check runs at most every
+  10 minutes, so a quick restart may not offer the update.
+
+## 17. Tests for every change
+
+- Every feature, bug fix or change of behaviour in `app/src/main` comes with a test in
+  `app/src/test/java/com/ipvio/stream/`. If that is not possible (device-only behaviour), say so and test it in the
+  emulator.
+- Test names are in English. Put logic that can run without Android into `*Logic.kt` files.
+- Dictionary files get a test that every key is translated in every column.
 
 ## 18. Release notes
 
-Whenever a release is prepared (version bump in `app/build.gradle.kts`, a `release/*` branch, or the maintainer says "release"), the assistant always writes the release notes as part of the same change. A release without notes is not ready.
+Whenever a release is prepared, write the release notes in the same change:
 
-1. **CHANGELOG.md:** rename `## Unreleased` to `## X.Y` (the new `versionName`) and start a new empty `## Unreleased` above it. Do not rewrite older sections.
-2. **Release notes:** create `docs/release-notes/vX.Y.md` from `docs/release-notes/TEMPLATE.md`. Source is the CHANGELOG section of this version (and of any version users may skip, e.g. a broken release). Rules:
-   - Written for users, not developers: no task IDs, class names, file paths or build internals. Internal-only changes go into one line "Internal changes" or are left out.
-   - English only (section 4). Never quote a German UI label. Use the English label from the app's English column (`Dict*.kt`), for example "Make private", not "Privat machen". The same applies to the CHANGELOG, README, docs, PR text, issue text and the GitHub release text.
-   - The first four bullet lines under the first heading are the highlights. The update dialog shows them: `release.yml` copies them into the `notes` of `update.json`, and the app's GitHub API fallback reads the same lines (`AppUpdate.kt`). Joined with " · " they must stay within 300 characters (`UpdateLogic.kt` cuts the rest).
-   - State known limits honestly (e.g. "not measured", "needs your own API key").
+1. **CHANGELOG.md:** see section 16, step 1. Do not rewrite older sections.
+2. **`docs/release-notes/vX.Y.Z.md`** from `docs/release-notes/TEMPLATE.md`:
+   - Written for users: no task IDs, class names, file paths or build internals.
+   - English only; quote English UI labels, never German keys.
+   - The first four bullets under the first heading are the highlights (also the `notes` of `update.json`).
+   - State known limits honestly ("tested in the emulator, not yet on a real TV").
    - Say whether the update keeps user data and whether it must be installed by hand.
-3. **Publishing:** the file must be in `dev` before the merge into `main`. `release.yml` then uses it as the GitHub release text; without the file it falls back to GitHub's list of pull requests.
-4. **Report:** tell the maintainer which notes file the release will use.
-
-The assistant does not publish releases; the maintainer does.
+3. **Report** which notes file the release uses.

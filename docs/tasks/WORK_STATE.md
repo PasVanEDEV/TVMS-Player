@@ -1,11 +1,32 @@
-Last update: 2026-11-26 (T-069 screen opening, start and search typing speed). Read `CLAUDE.md` first, then this file.
-Last update: 2026-11-25 (T-067 missing content and EPG matching, T-068 playlist switch and parser speed). Read `CLAUDE.md` first, then this file.
-Last update: 2026-11-23 (T-051 to T-054, analysis and plans for four user issues). Read `CLAUDE.md` first, then this file.
-Last update: 2026-11-23 (T-051 stage 3, fixes after the test build). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-28 (TVMS Player 1.5.7). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
-## Current task
+## Current state (2026-11-28)
+
+- Released: **1.5.7** (versionCode 23) on `PasVanEDEV/TVMS-Player`, installed by the maintainer on the Google TV
+  Streamer up to 1.5.6 (1.5.7 offered). All work is on `main`, pushed; working tree clean.
+- Done today (TVMS fork): own name, logo and update channel; English/Dutch default (B-025); management portal (B-024)
+  with bulk hide, "only these countries", drag order, account check, fixed code; hide and rename channels (B-023);
+  subscription end warning and connection limit dialog (B-026); TV guide link and own logo per channel (B-027);
+  update address fallback; refactoring U-3b and U-4a; 31 unused declarations removed; repository renamed.
+- Checks: 851 unit tests green; behaviour check 63 markers, 0 missing; every feature tested in the Google TV emulator
+  with the maintainer's real playlist (24,423 channels after the language default) and guide. Not tested on the real TV
+  unless stated in the register.
+- Open items, by priority:
+  1. Portal: more app settings (player, subtitles and audio languages, guide, start, parental control) – step 3 of the
+     portal plan.
+  2. Upload a logo file from the laptop (now only a picture address).
+  3. Guide reload path of B-027 (guide channel not kept yet) not seen in a test.
+  4. Refactoring U-4b to U-4e (`LiveTab`, `HomeScreen`, `PlaylistStore`, `PlayerScreen`) – each as its own step.
+  5. `update.json` of 1.5.4 to 1.5.7 has no `notes` (the update dialog shows no highlights); add them from 1.5.8 on
+     (CLAUDE.md section 16, step 5).
+  6. Settings text "Once a day" for the automatic update check is not accurate (it checks at every start, at most every
+     10 minutes).
+- The maintainer may rename the project folder to `~/Documents/TVMS-Player`; Claude Code memory then has to be copied
+  to the new project folder (`~/.claude/projects/-Users-pascalveijden-Documents-TVMS-Player/memory`).
+
+## Earlier entries
 
 Last update: 2026-11-26, fourth round. T-070 (`docs/tasks/T-070-device-performance-setting.md`): setting "Device performance" (Automatic / Weak device / Strong device) in Settings > General, maintainer's choices recorded in the task file. New files `DevicePerfLogic.kt`, `DevicePerf.kt`, `DictT070.kt`; `Look.motion` is now the level in use (stored choice `Look.motionChoice`, same key). New key `device_perf` in `ipvio_general`. JVM tests 15/15 (with T-069d/e). Not built, not device tested. Next: maintainer runs the 7 steps in the task file.
 
