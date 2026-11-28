@@ -2,7 +2,7 @@
 description: Create a new task file with the next free ID (T-NNN) in docs/tasks
 ---
 
-Create a task file for IPVIO Stream. The task title is: $ARGUMENTS
+Create a task file for TVMS Player. The task title is: $ARGUMENTS
 
 If no title is given, ask for one and stop.
 

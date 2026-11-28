@@ -2,7 +2,7 @@
 description: Check that no protected identifier (CLAUDE.md section 5) was removed or renamed
 ---
 
-Run the protected-identifier check for IPVIO Stream. Do not change any file.
+Run the protected-identifier check for TVMS Player. Do not change any file.
 
 1. Run `.claude/scripts/protected-check.sh $ARGUMENTS`. With no argument it compares against `origin/main`. Pass another ref (for example `origin/dev` if it exists, or a commit) to compare against that.
 2. Report the script output as it is, then explain each reported item in one line:

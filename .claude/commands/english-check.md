@@ -2,7 +2,7 @@
 description: Report German words in lines added since a base ref (CLAUDE.md section 4). Read only.
 ---
 
-Run the English check for IPVIO Stream. Do not change any file.
+Run the English check for TVMS Player. Do not change any file.
 
 1. Run `.claude/scripts/english-check.sh $ARGUMENTS`. With no argument it compares against `origin/main`. Pass another ref to compare against that. The check includes uncommitted changes and new untracked files.
 2. Report the summary line (TEXT, CODE+COMMENT, KEY counts). Then list the findings by class:

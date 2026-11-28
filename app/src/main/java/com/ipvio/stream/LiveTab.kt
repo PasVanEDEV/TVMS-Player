@@ -133,7 +133,7 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
     val favs = remember(favsAll, srcK) { if (srcK.isEmpty()) favsAll else favsAll.filter { it.src in srcK } }
     CatFavs.init(ctx)
     ChannelLists.init(ctx)
-    remember { LiveQuality.init(ctx) }
+    remember { LiveQuality.init(ctx); true }
     // Last chosen category / list (round 14): the same one again after Back from the player and after a restart
     // The tab opens on "Start" (home), except when coming back from a stream: then the last category with its channel list.
     // LastFocus.pending is set exactly in that case (MainActivity, back from the player).
@@ -319,6 +319,12 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
     LaunchedEffect(Unit) {
         // T-069d: the info follows after 200 ms of rest (before 300 ms)
         snapshotFlow { focusTarget }.collectLatest { t -> if (focusedState.value != null) kotlinx.coroutines.delay(200); focusedState.value = t }
+    }
+    // The list was rebuilt (channel renamed or hidden, B-023): the info panel takes the new entry instead of the old copy
+    LaunchedEffect(liveAll) {
+        val cur = focusedState.value ?: return@LaunchedEffect
+        val fresh = liveAll.firstOrNull { it.id == cur.id && it.src == cur.src }
+        if (fresh !== cur) { focusedState.value = fresh; if (focusTarget?.id == cur.id) focusTarget = fresh }
     }
     Box(Modifier.fillMaxSize()) {
         FocusedBackdrop(focusedState, Modifier.fillMaxSize())

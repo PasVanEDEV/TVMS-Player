@@ -59,7 +59,7 @@ android {
     }
 
     buildTypes {
-        // Test build (Run in Android Studio / debug APK): own app ID, so the private IPVIO app on the TV
+        // Test build (Run in Android Studio / debug APK): own app ID, so the installed release app on the TV
         // is not overwritten. Both apps can be installed side by side (own data, own name).
         debug {
             applicationIdSuffix = ".test"

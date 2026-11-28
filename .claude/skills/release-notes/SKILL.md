@@ -1,9 +1,9 @@
 ---
 name: release-notes
-description: Write and check the user-facing release notes for a new IPVIO Stream version (CLAUDE.md section 18). Use when the maintainer prepares a release, bumps versionName, opens a release/* branch or says "release".
+description: Write and check the user-facing release notes for a new TVMS Player version (CLAUDE.md section 18). Use when the maintainer prepares a release, bumps versionName, opens a release/* branch or says "release".
 ---
 
-# Release notes for IPVIO Stream
+# Release notes for TVMS Player
 
 Follow `CLAUDE.md` section 18. The notes are the GitHub release text and the update dialog text. A release without a notes file is not ready.
 

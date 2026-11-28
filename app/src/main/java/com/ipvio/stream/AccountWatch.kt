@@ -172,7 +172,10 @@ fun ConnectionLimitDialog(onOpen: () -> Unit, onCancel: () -> Unit) {
     }
 }
 
-/** The dialog window may attach after the first frame (busy start screen): ask for focus a few times. */
+/**
+ * The dialog window may attach after the first frame (busy start screen): ask for focus a few times, but only within the
+ * first half second, so a quick Right press of the user is not undone (the delays add up).
+ */
 private suspend fun focusSoon(f: FocusRequester) {
-    for (ms in listOf(150L, 350L, 700L, 1200L)) { delay(ms); runCatching { f.requestFocus() } }
+    for (ms in listOf(100L, 150L, 250L)) { delay(ms); runCatching { f.requestFocus() } }
 }

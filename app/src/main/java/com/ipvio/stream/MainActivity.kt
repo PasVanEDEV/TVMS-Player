@@ -77,6 +77,7 @@ class MainActivity : ComponentActivity() {
 
     /** T-049a: OK on a sports alert (goal, kick-off) jumps to a channel that shows the game; every other key as usual. */
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        AppNav.lastKeyMs = android.os.SystemClock.uptimeMillis()
         val ok = event.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == android.view.KeyEvent.KEYCODE_ENTER
         if (ok && SportAlerts.current?.game != null && SportAlerts.jumpTarget(SportAlerts.current) != null) {
             if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) SportAlerts.jump()

@@ -2,7 +2,7 @@
 description: Read the project state and report where work stands (read only)
 ---
 
-Start a session for IPVIO Stream. Do not change any file.
+Start a session for TVMS Player. Do not change any file.
 
 1. Read `CLAUDE.md` and `docs/tasks/WORK_STATE.md`. Do not read the archive `docs/tasks/WORK_STATE-history.md` unless a task needs it.
 2. Run `git status --short` and `git log --oneline -5` on the current branch.

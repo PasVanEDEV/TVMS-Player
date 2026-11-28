@@ -27,5 +27,5 @@ jobs:
         run: ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v7
         with:
-          name: ipvio-stream-debug
+          name: tvms-player-debug
           path: app/build/outputs/apk/debug/*.apk

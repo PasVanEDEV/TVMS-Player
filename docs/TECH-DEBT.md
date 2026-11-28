@@ -93,3 +93,29 @@ application ID is the upstream one; a personal release must change both before i
 - `*.apk` not ignored in `.gitignore` (T-003).
 
 Not debt (checked): `BuildStamp` in `Brand.kt` is already removed.
+
+## Review 2026-11-28 (1.5.6)
+
+Measured in the Google TV emulator (API 34) with a real playlist (24,423 channels, 79,279 movies, 15,973 series after the
+English/Dutch default):
+
+- Cold start to the first frame: about 0.4 s (`am start -W`). Stored playlist on screen: 1.7 to 1.9 s. A Google TV
+  Streamer is slower than the emulator on a Mac; not measured on the device.
+- Release build: R8 on, resource shrinking on, library baseline profiles in the APK (`assets/dexopt/baseline.prof`) and
+  `ProfileInstallReceiver` present, so a sideloaded APK gets compiled profiles too.
+- Background work at start: update check (3 s), account check (B-026), Trakt (8 s), sport alerts (10 s), genre recognition
+  (device-dependent delay, pauses during playback and now also while the remote is used; home picks it up at most every 45 s).
+
+Android Lint (release): 8 errors, all existing and not crashes: `RestrictedApi` ×3 (`MainActivity.dispatchKeyEvent`,
+false positive), `NonObservableLocale` ×2 (`Header.kt` clock format), `RememberInComposition` ×2 (`PlayerGuide.kt`, map is
+remembered), `RememberReturnType` ×1 (fixed in 1.5.6). 280+ warnings, mostly `UseKtx` (style).
+
+Open (needs a decision, not done):
+
+| Item | Why not now |
+|---|---|
+| App-specific baseline profile (own code) | needs a Macrobenchmark module = Gradle restructuring (CLAUDE.md section 6) |
+| Package `com.ipvio.stream` | internal only (not visible to users); renaming touches every file and manifest components, protected |
+| Storage names `ipvio_*` | protected: renaming loses user data |
+| OkHttp 4.12 → 5.x, Compose BOM 2026.11, Gradle 9.9 | dependency upgrades need approval |
+| Full reload of all languages of a 443 MB list stops with "memory" in the emulator | the English/Dutch default (1.5.5) avoids it; a streaming parser for the API path would be the real fix |

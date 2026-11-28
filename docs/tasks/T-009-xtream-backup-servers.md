@@ -5,7 +5,7 @@ Status: merged into `main` through #37 (branch `feature/xtream-backup-servers`, 
 ## Origin
 
 - Feature request in #2: up to two backup host addresses for an Xtream login, used when the main host goes down.
-- First implementation in #3 (fork `mattlanglands/IPVIO-Stream`, branch `xtream-backup-servers`), commit `0db54e1`. Kept here as a cherry-pick with the original author.
+- First implementation in #3 (external contribution, branch `xtream-backup-servers`), commit `0db54e1`. Kept here as a cherry-pick with the original author.
 - Review fixes in #35 (`a5ade1e`).
 - #3 was based on an old `main` (`66f837d`), conflicted in five files and still contained the commit of #2 (`cecb52d`), which was closed without merging. This branch drops `cecb52d` and keeps the text-field handling of `main`.
 

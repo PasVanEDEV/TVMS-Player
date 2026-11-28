@@ -787,6 +787,8 @@ object Classifier {
                 // Gentle on weak boxes: short pause between batches, and none at all while something plays
                 kotlinx.coroutines.delay(150)
                 while (AppNav.playing) kotlinx.coroutines.delay(2000)
+                // TVMS: no network and parsing while the user scrolls with the remote (smoother lists on TV boxes)
+                while (AppNav.browsing()) kotlinx.coroutines.delay(400)
                 if (n % 200 == 0) MetaRepo.saveIndex(ctx)
             }
             if (todo.isNotEmpty()) { version++; MetaRepo.saveIndex(ctx) }
@@ -803,6 +805,8 @@ object Classifier {
                 if (n % 8 == 0) version++
                 kotlinx.coroutines.delay(150)
                 while (AppNav.playing) kotlinx.coroutines.delay(2000)
+                // TVMS: no network and parsing while the user scrolls with the remote (smoother lists on TV boxes)
+                while (AppNav.browsing()) kotlinx.coroutines.delay(400)
                 if (n % 100 == 0) MetaRepo.saveIndex(ctx)
             }
             if (need.isNotEmpty()) version++

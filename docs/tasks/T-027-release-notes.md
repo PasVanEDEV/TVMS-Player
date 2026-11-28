@@ -10,7 +10,7 @@ Maintainer feedback (12 Nov 2026): GitHub releases have no proper release notes.
 - `docs/release-notes/TEMPLATE.md`: template (Highlights, New, Improved, Fixed, Good to know).
 - `.github/workflows/release.yml` (**needs the maintainer's approval**, CLAUDE.md section 6):
   - "Publish GitHub release": uses `docs/release-notes/v<versionName>.md` as the release text (`--notes-file`); without the file it keeps `--generate-notes`.
-  - "Create IPVIO-Stream.apk and update.json": adds `notes` to `update.json` from the first four highlight lines of the same file (joined with " · ", cut to 300 characters, built with `jq`). Without the file `update.json` stays as before.
+  - "Create TVMS-Streamer.apk and update.json": adds `notes` to `update.json` from the first four highlight lines of the same file (joined with " · ", cut to 300 characters, built with `jq`). Without the file `update.json` stays as before.
 - `docs/release-notes/v1.4.3.md`: notes for the current release. 1.4.2 was published without notes and `CHANGELOG.md` has no 1.4.2 section, so the 1.4.2 items come from the text of the pre-release `V1.4.2-test`. The maintainer should check them.
 - `docs/RELEASE.md`, section 2: what `release.yml` does with the notes file; title format for the manual fallback.
 - `CHANGELOG.md`: entry under Unreleased.
@@ -43,4 +43,4 @@ Ran locally (Git Bash): the `awk`/`paste`/`sed` extraction on `v1.4.3.md` gives 
 
 ## Status
 
-Branch `docs/T-027-release-notes`, rebased on `dev`; PR #66 to `Emrodev/IPVIO-Stream` (base should be `dev`).
+Branch `docs/T-027-release-notes`, rebased on `dev`; PR #66 to `PasVanEDEV/TVMS-Streamer` (base should be `dev`).

@@ -72,6 +72,11 @@ object NavState {
  *   (e.g. Start → Search). The old screen's sidebar is already gone and can no longer do that.
  */
 object AppNav {
+    /** TVMS: time of the last remote key (ms, uptime). Background work waits while the user is browsing. */
+    @Volatile var lastKeyMs = 0L
+
+    /** A key was pressed in the last [ms] milliseconds (scrolling through lists, typing). */
+    fun browsing(ms: Long = 1_500L): Boolean = lastKeyMs > 0 && android.os.SystemClock.uptimeMillis() - lastKeyMs < ms
     var homeSignal by androidx.compose.runtime.mutableIntStateOf(0)
     /** The View settings ask the movie area to open its categories screen (counts up). */
     var openCatsSignal by androidx.compose.runtime.mutableIntStateOf(0)

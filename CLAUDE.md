@@ -1,10 +1,10 @@
-# CLAUDE.md – IPVIO Stream
+# CLAUDE.md – TVMS Player
 
 Working rules for AI-assisted changes to this repository. Read this file first in every session.
 
 ## 1. Project
 
-- **IPVIO Stream**: free, open-source IPTV player (GPL-3.0) for Android TV, Google TV and Fire TV.
+- **TVMS Player**: free, open-source IPTV player (GPL-3.0) for Android TV, Google TV and Fire TV.
 - Stack (from project notes, re-verify in the code): Kotlin, Jetpack Compose without material3, Media3/ExoPlayer, OkHttp, Coil, WorkManager. Package `com.ipvio.stream`.
 - The app is in active use. Existing features and user data must be preserved.
 - Persistence seen so far: SharedPreferences and app files. Verify whether a database exists before writing anything about migrations.
@@ -109,7 +109,7 @@ ktlint, detekt, Android Lint, mobsfscan, OSV-Scanner. Rules:
 ## 12. CI
 
 - `.github/workflows/build.yml`: unit tests and a debug build on push to `main` and `dev` and on pull requests.
-- `.github/workflows/release.yml`: runs on push to `main` (a merge from `dev`). Steps: unit tests, lint report, signed release build, then a GitHub release `v<versionName>` with `IPVIO-Stream.apk` and `update.json`. The publish step runs only when the tests are green. An existing tag stops the run.
+- `.github/workflows/release.yml`: runs on push to `main` (a merge from `dev`). Steps: unit tests, lint report, signed release build, then a GitHub release `v<versionName>` with `TVMS-Streamer.apk` and `update.json`. The publish step runs only when the tests are green. An existing tag stops the run.
 - Changing either workflow needs the maintainer's approval (section 6).
 - Actions in `release.yml` are pinned to commit SHAs. `build.yml` still uses `@v4` tags (open item).
 - The signing key and its passwords are GitHub secrets only. Never in the repository or in logs.
