@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.8 (versionCode 24)
 - Fix: the subscription warning (B-026) no longer opens over a running stream (for example with "Play last channel on start"); it waits until nothing plays
 - Fix: "Check for updates automatically" said "once a day"; it checks at every start of the app, at most every 10 minutes (text corrected in all languages)
 - Bug check before 1.5.8: Android Lint shows only the 7 known errors (no new ones); 11,000 random remote key presses in the emulator (arrows, OK, Back, Home) caused no crash and no hang
