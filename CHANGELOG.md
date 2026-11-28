@@ -4,6 +4,7 @@
 
 ## 1.5.4 (versionCode 20)
 - Live TV: hide and rename single channels. Long OK on a channel > "Rename channel …" / "Hide channel"; bring them back under Settings > Genres & categories > "Hidden channels". The phone page has "Hide and rename channels" and a "Channels" button per Live TV category. Renamed channels keep their TV guide; both are kept in backups (B-023). Tested in the emulator only
+- Internal: the GitHub "Release" workflow no longer runs on every push to main (it failed because releases are published from the maintainer's machine and no signing secrets are on GitHub); it can be started by hand and checks this fork's own signing certificate
 
 ## 1.5.3 (versionCode 19)
 - The app is now called "TVMS Player" (matches the logo); application ID, repository and download link stay the same, so 1.5.2 updates in place

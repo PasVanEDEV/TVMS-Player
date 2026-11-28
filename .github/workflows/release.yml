@@ -1,11 +1,12 @@
 name: Release
 
-# Runs when dev is merged into main. The release is published only if all tests pass.
-# See CLAUDE.md section 16 and docs/RELEASE.md.
+# TVMS Player: releases are signed and published from the maintainer's machine (docs/RELEASE.md, manual way).
+# The signing secrets are not stored on GitHub, so this workflow runs only when started by hand
+# (Actions > Release > Run workflow) after the ANDROID_* and TRAKT_CLIENT_ID secrets have been added.
+# The release is published only if all tests pass.
 
 on:
-  push:
-    branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -117,14 +118,14 @@ jobs:
           "$APKSIGNER" verify --print-certs "$APK"
 
       # Certificate guard: an APK signed with another key cannot update the installed app, and users would have to
-      # reinstall. The digest below is the certificate of the published 1.5.1 APK (checked from the APK itself, 27 Nov 2026).
+      # reinstall. The digest below is the certificate of the published TVMS Player 1.5.2 APK (checked from the APK itself, 28 Nov 2026).
       # Update it only together with a planned key change (docs/RELEASE.md, "Signature check before every release").
       - name: Refuse a signing certificate other than the published one
         run: |
           APK=app/build/outputs/apk/release/app-release.apk
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
           DIGEST=$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 'certificate SHA-256 digest' | awk -F': ' '{print $NF}' | tr -d ' ')
-          EXPECTED=e447a64b67fa17ad8caf0372e93e8b52fc9809b9e4c17c75e8477538ebe8b560
+          EXPECTED=14ff52508dfb47fad5d5bace51740224327e26ff749af7e0b9aca8e5422d3921
           echo "certificate SHA-256 digest: $DIGEST (published: $EXPECTED)"
           if [ "$DIGEST" != "$EXPECTED" ]; then
             echo "::error::Signing certificate $DIGEST differs from the published $EXPECTED. Nothing is published: installed apps could not update."
