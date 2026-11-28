@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.7 (versionCode 23)
 - Portal, Channels: choose the TV guide channel of a live channel by hand ("TV guide": search the loaded guide by name, with what is on now; "Automatic" undoes it) and give a channel an own logo ("Logo": picture address with preview; "Provider's logo" undoes it). New filter "Without TV guide" lists the channels without programme. Logos replace the provider's everywhere on the TV; guide links win over the automatic match and keep working after renaming. Stored per profile in `tvms_chlinks` (in backups). Guide search ignores the country prefix and quality labels ("NL| NPO 1 LQ" finds "NPO 1") (B-027). Tested in the emulator with a real guide (5,305 guide channels)
 
 ## 1.5.6 (versionCode 22)
