@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.15 (versionCode 32)
 - "TV guide" is now the default start page (new installs, profiles that never chose one, after "Reset") (B-034)
 - With the TV guide as start page Back never leads to Live TV: Back in the menu (also on Live TV) opens the guide, and Back through the guide stays in it until the app closes (with "Confirm exit": press twice); Left from the guide's categories opens the menu on the left (B-034)
 - New logo: app icon, Google TV banner, the mark in the app and the README logo
