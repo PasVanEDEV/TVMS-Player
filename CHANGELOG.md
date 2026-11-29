@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.18 (versionCode 35)
 - Live TV switched off in the menu now means Live TV never opens: every way to it opens the TV guide (B-037)
 - With the TV guide as start page, Back at the end of the guide leads to the menu on the left with the focus on "TV guide"; Back there closes the app (B-037, replaces the exit from the guide of 1.5.15)
 - Dutch names and descriptions for the home rows and Boomer rows (Settings > Customize home, Boomer mode, portal); before they showed in English
