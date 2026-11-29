@@ -11,6 +11,9 @@ object PlaylistDiagLogic {
         "download start" -> "Playlist download started ($msg)"
         "download", "download(api)" -> "Playlist download done" + (bytes(msg)?.let { " (${it / 1_000_000} MB)" } ?: "")
         "load failed" -> "Playlist load failed ($msg)"
+        // B-038: an automatic download waits for, or stopped for, playback on a one-connection subscription
+        "download waits" -> "Playlist download waits until playback stops ($msg)"
+        "download paused" -> "Playlist download paused for playback, continues afterwards ($msg)"
         else -> null
     }
 

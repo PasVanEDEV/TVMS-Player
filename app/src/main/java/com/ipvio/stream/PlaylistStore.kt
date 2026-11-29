@@ -294,6 +294,30 @@ object PlaylistStore {
 
     private fun cancelled() = job?.isActive == false
 
+    // B-038: what started the running download (see [PlaylistGateLogic]); set by the entry points under the load lock
+    @Volatile private var dlReason = PlaylistGateLogic.USER
+
+    /** Playback started on a one-connection subscription during an automatic download: stop it, retry after playback. */
+    private class PausedForPlayback : IOException("Paused for playback")
+
+    private fun gatePause(): Boolean = PlaylistGateLogic.pause(dlReason, AppNav.playing, AccountWatch.maxConnections, hasData)
+
+    /** Checked in every download loop: cancelled by the user, or paused for playback (B-038). */
+    private fun checkStop() {
+        if (cancelled()) throw CancellationException("abgebrochen")
+        if (gatePause()) throw PausedForPlayback()
+    }
+
+    /** B-038: an automatic download does not start while something plays on a one-connection subscription. */
+    private suspend fun waitForPlaybackEnd() {
+        if (!gatePause()) return
+        PlaylistDiag.log("download waits", dlReason)
+        while (gatePause()) {
+            if (cancelled()) throw CancellationException("abgebrochen")
+            delay(PlaylistGateLogic.WAIT_STEP_MS)
+        }
+    }
+
     private fun prefs(c: Context) = c.getSharedPreferences("ipvio", Context.MODE_PRIVATE)
 
     private fun ensure(c: Context) {
@@ -436,6 +460,7 @@ object PlaylistStore {
     /** How many entries of [url] match the active sublist filter: (matching, total). Computes by parsing once without storing. */
     suspend fun previewCount(c: Context, url: String): Pair<Int, Int> {
         ensure(c)
+        if (!loadLock.isLocked) dlReason = PlaylistGateLogic.USER   // B-038
         val u = PlaylistLogic.normalizeUrl(url) ?: return Pair(0, 0)
         val f = activeSublist(c, u)
         if (f == null || !f.enabled) return Pair(0, 0)
@@ -732,14 +757,21 @@ object PlaylistStore {
     /** Downloads the list into a file, with up to two retries on connection loss (resumed if the server allows it). */
     private suspend fun downloadWithRetry(c: Context, u: String): Pair<File, Charset> {
         var last: IOException? = null
-        for (attempt in 0 until 3) {
+        var attempt = 0
+        while (attempt < 3) {
+            waitForPlaybackEnd()
             try {
                 return download(c, u)
+            } catch (e: PausedForPlayback) {
+                // B-038: not a failure: wait for the end of playback, then start again (does not count as an attempt)
+                PlaylistDiag.log("download paused", dlReason)
+                continue
             } catch (e: IOException) {
                 if (cancelled()) throw CancellationException("abgebrochen")
                 if (!PlaylistLogic.retryable(e)) throw e
                 last = e
                 if (attempt < 2) { phase = "Verbindung unterbrochen – neuer Versuch …"; delay(3000) }
+                attempt++
             }
         }
         if (last is IncompleteDownload) throw PlaylistError(MSG_INCOMPLETE)
@@ -766,7 +798,7 @@ object PlaylistStore {
             phase = "Playlist wird gelesen …"
             return f to Charsets.UTF_8
         }
-        PlaylistDiag.log("download start", if (AppNav.playing) "while playing" else "nothing playing")
+        PlaylistDiag.log("download start", dlReason + ", " + if (AppNav.playing) "while playing" else "nothing playing")
         StalkerLogic.parse(u)?.let { return downloadStalker(c, u, it) }
         val acct = XtreamLogic.fromUrl(u)
         if (acct == null) {
@@ -805,7 +837,7 @@ object PlaylistStore {
     private fun vodViaApi(c: Context, u: String, acct: XtreamLogic.Acct, got: Pair<File, Charset>): Pair<File, Charset> {
         val host = hostOf(u)
         val groups = runCatching { got.first.bufferedReader(got.second).useLines { LoadLogic.vodGroups(it) } }.getOrNull() ?: return got
-        if (cancelled()) throw CancellationException("abgebrochen")
+        checkStop()
         val api = XtreamApi(client, uaFor(c, u))
         if (groups.movies.isNotEmpty() || groups.series.isNotEmpty()) {
             // T-067: some providers put only part of their movies or series into get.php. Most of the provider's movie or
@@ -838,6 +870,9 @@ object PlaylistStore {
         } catch (e: CancellationException) {
             keep.delete()
             throw e
+        } catch (e: PausedForPlayback) {
+            keep.delete()
+            throw e
         } catch (e: Exception) {
             PlaylistDiag.log("vod", "API failed, keeping the get.php list: " + e.javaClass.simpleName)
             Diag.note("$host: API failed (" + e.javaClass.simpleName + "), the live channels of get.php are kept")
@@ -863,12 +898,14 @@ object PlaylistStore {
 
     /** get.php failed: load via player_api.php and remember that for this login. If that fails too, the clearer error counts. */
     private fun apiInstead(c: Context, u: String, acct: XtreamLogic.Acct, first: PlaylistError): Pair<File, Charset> {
-        if (cancelled()) throw CancellationException("abgebrochen")
+        checkStop()
         return try {
             val r = downloadApi(c, u, acct)
             prefs(c).edit().putBoolean(apiKey(u), true).apply()
             r
         } catch (e: CancellationException) {
+            throw e
+        } catch (e: PausedForPlayback) {
             throw e
         } catch (e: PlaylistError) {
             throw if (e.message?.startsWith("Zugang abgelehnt") == true) e else first
@@ -899,7 +936,7 @@ object PlaylistStore {
         bytesRead = 0L; totalBytes = -1L; downloadDone = false
         val api = XtreamApi(client, uaFor(c, u))
         api.onPhase = { phase = it }
-        api.check = { if (cancelled()) throw CancellationException("abgebrochen") }
+        api.check = { checkStop() }
         // Shown bytes = written list + movies/series still in temporary files (fetched in parallel). Never goes backwards:
         // when a temporary file is appended to the list, its part moves from one counter to the other.
         val lock = Any()
@@ -934,7 +971,7 @@ object PlaylistStore {
         var more: List<StalkerLogic.CatRef> = emptyList()
         try {
             OutputStreamWriter(BufferedOutputStream(counter, 1 shl 16), Charsets.UTF_8).use { w ->
-                StalkerApi.write(src, w, { phase = it }, { if (cancelled()) throw CancellationException("abgebrochen") }) { more = it }
+                StalkerApi.write(src, w, { phase = it }, { checkStop() }) { more = it }
             }
         } catch (e: Throwable) {
             part.delete()
@@ -1010,7 +1047,7 @@ object PlaylistStore {
                         n += k
                         if (n - last >= 262_144) {
                             last = n; bytesRead = n
-                            if (cancelled()) throw CancellationException("abgebrochen")
+                            checkStop()
                         }
                     }
                     out.flush()
@@ -1350,13 +1387,13 @@ object PlaylistStore {
      * shown next to the main list, that part is rebuilt from the new copy. A list with its own refresh plan notes the time.
      * false = nothing done (a load runs, wrong list) or the download failed.
      */
-    suspend fun refreshOtherNow(c: Context, i: Int): Boolean {
+    suspend fun refreshOtherNow(c: Context, i: Int, reason: String = PlaylistGateLogic.USER): Boolean {
         ensure(c)
         if (i !in lists.indices || i == active || reloadingOther != null || loadLock.isLocked) return false
         val u = lists[i].url
         reloadingOther = u
         try {
-            val ok = refreshCacheOnly(c, u)
+            val ok = refreshCacheOnly(c, u, reason)
             if (ok) {
                 if (PlaylistRefreshLogic.hasOwnPlan(PlaylistRefresh.get(c, u))) PlaylistRefresh.markFor(c, u)
                 if (isShown(i)) { extras.remove(u); applyMulti(c) }
@@ -1382,7 +1419,7 @@ object PlaylistStore {
         }
         for (i in due) {
             if (AppNav.playing) return
-            refreshOtherNow(c, i)
+            refreshOtherNow(c, i, PlaylistGateLogic.OTHER_PLAN)
         }
     }
 
@@ -1677,10 +1714,12 @@ object PlaylistStore {
      */
     suspend fun load(
         c: Context, url: String, save: Boolean, skipNetworkWhenCached: Boolean = false,
-        ask: Boolean = true, resumed: Boolean = false, startup: Boolean = false
+        ask: Boolean = true, resumed: Boolean = false, startup: Boolean = false,
+        reason: String = PlaylistGateLogic.USER
     ): Boolean {
         if (!loadLock.tryLock()) return rawChannels.isNotEmpty()
         try {
+            dlReason = reason   // B-038
             return loadInner(c, url, save, skipNetworkWhenCached, ask, resumed, startup)
         } finally {
             pre = null   // T-047: an unused read-ahead must not keep the list in memory
@@ -1810,6 +1849,7 @@ object PlaylistStore {
         val u = savedUrl(c) ?: return true
         if (!loadLock.tryLock()) return false
         try {
+            dlReason = PlaylistGateLogic.USER   // B-038: a language change by the user
             job = currentCoroutineContext()[Job]
             loading = true; error = null
             phase = "Sprachauswahl wird angewendet …"; bytesRead = 0L; totalBytes = -1L; downloadDone = false
@@ -1845,11 +1885,12 @@ object PlaylistStore {
      * Background refresh while the app is closed: download, parse with the stored language selection and
      * write the cache. It does not ask; if the list is too big without a language selection, the old state stays.
      */
-    suspend fun refreshCacheOnly(c: Context, url: String): Boolean {
+    suspend fun refreshCacheOnly(c: Context, url: String, reason: String = PlaylistGateLogic.BACKGROUND): Boolean {
         ensure(c)
         val u = PlaylistLogic.normalizeUrl(url) ?: return false
         if (!loadLock.tryLock()) return false
         try {
+            dlReason = reason   // B-038
             job = currentCoroutineContext()[Job]
             return withContext(Dispatchers.IO) {
                 try {

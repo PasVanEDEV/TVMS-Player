@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 1.5.19 (versionCode 36)
+- Playlist downloads note what started them in the diagnostics log; on a one-connection subscription an automatic download waits until playback stops, and one that runs pauses when playback starts and continues afterwards (B-038)
+
 ## 1.5.18 (versionCode 35)
 - Live TV switched off in the menu now means Live TV never opens: every way to it opens the TV guide (B-037)
 - With the TV guide as start page, Back at the end of the guide leads to the menu on the left with the focus on "TV guide"; Back there closes the app (B-037, replaces the exit from the guide of 1.5.15)
