@@ -96,7 +96,12 @@ internal object PortalSettings {
             toggle("bundle", "Sender-Qualitäten bündeln", "Derselbe Sender in 8K, 4K, FHD, HD und SD erscheint als eine Zeile. OK startet die beste Qualität, die anderen wählst du im Menü des Senders (OK gedrückt halten).",
                 { General.bundleLive }, { c, v -> General.setBundleLive(c, v) }),
             choice("rows", "Senderzeilen", listOf("Klein", "Normal", "Groß"), false, { General.channelRowSize }, { c, v -> General.setChannelRowSize(c, v) })
-        ))
+        )),
+        // B-029: on = the entry is shown in the Live TV menu (same store as Settings > Live TV > "Live TV menu entries")
+        Section("Einträge im Live-TV-Menü", LiveMenuLogic.KEYS.mapIndexed { i, k ->
+            toggle("menu_" + k.removePrefix("#").lowercase(),LiveMenuLogic.LABELS[i], null, { k !in LiveSettings.menuHidden },
+                { c, v -> if (v == (k in LiveSettings.menuHidden)) LiveSettings.setMenuHidden(c, LiveMenuLogic.toggle(LiveSettings.menuHidden, k)) })
+        })
     ) }
 
     fun entry(id: String): Entry? = SECTIONS.firstNotNullOfOrNull { s -> s.entries.firstOrNull { it.id == id } }

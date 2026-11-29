@@ -252,3 +252,13 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `function loadSets(){` in `app/src/main/java/com/ipvio/stream/PortalPage.kt`
 - Test steps: portal > Settings: change "Start page" and switch "Stream info at start"; on the TV, Settings > General and Player show the new values. Set "Subtitles" to Off: "Subtitle language" and CC disappear. Parental controls with a PIN: switching "Hide adult content" off asks for the PIN; a wrong PIN is refused. Enter "ftp://x" as XMLTV address: refused.
 - Status: logic tested (`PortalSettingsTest`); start page, stream info and the address check tested in the Google TV emulator. PIN path not tested in the emulator (no PIN set there).
+
+### B-029 Hide fixed entries of the Live TV menu
+
+- Expected: Settings > Live TV & guide > "Live TV menu entries" shows "N of 7 shown"; OK opens a list where "TV guide", "Search channels", "Multi view", "Favorites", "Recordings", "New channel list" and "All channels" are ticked on and off (the list stays open). An entry that is off is not in the Live TV menu; Home, the playlist choice, own lists, categories and "Hidden" stay. Up from the first entry still jumps to the last one. When the selected entry is hidden, Live TV shows "Home". The portal's Settings page has the same switches (section "Live TV menu entries"). "Reset" of the Live TV settings shows everything again. Default: all shown.
+- Marker: `object LiveMenuLogic {` in `app/src/main/java/com/ipvio/stream/LiveMenuLogic.kt`
+- Marker: `LiveMenuLogic.visible(` in `app/src/main/java/com/ipvio/stream/LiveTab.kt`
+- Marker: `"Einträge im Live-TV-Menü",` in `app/src/main/java/com/ipvio/stream/SettingsHub.kt`
+- Marker: `Section("Einträge im Live-TV-Menü"` in `app/src/main/java/com/ipvio/stream/PortalSettings.kt`
+- Test steps: untick "Multi view", "New channel list" and "All channels"; the row says "4 of 7 shown"; Live TV lists Home, TV guide, Search channels, Favorites, Recordings, then the categories. Down from Home reaches Sports after five presses; Up on Home jumps to the last category. Tick them again: the entries return in their old place.
+- Status: logic tested (`LiveMenuLogicTest`); settings row, menu and focus tested in the Google TV emulator with the real playlist (29 Nov 2026). Portal switches not tested in the emulator. Not tested on a real device.

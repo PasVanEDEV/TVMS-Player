@@ -73,7 +73,7 @@ It works in any browser in the same Wi-Fi, on a laptop as well as a phone. Secti
 - **Channels:** the hidden and renamed channels, a category, or a search; hide/show (also many at once), rename, original name, star for favourite.
 - **TV guide and logo per channel (B-027):** "TV guide" searches the loaded guide (country prefix and quality labels such as LQ/HD are ignored) and links the channel; "Logo" sets an own picture address. "Without TV guide" in the category box lists the channels that have no programme.
 - **Favourites:** drag the live favourites into the order shown on the TV; remove one.
-- **Settings (B-028):** the app's settings (General, Player, Sound & subtitles, Live TV, language, parental controls, own XMLTV address), the same rows as on the TV, saved at once.
+- **Settings (B-028):** the app's settings (General, Player, Sound & subtitles, Live TV, language, parental controls, own XMLTV address), the same rows as on the TV, saved at once. The section "Live TV menu entries" has one switch per fixed Live TV menu entry (B-029).
 - **Portal:** "Reachable while the app is open". Off (default): the portal starts when the phone card is opened, with a new 4-digit code. On: it starts with the app and keeps one 6-digit code (shown here), so a bookmark keeps working. Android pauses apps in the background, so the portal answers only while TVMS Player is on screen.
 - **Remote:** the old phone page (`/r`: search and start, player buttons, sport, settings).
 

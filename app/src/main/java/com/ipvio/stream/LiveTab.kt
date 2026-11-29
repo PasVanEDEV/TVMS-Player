@@ -176,7 +176,8 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
     val liveOrderKeys = (genreKeys + favCats + groups.keys.toList()).distinct()
     // Every move saves the whole own order: include hidden categories and genre rows, or they would be dropped (T-077)
     val liveMoveKeys = (liveOrderKeys + groupsAll.keys.toList()).distinct()
-    val names = (if (PlaylistStore.lists.size > 1) listOf("PL") else emptyList()) + listOf("HOME", "GUIDE", "SEARCH", "MULTI", FAV_CAT) + (if (recs.isNotEmpty()) listOf("REC") else emptyList()) + myLists.map { ChannelListLogic.key(it) } + listOf("NEW", "ALL") + CatOrder.sorted(CatOrder.LIVE, liveOrderKeys).filter { it !in HiddenCats.list } + (if (HiddenCats.list.any { it in groups || it in genres }) listOf("HIDDEN") else emptyList())
+    // B-029: fixed entries hidden in Settings > Live TV > "Live TV menu entries" leave the menu (the views still work)
+    val names = LiveMenuLogic.visible((if (PlaylistStore.lists.size > 1) listOf("PL") else emptyList()) + listOf("HOME", "GUIDE", "SEARCH", "MULTI", FAV_CAT) + (if (recs.isNotEmpty()) listOf("REC") else emptyList()) + myLists.map { ChannelListLogic.key(it) } + listOf("NEW", "ALL") + CatOrder.sorted(CatOrder.LIVE, liveOrderKeys).filter { it !in HiddenCats.list } + (if (HiddenCats.list.any { it in groups || it in genres }) listOf("HIDDEN") else emptyList()), LiveSettings.menuHidden)
     val catKeys = remember(names) { val seen = HashSet<String>(); names.mapIndexed { i, n -> if (seen.add(n)) n else "$n#$i" } }
     val curList = ChannelLists.byKey(sel)
     // Own list currently being filled (OK on a channel adds it); declared early because bundling depends on it
@@ -296,6 +297,9 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
     LaunchedEffect(sel, myLists.size) { if (ChannelListLogic.idOfKey(sel) != null && curList == null) sel = "ALL" }
     // #96: the selected automatic genre category is switched off: back to "All channels"
     LaunchedEffect(sel, LiveSettings.genres) { if (!LiveSettings.genres && LiveGenre.isGenreKey(sel)) sel = "ALL" }
+    // B-029: the selected entry is hidden from the menu (also the "All channels" fallback): show "Start", which is always there,
+    // so the focus has a row to land on
+    LaunchedEffect(sel, LiveSettings.menuHidden) { if (sel in LiveSettings.menuHidden) sel = "HOME" }
 
     // Add a channel to an own list: in "All channels"/categories OK adds the channel (instead of starting it)
     val addList = addTo?.let { id -> myLists.firstOrNull { it.id == id } }

@@ -1,0 +1,81 @@
+package com.ipvio.stream
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** TVMS (B-029): hiding fixed entries of the Live TV menu. */
+class LiveMenuLogicTest {
+    private val menu = listOf("PL", "HOME", "GUIDE", "SEARCH", "MULTI", FAV_CAT, "REC", "L:1", "NEW", "ALL", "Sports", "HIDDEN")
+
+    @Test fun nothingHiddenKeepsTheMenu() {
+        assertEquals(menu, LiveMenuLogic.visible(menu, emptySet()))
+    }
+
+    @Test fun hiddenEntriesLeaveTheMenuInOrder() {
+        val v = LiveMenuLogic.visible(menu, setOf("GUIDE", "MULTI", "NEW"))
+        assertEquals(listOf("PL", "HOME", "SEARCH", FAV_CAT, "REC", "L:1", "ALL", "Sports", "HIDDEN"), v)
+    }
+
+    @Test fun allSevenHiddenKeepsStartListsAndCategories() {
+        val v = LiveMenuLogic.visible(menu, LiveMenuLogic.KEYS.toSet())
+        assertEquals(listOf("PL", "HOME", "L:1", "Sports", "HIDDEN"), v)
+    }
+
+    @Test fun onlyKnownKeysAreStoredOrHidden() {
+        assertEquals(setOf("ALL"), LiveMenuLogic.clean(listOf("ALL", "HOME", "Sports", "x")))
+        assertEquals(emptySet<String>(), LiveMenuLogic.clean(null))
+        // Start, playlist choice and categories cannot be hidden this way
+        assertEquals(menu, LiveMenuLogic.visible(menu, setOf("HOME", "PL", "Sports", "L:1", "HIDDEN")))
+        assertEquals(emptySet<String>(), LiveMenuLogic.toggle(emptySet(), "HOME"))
+    }
+
+    @Test fun toggleAndCount() {
+        val h = LiveMenuLogic.toggle(emptySet(), "REC")
+        assertEquals(setOf("REC"), h)
+        assertEquals(6, LiveMenuLogic.shownCount(h))
+        assertEquals(emptySet<String>(), LiveMenuLogic.toggle(h, "REC"))
+        assertEquals(7, LiveMenuLogic.shownCount(emptySet()))
+    }
+
+    @Test fun labelsMatchKeys() {
+        assertEquals(LiveMenuLogic.KEYS.size, LiveMenuLogic.LABELS.size)
+        assertEquals(LiveMenuLogic.KEYS.size, LiveMenuLogic.KEYS.toSet().size)
+    }
+
+    @Test fun portalHasOneSwitchPerEntry() {
+        for (k in LiveMenuLogic.KEYS) {
+            val e = PortalSettings.entry("menu_" + k.removePrefix("#").lowercase())
+            assertNotNull(k, e)
+            assertTrue(e!!.options == null)
+        }
+    }
+
+    @Test fun newTextsAreInEveryLanguage() {
+        val keys = DictLiveMenu.trim().lines().map { it.substringBefore('¦') }
+        for (line in DictLiveMenu.trim().lines()) {
+            val cols = line.split('¦')
+            assertEquals(line, 9, cols.size)
+            assertTrue(line, cols.all { it.isNotBlank() })
+        }
+        for (b in listOf(DictLiveMenuNl, DictLiveMenuAr, DictLiveMenuPl, DictLiveMenuZh, DictLiveMenuPt)) {
+            val rows = b.trim().lines()
+            assertEquals(keys, rows.map { it.substringBefore('¦') })
+            for (r in rows) assertTrue(r, r.substringAfter('¦', "").isNotBlank())
+        }
+        I18nCore.load(DictLiveMenu)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("nl"), DictLiveMenuNl)
+        assertEquals("Live TV menu entries", I18nCore.translate("Einträge im Live-TV-Menü", 1))
+        assertEquals("{0} van {1} zichtbaar", I18nCore.translate("{0} von {1} sichtbar", I18nCore.CODES.indexOf("nl")))
+    }
+
+    @Test fun placeholdersMatchInEveryLanguage() {
+        val ph = Regex("""\{#?(\d)\}""")
+        for (b in listOf(DictLiveMenu, DictLiveMenuNl, DictLiveMenuAr, DictLiveMenuPl, DictLiveMenuZh, DictLiveMenuPt)) for (line in b.trim().lines()) {
+            val c = line.split('¦')
+            val want = ph.findAll(c[0]).map { it.groupValues[1] }.toSet()
+            for (x in c.drop(1)) assertEquals(line, want, ph.findAll(x).map { it.groupValues[1] }.toSet())
+        }
+    }
+}

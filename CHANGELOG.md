@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Live TV: the fixed menu entries "TV guide", "Search channels", "Multi view", "Favorites", "Recordings", "New channel list" and "All channels" can be hidden under Settings > Live TV & guide > "Live TV menu entries" (one list with a tick per entry) and in the portal under Settings > "Live TV menu entries". Only the row leaves the menu on the left; favourites, recordings and the guide keep working. When the last chosen entry is hidden, Live TV opens on "Home". Stored per profile in `ipvio_livetv` (key `menu_hide`, in backups); default: everything shown (B-029). Tested in the emulator with the real playlist (TV settings and menu); the portal page not tested
 
 ## 1.5.8 (versionCode 24)
 - Fix: the subscription warning (B-026) no longer opens over a running stream (for example with "Play last channel on start"); it waits until nothing plays

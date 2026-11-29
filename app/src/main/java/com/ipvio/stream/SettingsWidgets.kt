@@ -172,6 +172,30 @@ internal fun SelectRow(label: String, value: String, options: List<String>, sele
     }
 }
 
+/** Same row as [SelectRow], but OK opens a list where several options are ticked on and off (B-029). */
+@Composable
+internal fun CheckSelectRow(label: String, value: String, options: List<String>, checked: Set<Int>, onToggle: (Int) -> Unit) {
+    var f by remember { mutableStateOf(false) }
+    var open by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(DS.RadiusM)
+    Box {
+        Row(
+            Modifier.fillMaxWidth().widthIn(max = 760.dp).clip(shape)
+                .background(if (f) RowFocus else Surf)
+                .border(DS.Border, if (f) Accent2 else DS.Hairline, shape)
+                .onFocusChanged { f = it.isFocused }
+                .clickable { open = true }
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(label, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1)
+            Text(value, color = DS.TextSoft, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 380.dp), raw = true)
+            AppIcon(AIcon.Caret, Muted, size = 18.dp)
+        }
+        if (open) CheckPopup(options, checked, { open = false }, onToggle)
+    }
+}
+
 /** Number pad for the PIN: arrow keys + OK or directly the digit keys of the remote. */
 @Composable
 internal fun PinPad(title: String, hint: String?, error: String?, onSubmit: (String) -> Unit, onCancel: () -> Unit) {

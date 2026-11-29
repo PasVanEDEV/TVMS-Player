@@ -117,6 +117,23 @@ fun OptionPopup(options: List<String>, selected: Int, onDismiss: () -> Unit, ico
     }
 }
 
+/** Like [OptionPopup], but each option is ticked on its own: OK toggles the row and the list stays open (B-029). */
+@Composable
+fun CheckPopup(options: List<String>, checked: Set<Int>, onDismiss: () -> Unit, onToggle: (Int) -> Unit) {
+    Popup(popupPositionProvider = belowAnchor, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+        val fr = remember { FocusRequester() }
+        LaunchedEffect(Unit) { runCatching { fr.requestFocus() } }
+        val shape = RoundedCornerShape(DS.RadiusM)
+        Column(Modifier.width(320.dp).heightIn(max = 400.dp).clip(shape).background(Surf.copy(alpha = 0.97f)).border(1.dp, DS.Overlay3, shape).padding(8.dp)) {
+            LazyColumn {
+                itemsIndexed(options) { i, o ->
+                    OptionRow(o, i in checked, if (i == 0) Modifier.focusRequester(fr) else Modifier) { onToggle(i) }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun OptionRow(text: String, selected: Boolean, modifier: Modifier = Modifier, icon: AIcon? = null, onClick: () -> Unit) {
     var f by remember { mutableStateOf(false) }

@@ -529,6 +529,15 @@ internal fun LivePage(ctx: Context) {
     Text("Programm bei $xtream von ${counts.first} Sendern möglich", color = Muted, fontSize = 15.sp)
     Text("XMLTV: ${Xmltv.status}", color = Accent2, fontSize = 15.sp)
     ToggleRow("Genre-Kategorien in Live TV", "Sport, Filme, Dokumentationen, Kinder, Nachrichten und Musik stehen vor den Kategorien deines Anbieters. Aus = nur die Kategorien deines Anbieters, in seiner Reihenfolge, direkt nach „Alle Sender“.", LiveSettings.genres) { LiveSettings.setGenres(ctx, it) }
+    // B-029: hide fixed entries of the Live TV menu
+    LiveSettings.init(ctx)
+    val menuHidden = LiveSettings.menuHidden
+    CheckSelectRow(
+        "Einträge im Live-TV-Menü",
+        Lang.tr("{0} von {1} sichtbar").replace("{0}", LiveMenuLogic.shownCount(menuHidden).toString()).replace("{1}", LiveMenuLogic.KEYS.size.toString()),
+        LiveMenuLogic.LABELS, LiveMenuLogic.KEYS.indices.filter { LiveMenuLogic.KEYS[it] !in menuHidden }.toSet()
+    ) { i -> LiveSettings.setMenuHidden(ctx, LiveMenuLogic.toggle(LiveSettings.menuHidden, LiveMenuLogic.KEYS[i])) }
+    Hint("Ausgeblendete Einträge verschwinden nur aus dem Menü links in Live TV.")
     ToggleRow("Sender-Qualitäten bündeln", "Derselbe Sender in 8K, 4K, FHD, HD und SD erscheint als eine Zeile. OK startet die beste Qualität, die anderen wählst du im Menü des Senders (OK gedrückt halten).", General.bundleLive) { General.setBundleLive(ctx, it) }
     val rowSizes = listOf("Klein", "Normal", "Groß")
     SelectRow("Senderzeilen", rowSizes[General.channelRowSize], rowSizes, General.channelRowSize) { General.setChannelRowSize(ctx, it) }

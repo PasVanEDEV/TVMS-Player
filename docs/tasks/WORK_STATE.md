@@ -1,8 +1,16 @@
-Last update: 2026-11-28 (TVMS Player 1.5.8). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-29 (TVMS Player 1.5.8 + unreleased B-029). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
-## Current state (2026-11-28)
+## Current state (2026-11-29)
+
+- Unreleased on `main` (committed locally, not pushed): B-029 hide fixed Live TV menu entries (TV guide, Search channels,
+  Multi view, Favorites, Recordings, New channel list, All channels) under Settings > Live TV & guide and in the portal.
+  865 unit tests green, release build, lint 7 known errors, behaviour check 70 markers; tested in the emulator with the
+  real playlist (portal switches not tested). The emulator's release app now runs this build with three entries hidden.
+- Next: maintainer checks it; release 1.5.9 only after the maintainer's OK.
+
+## State 2026-11-28
 
 - Released: **1.5.8** (versionCode 24) on `PasVanEDEV/TVMS-Player`, with the portal settings page (B-028); `update.json`
   carries `notes` again. The maintainer had 1.5.7 offered on the Google TV Streamer. All work is on `main`, pushed; working tree clean.

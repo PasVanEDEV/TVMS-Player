@@ -37,6 +37,9 @@ object LiveSettings {
     /** #96: automatic genre categories (Sport, Movies, ...) before the provider's categories in Live TV. Default on, as before. */
     var genres by mutableStateOf(true)
         private set
+    /** TVMS (B-029): fixed Live TV menu entries the user hid ([LiveMenuLogic.KEYS]). Default: none. */
+    var menuHidden by mutableStateOf(emptySet<String>())
+        private set
     private var inited = false
 
     fun init(c: Context) {
@@ -49,14 +52,17 @@ object LiveSettings {
         recPad = p.getInt("pad", 3).coerceIn(0, 30)
         upIsNext = p.getBoolean("up_next", false)
         genres = p.getBoolean("genres", true)
+        menuHidden = LiveMenuLogic.clean(p.getStringSet("menu_hide", null))
     }
 
     private fun save(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
         .putBoolean("ts", timeshift).putInt("mb", bufferMb).putInt("dir", recDir).putInt("pad", recPad)
-        .putBoolean("up_next", upIsNext).putBoolean("genres", genres).apply()
+        .putBoolean("up_next", upIsNext).putBoolean("genres", genres)
+        .putStringSet("menu_hide", HashSet(menuHidden)).apply()
 
     fun setUpIsNext(c: Context, v: Boolean) { upIsNext = v; save(c) }
     fun setGenres(c: Context, v: Boolean) { genres = v; save(c) }
+    fun setMenuHidden(c: Context, v: Set<String>) { menuHidden = LiveMenuLogic.clean(v); save(c) }
     fun setTimeshift(c: Context, v: Boolean) { timeshift = v; save(c) }
     fun setBufferMb(c: Context, v: Int) { bufferMb = v; save(c) }
     fun setRecDir(c: Context, v: Int) { recDir = v; save(c) }
