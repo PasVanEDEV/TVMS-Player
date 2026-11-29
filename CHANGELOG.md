@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.14 (versionCode 31)
 - With "TV guide" as start page, the guide is the home screen (B-034): Back while watching a live channel opens the guide again, Back in the menu and the Home button lead to the guide; Back through the guide then closes it to Live TV
 
 ## 1.5.13 (versionCode 30)
