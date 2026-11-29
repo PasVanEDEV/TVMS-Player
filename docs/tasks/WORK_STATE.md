@@ -1,16 +1,16 @@
-Last update: 2026-11-29 (TVMS Player 1.5.9). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-29 (TVMS Player 1.5.10). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
 ## Current state (2026-11-29)
 
-- Unreleased on `main` (local, not pushed): B-029 extended: "Home" can be hidden (8 entries); Back from a stream started
+- Released: **1.5.10** (versionCode 26): B-029 extended: "Home" can be hidden (8 entries); Back from a stream started
   outside a Live TV category opens "All channels" with the channel selected. 869 unit tests, lint 7 known errors,
-  behaviour check 72 markers; tested in the emulator.
+  behaviour check 72 markers, CI green; tested in the emulator, not on the Streamer.
 - Open bug: on the Google TV Streamer an update asks "Do you want to update this app?" twice before it installs. Not
   reproduced in the emulator (local test update, versionCode 26: one prompt, logcat shows one install intent from the app).
-  Next: logcat from the Streamer during an update (wireless debugging). The emulator now runs the test build 1.5.9-test
-  (versionCode 26); a real release with code >= 26 installs over it.
+  Next: logcat from the Streamer during an update (wireless debugging). The 1.5.10 notes name it as a known issue.
+  The emulator runs the real 1.5.10 (installed with adb over the 1.5.9-test build).
 - Released: **1.5.9** (versionCode 25) on `PasVanEDEV/TVMS-Player`: B-029 hide fixed Live TV menu entries (TV guide,
   Search channels, Multi view, Favorites, Recordings, New channel list, All channels) under Settings > Live TV & guide and
   in the portal. 865 unit tests green, lint 7 known errors, behaviour check 70 markers, CI green; tested in the emulator
