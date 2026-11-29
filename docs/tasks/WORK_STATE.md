@@ -1,9 +1,15 @@
-Last update: 2026-11-29 (TVMS Player 1.5.11). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-29 (TVMS Player 1.5.12). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
 ## Current state (2026-11-29)
 
+- Released: **1.5.12** (versionCode 29): "Home" can be hidden in Settings > Menu (B-031, first visible entry takes its
+  place; tested in the emulator); main menu entry "EPG" renamed to "TV guide" (key `TV-Guide`). 886 unit tests green.
+- Open: navigation speed on the Streamer. Measured in the Live TV channel list (gfxinfo): 31 % janky frames, p50 29 ms,
+  p90 150 ms; time is spent on the render thread (draw/GPU), not in composition. Suspect: `LiveBackdrop` full-screen
+  offscreen cross-fade (700 ms) and `LiveNowPanel` Crossfade after every focus move; held-key throttle 110 ms
+  (`LiveHold`). Next measurement: Animations "Off" in Settings > Design and color, same 30 s scroll, compare.
 - Released: **1.5.11** (versionCode 28). Updates need one press again (`AppUpdate.install` adds
   `FLAG_ACTIVITY_CLEAR_TASK`; tested on the Streamer). The country pass of the background detection runs without the
   badge (B-030). Settings > Diagnostics > Log now shows playlist download start/end (with "while playing" or "nothing
