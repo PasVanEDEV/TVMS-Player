@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Main menu on the left: the entry "EPG" is now called "TV guide" (Dutch "TV-gids"), the same name as in the Live TV menu
 - Settings > Menu: "Home" can now be hidden as well (B-031). The first visible entry then takes its place: start page, the Home button of the remote, Back in the menu and closing the app. "Settings" always stays visible
 
 ## 1.5.11 (versionCode 28)
