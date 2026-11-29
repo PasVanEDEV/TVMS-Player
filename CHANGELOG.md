@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.17 (versionCode 34)
 - Management portal: every plain TV setting is now in Settings, in foldable sections (B-036): language & region, view, design and color, more player, sound, live TV, playlist, profile, Sports Hub, Boomer Mode and update settings, plus the order of the main menu and of the home rows (up/down, show/hide). Parental PIN, API keys, "Reset all", Trakt sign-in and profile management stay on the TV on purpose
 - "As before (per tab)" (default sort) was shown in German in every language; now translated
 
