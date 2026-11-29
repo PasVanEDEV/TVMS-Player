@@ -248,9 +248,12 @@ object AppUpdate {
         }
         val uri = FileProvider.getUriForFile(c, c.packageName + ".fileprovider", apk)
         return runCatching {
+            // CLEAR_TASK: after an update the installer leaves an empty task behind (its caller, this app, was replaced).
+            // With NEW_TASK alone the next update was delivered to that old task, which closed at once without a prompt,
+            // so the user had to press "Update now" twice (seen in the Google TV Streamer's log, Nov 2026).
             c.startActivity(
                 Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             )
         }.isSuccess
     }

@@ -7,16 +7,11 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
 - Released: **1.5.10** (versionCode 26): B-029 extended: "Home" can be hidden (8 entries); Back from a stream started
   outside a Live TV category opens "All channels" with the channel selected. 869 unit tests, lint 7 known errors,
   behaviour check 72 markers, CI green; tested in the emulator, not on the Streamer.
-- Open bug: on the Google TV Streamer an update asks "Do you want to update this app?" twice before it installs. Not
-  reproduced in the emulator (local test update, versionCode 26: one prompt, logcat shows one install intent from the app).
-  Next: logcat from the Streamer during an update (wireless debugging). The 1.5.10 notes name it as a known issue.
-  The emulator runs the real 1.5.10 (installed with adb over the 1.5.9-test build).
-- Released: **1.5.9** (versionCode 25) on `PasVanEDEV/TVMS-Player`: B-029 hide fixed Live TV menu entries (TV guide,
-  Search channels, Multi view, Favorites, Recordings, New channel list, All channels) under Settings > Live TV & guide and
-  in the portal. 865 unit tests green, lint 7 known errors, behaviour check 70 markers, CI green; tested in the emulator
-  with the real playlist. Not tested: the portal switches, the real Streamer.
-- The emulator's release app runs 1.5.9 with three entries hidden (Multi view, New channel list, All channels).
-- `.claude/scripts/check-release-notes.sh` fixed for macOS (`paste` reads stdin with `-`).
+- Fixed (unreleased, local): updates needed two presses. The system installer leaves an empty task
+  (`DeleteStagedFileOnResult`) after an update; with `FLAG_ACTIVITY_NEW_TASK` alone the next install intent went to that
+  task, which closed at once. `AppUpdate.install` adds `FLAG_ACTIVITY_CLEAR_TASK`. Found in the Streamer's log (wireless
+  debugging, 192.168.1.32), tested on the Streamer: one press, installed. The Streamer runs the test build 1.5.10-test
+  (versionCode 27), so the next release must use versionCode 28 (1.5.11).
 
 ## State 2026-11-28
 

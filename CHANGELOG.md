@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fix: an app update needed two presses on "Update now". After an update the system installer leaves an empty screen behind; the next update was sent to that screen, which closed at once without asking. The app now always opens a new installer screen. Tested on the Google TV Streamer: one press, update installed
 
 ## 1.5.10 (versionCode 26)
 - Live TV: "Home" can now be hidden too (Settings > Live TV & guide > "Live TV menu entries", now 8 entries, and in the portal). With "Home" hidden, Live TV opens on "All channels"; if that is hidden too, on the first category (B-029)
