@@ -78,6 +78,10 @@ object AppNav {
     /** A key was pressed in the last [ms] milliseconds (scrolling through lists, typing). */
     fun browsing(ms: Long = 1_500L): Boolean = lastKeyMs > 0 && android.os.SystemClock.uptimeMillis() - lastKeyMs < ms
     var homeSignal by androidx.compose.runtime.mutableIntStateOf(0)
+    /** B-034: counts up when the TV guide (home screen) is left to the left: the menu on the left gets the focus. */
+    var menuSignal by androidx.compose.runtime.mutableIntStateOf(0)
+    /** Set together with [menuSignal], consumed by the first screen that focuses the menu (not again on a later return). */
+    @Volatile var menuPending = false
     /** The View settings ask the movie area to open its categories screen (counts up). */
     var openCatsSignal by androidx.compose.runtime.mutableIntStateOf(0)
     /**

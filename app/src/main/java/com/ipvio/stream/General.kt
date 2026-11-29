@@ -19,7 +19,7 @@ object General {
     /** Refresh mode when the user never picked one: 2 = daily (see [refreshMode]). */
     const val DEFAULT_REFRESH_MODE = 2
     var autoStart by mutableStateOf(false)
-    var startTab by mutableIntStateOf(0)
+    var startTab by mutableIntStateOf(GuideHomeLogic.DEFAULT_START)
     var resumeLive by mutableStateOf(false)
     /** Resume the last watched movie / series at start at the remembered position. */
     var resumeVod by mutableStateOf(false)
@@ -125,7 +125,7 @@ object General {
     fun init(c: Context) {
         val p = prefs(c)
         autoStart = p.getBoolean("auto_start", false)
-        startTab = p.getInt("start_tab", 0).coerceIn(0, SettingsLogic.START_GUIDE)
+        startTab = p.getInt("start_tab", GuideHomeLogic.DEFAULT_START).coerceIn(0, SettingsLogic.START_GUIDE)
         resumeLive = p.getBoolean("resume_live", false)
         resumeVod = p.getBoolean("resume_vod", false)
         confirmExit = p.getBoolean("confirm_exit", true)

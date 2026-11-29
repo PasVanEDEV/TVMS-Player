@@ -600,8 +600,16 @@ fun HomeScreen(
             runCatching { sideFocus.requestFocus() }
         }
     }
-    BackHandler(enabled = !hidden && inSidebar && tab != base) { onTab(base); if (GuideHomeLogic.active(General.startTab)) onTab(MenuLogic.EPG) }
-    BackHandler(enabled = !hidden && inSidebar && tab == base && General.confirmExit) {
+    // B-034: left the TV guide to the left: focus the menu
+    LaunchedEffect(AppNav.menuSignal) {
+        if (!AppNav.menuPending || hidden) return@LaunchedEffect
+        repeat(15) { delay(60); if (runCatching { sideFocus.requestFocus() }.getOrDefault(false)) { AppNav.menuPending = false; return@LaunchedEffect } }
+        AppNav.menuPending = false
+    }
+    // B-034: with the TV guide as home screen Back in the menu always opens the guide (also on Live TV)
+    val guideHome = GuideHomeLogic.menuBackOpensGuide(General.startTab)
+    BackHandler(enabled = !hidden && inSidebar && (tab != base || guideHome)) { onTab(base); if (guideHome) onTab(MenuLogic.EPG) }
+    BackHandler(enabled = !hidden && inSidebar && tab == base && !guideHome && General.confirmExit) {
         val now = System.currentTimeMillis()
         if (now - lastBack < 2500) exitApp()
         else { lastBack = now; android.widget.Toast.makeText(ctx, Lang.tr("Noch einmal Zurück drücken zum Beenden"), android.widget.Toast.LENGTH_SHORT).show() }

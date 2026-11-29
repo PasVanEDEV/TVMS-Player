@@ -205,7 +205,8 @@ fun SearchScreen(
     }
     // B-031: back to the area that acts as "Start" (Start, or the first visible area when Start is hidden)
     val base = GuideHomeLogic.base(General.startTab, AppSettings.menuOrder, AppSettings.menuHidden)
-    BackHandler(enabled = inSidebar && tab != base) { onTab(base); if (GuideHomeLogic.active(General.startTab)) onTab(MenuLogic.EPG) }
+    val guideHome = GuideHomeLogic.menuBackOpensGuide(General.startTab)
+    BackHandler(enabled = inSidebar && (tab != base || guideHome)) { onTab(base); if (guideHome) onTab(MenuLogic.EPG) }
 
     val q = SearchState.query.trim()
     val none = Triple(emptyList<Item>(), emptyList<Item>(), emptyList<Item>())
