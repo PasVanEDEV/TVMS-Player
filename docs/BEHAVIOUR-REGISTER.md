@@ -264,3 +264,13 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `Section("Einträge im Live-TV-Menü"` in `app/src/main/java/com/ipvio/stream/PortalSettings.kt`
 - Test steps: untick "Multi view", "New channel list" and "All channels"; the row says "5 of 8 shown"; Live TV lists Home, TV guide, Search channels, Favorites, Recordings, then the categories. Up on the first entry jumps to the last category. Untick "Home" and "Favorites", start a channel from Favorites first, then start a channel from the start screen's Live TV row and press Back: Live TV shows "All channels" with that channel selected. Open Live TV from the side menu: "All channels". Tick everything again: the entries return in their old place.
 - Status: logic tested (`LiveMenuLogicTest`); settings row, menu, focus, the Back path and opening with "Home" hidden tested in the Google TV emulator with the real playlist (29 Nov 2026). Hiding the first seven entries tested by the maintainer on the Google TV Streamer (1.5.9). Portal switches not tested.
+
+### B-030 Countries are filled in silently
+
+- Expected: the progress badge at the top right shows only while genres are detected ("Detecting genres"). While countries of movies and series are filled in from TMDB, no badge is shown; the work continues in the background, pauses during playback and scrolling, and resumes after a restart.
+- Marker: `object MetaBadgeLogic {` in `app/src/main/java/com/ipvio/stream/MetaBadgeLogic.kt`
+- Marker: `MetaBadgeLogic.visible(Classifier.running` in `app/src/main/java/com/ipvio/stream/MetaBadge.kt`
+- Marker: `phase = MetaBadgeLogic.PHASE_COUNTRIES` in `app/src/main/java/com/ipvio/stream/Store.kt`
+- Test steps: with a TMDB key and many titles without a country, open the start screen after the genre pass: no badge "Adding countries" appears. Clear the metadata cache: "Detecting genres" with progress appears again.
+- Status: logic tested (`MetaBadgeLogicTest`). Seen on the Google TV Streamer before the change (17,985 titles left). Not yet tested on a device after the change.
+

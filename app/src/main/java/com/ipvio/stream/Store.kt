@@ -792,7 +792,7 @@ object Classifier {
                 if (n % 200 == 0) MetaRepo.saveIndex(ctx)
             }
             if (todo.isNotEmpty()) { version++; MetaRepo.saveIndex(ctx) }
-            phase = "Länder"
+            phase = MetaBadgeLogic.PHASE_COUNTRIES
             val need = items.filter { MetaRepo.cached(it)?.countries?.isEmpty() == true }
             total = need.size
             progress = 0

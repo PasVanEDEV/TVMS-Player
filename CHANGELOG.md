@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Filling in the countries of movies and series (for the country filters) now runs silently in the background: the badge "Adding countries" at the top right no longer shows. On a large library this pass takes days, because it pauses while something plays or the list scrolls, so the badge was on screen almost all the time. The badge still shows while genres are detected (B-030)
 - Fix: an app update needed two presses on "Update now". After an update the system installer leaves an empty screen behind; the next update was sent to that screen, which closed at once without asking. The app now always opens a new installer screen. Tested on the Google TV Streamer: one press, update installed
 
 ## 1.5.10 (versionCode 26)

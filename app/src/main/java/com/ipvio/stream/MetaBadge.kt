@@ -34,7 +34,7 @@ val MetaBadgeWidth = 250.dp
  */
 @Composable
 fun MetaBadge(modifier: Modifier = Modifier) {
-    AnimatedVisibility(Classifier.running && Classifier.total > 0, modifier, enter = fadeIn(tween(400)), exit = fadeOut(tween(600))) {
+    AnimatedVisibility(MetaBadgeLogic.visible(Classifier.running, Classifier.total, Classifier.phase), modifier, enter = fadeIn(tween(400)), exit = fadeOut(tween(600))) {
         val total = Classifier.total.coerceAtLeast(1)
         val done = Classifier.progress.coerceIn(0, total)
         val frac by animateFloatAsState(done.toFloat() / total, tween(500), label = "meta")
@@ -58,7 +58,7 @@ fun MetaBadge(modifier: Modifier = Modifier) {
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    if (Classifier.phase == "Länder") "Länder werden ergänzt" else "Genres werden erkannt",
+                    if (Classifier.phase == MetaBadgeLogic.PHASE_COUNTRIES) "Länder werden ergänzt" else "Genres werden erkannt",
                     color = Color.White.copy(alpha = 0.92f), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1
                 )
                 Text(nf.format(done) + " / " + nf.format(total) + " · " + (frac * 100).toInt() + " %", color = Muted, fontSize = 13.sp, maxLines = 1)
