@@ -572,9 +572,11 @@ fun HomeScreen(
         act?.finishAffinity()
     }
     // T-069b: no Back handling while hidden under a page (the page handles Back)
+    // B-031: the area that acts as "Start" (Start itself, or the first visible area when Start is hidden)
+    val base = MenuLogic.homeTab(AppSettings.menuOrder, AppSettings.menuHidden)
     BackHandler(enabled = !hidden && !inSidebar && all.isNotEmpty()) {
         val now = System.currentTimeMillis()
-        if (tab == 0 && General.confirmExit && now - lastBack < 2500) exitApp()
+        if (tab == base && General.confirmExit && now - lastBack < 2500) exitApp()
         // Round 17: Back goes up exactly one level – further down the home screen first up to "Watch now",
         // only from there into the sidebar (like in Movies/Series)
         else if (tab == 0 && states[0].firstVisibleItemIndex > 0) scope.launch {
@@ -598,8 +600,8 @@ fun HomeScreen(
             runCatching { sideFocus.requestFocus() }
         }
     }
-    BackHandler(enabled = !hidden && inSidebar && tab != 0) { onTab(0) }
-    BackHandler(enabled = !hidden && inSidebar && tab == 0 && General.confirmExit) {
+    BackHandler(enabled = !hidden && inSidebar && tab != base) { onTab(base) }
+    BackHandler(enabled = !hidden && inSidebar && tab == base && General.confirmExit) {
         val now = System.currentTimeMillis()
         if (now - lastBack < 2500) exitApp()
         else { lastBack = now; android.widget.Toast.makeText(ctx, Lang.tr("Noch einmal Zurück drücken zum Beenden"), android.widget.Toast.LENGTH_SHORT).show() }

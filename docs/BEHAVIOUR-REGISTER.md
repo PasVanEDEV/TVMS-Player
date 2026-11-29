@@ -274,3 +274,15 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Test steps: with a TMDB key and many titles without a country, open the start screen after the genre pass: no badge "Adding countries" appears. Clear the metadata cache: "Detecting genres" with progress appears again.
 - Status: logic tested (`MetaBadgeLogicTest`). Seen on the Google TV Streamer before the change (17,985 titles left). Not yet tested on a device after the change.
 
+
+### B-031 "Home" can be hidden in the main menu
+
+- Expected: in Settings > Menu every entry except "Settings" can be hidden, also "Home". With "Home" hidden, the first visible entry in menu order (not TV guide, Downloads or Settings) takes its place: the app starts there when the chosen start page is "Home" or hidden, the Home button of the remote returns there, Back in the menu goes there, and Back on it closes the app (with "Confirm exit": twice). If no other entry qualifies, "Home" stays in the menu. With "Home" shown, nothing changes.
+- Marker: `fun homeTab(order: List<Int>, hidden: List<Int>): Int` in `app/src/main/java/com/ipvio/stream/MenuLogic.kt`
+- Marker: `else MenuLogic.homeTab(order, hidden)` in `app/src/main/java/com/ipvio/stream/SettingsLogic.kt`
+- Marker: `val base = MenuLogic.homeTab(AppSettings.menuOrder, AppSettings.menuHidden)` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
+- Marker: `BackHandler(enabled = !hidden && inSidebar && tab != base) { onTab(base) }` in `app/src/main/java/com/ipvio/stream/HomeScreen.kt`
+- Marker: `BackHandler(enabled = inSidebar && tab != base) { onTab(base) }` in `app/src/main/java/com/ipvio/stream/SearchScreen.kt`
+- Marker: `MenuLogic.visible(AppSettings.menuOrder, AppSettings.menuHidden)` in `app/src/main/java/com/ipvio/stream/Sidebar.kt`
+- Test steps: Settings > Menu, set "Home" to hidden: it disappears from the menu. Restart the app: it opens on the first visible entry (Live TV by default order). Open Movies, press Back in the menu: back to Live TV. Press Home on the remote and open the app again: Live TV. Show "Home" again: everything as before.
+- Status: logic tested (`MenuHomeLogicTest`). Tested in the emulator (release build, real playlist): Home hidden, Back in the menu, restart and the Home button all lead to Live TV; Home shown again afterwards. Not yet tested on the Streamer.

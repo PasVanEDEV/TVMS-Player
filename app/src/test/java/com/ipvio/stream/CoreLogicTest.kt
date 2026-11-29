@@ -143,9 +143,10 @@ http://h/x
         assertEquals(MenuLogic.COUNT, o.toSet().size)
     }
 
-    @Test fun menue_startUndEinstellungenBleibenImmerSichtbar() {
-        assertEquals(listOf(1, 2, 6), MenuLogic.parseHidden("0,1,2,5,6,19"))
-        assertEquals(emptyList<Int>(), MenuLogic.toggle(emptyList(), 0))
+    @Test fun menuSettingsAlwaysVisibleStartHideable() {
+        // B-031: "Start" (0) can be hidden, "Settings" (5) never
+        assertEquals(listOf(0, 1, 2, 6), MenuLogic.parseHidden("0,1,2,5,6,19"))
+        assertEquals(listOf(0), MenuLogic.toggle(emptyList(), 0))
         assertEquals(emptyList<Int>(), MenuLogic.toggle(emptyList(), 5))
         val all = MenuLogic.visible(MenuLogic.DEFAULT_ORDER, listOf(1, 2, 3, 4, 6, 7, 8, 9, 10))
         assertEquals(listOf(0, 11, 5), all)

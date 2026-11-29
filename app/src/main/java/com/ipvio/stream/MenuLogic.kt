@@ -2,7 +2,8 @@ package com.ipvio.stream
 
 /**
  * Pure rules for the navigation menu (without Android) so they can be tested.
- * Guarantees: every area occurs exactly once, "Start" (0) and "Settings" (5) can never be hidden.
+ * Guarantees: every area occurs exactly once and "Settings" (5) can never be hidden. "Start" (0) can be hidden since TVMS
+ * B-031 (maintainer, 29 Nov 2026); the first visible area of [homeTab] then takes its place (start page, Home key, Back).
  */
 object MenuLogic {
     const val COUNT = 12
@@ -41,7 +42,17 @@ object MenuLogic {
 
     fun parseHidden(raw: String?): List<Int> =
         (raw ?: "").split(",").mapNotNull { it.trim().toIntOrNull() }
-            .filter { it in 0 until COUNT && it != HOME && it != SETTINGS }.distinct()
+            .filter { it in 0 until COUNT && it != SETTINGS }.distinct()
+
+    /** Areas that cannot replace "Start": the TV guide opens as an overlay, Downloads shows only with downloads, Settings. */
+    private val NOT_HOME = setOf(EPG, DOWNLOADS, SETTINGS)
+
+    /**
+     * B-031: the area that acts as "Start" (start page fallback, Home key, Back from the menu, exit): "Start" itself, or when
+     * it is hidden the first visible area in menu order. When nothing else qualifies, "Start" stays (and stays shown).
+     */
+    fun homeTab(order: List<Int>, hidden: List<Int>): Int =
+        if (HOME !in hidden) HOME else order.firstOrNull { it !in hidden && it !in NOT_HOME } ?: HOME
 
     fun move(order: List<Int>, id: Int, delta: Int): List<Int> {
         val i = order.indexOf(id)
@@ -53,9 +64,13 @@ object MenuLogic {
     }
 
     fun toggle(hidden: List<Int>, id: Int): List<Int> {
-        if (id == HOME || id == SETTINGS || id !in 0 until COUNT) return hidden
+        if (id == SETTINGS || id !in 0 until COUNT) return hidden
         return if (id in hidden) hidden - id else hidden + id
     }
 
-    fun visible(order: List<Int>, hidden: List<Int>): List<Int> = order.filter { it !in hidden }
+    /** "Start" stays in the menu while it is the only area that can act as "Start" (see [homeTab]). */
+    fun visible(order: List<Int>, hidden: List<Int>): List<Int> {
+        val keepHome = homeTab(order, hidden) == HOME
+        return order.filter { it !in hidden || (it == HOME && keepHome) }
+    }
 }

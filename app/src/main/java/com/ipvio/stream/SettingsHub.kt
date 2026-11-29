@@ -339,7 +339,8 @@ internal fun GeneralPage(ctx: Context) {
     }
     val tabs = listOf("Start", "Filme", "Serien", "Live TV", "Suche")
     val shown = SettingsLogic.resolveStartTab(General.startTab, AppSettings.menuOrder.toList(), AppSettings.menuHidden.toList())
-    SelectRow("Startseite", tabs[shown], tabs, shown) { General.setStartTab(ctx, it) }
+    // B-031: with "Start" hidden the app may start on an area outside this list (e.g. Sports): show its name, tick nothing
+    SelectRow("Startseite", tabs.getOrNull(shown) ?: MENU_LABELS[shown], tabs, if (shown in tabs.indices) shown else -1) { General.setStartTab(ctx, it) }
     Hint("Diese Seite öffnet sich beim Start der App. Versteckte Menüpunkte sind nicht wählbar.")
     ToggleRow("Letzten Sender beim Start abspielen", "Wenn du zuletzt Live TV gesehen hast, läuft dieser Sender direkt nach dem Start.", General.resumeLive) { General.setResumeLive(ctx, it) }
     ToggleRow("Letzten Film / letzte Serie beim Start fortsetzen", "Wenn du zuletzt einen Film oder eine Serie gesehen hast, läuft sie nach dem Start an der gemerkten Stelle weiter (bei einer fertigen Folge mit der nächsten).", General.resumeVod) { General.setResumeVod(ctx, it) }
@@ -500,7 +501,7 @@ internal fun StoragePage(ctx: Context) {
 
 @Composable
 internal fun MenuPage(ctx: Context) {
-    Hint("Verschiebe Einträge mit den Pfeil-Knöpfen oder blende sie aus. Start und Einstellungen bleiben immer sichtbar.")
+    Hint("Verschiebe Einträge mit den Pfeil-Knöpfen oder blende sie aus. Einstellungen bleibt immer sichtbar. Ist Start ausgeblendet, übernimmt der erste sichtbare Eintrag seine Rolle (Startseite, Home-Taste, Zurück).")
     AppSettings.menuOrder.forEach { id ->
         // key(id): the row (and the focus on its arrow) moves together with the entry, so the cursor follows it
         androidx.compose.runtime.key(id) {
@@ -509,7 +510,7 @@ internal fun MenuPage(ctx: Context) {
                     fontSize = 17.sp, modifier = Modifier.width(190.dp))
                 SmallPill("", icon = AIcon.Up) { AppSettings.moveMenu(ctx, id, -1) }
                 SmallPill("", icon = AIcon.Down) { AppSettings.moveMenu(ctx, id, 1) }
-                if (id != 0 && id != 5) { val hidden = id in AppSettings.menuHidden; SmallPill(if (hidden) "versteckt" else "sichtbar", icon = if (hidden) AIcon.EyeOff else AIcon.Eye) { AppSettings.toggleMenu(ctx, id) } }
+                if (id != MenuLogic.SETTINGS) { val hidden = id in AppSettings.menuHidden; SmallPill(if (hidden) "versteckt" else "sichtbar", icon = if (hidden) AIcon.EyeOff else AIcon.Eye) { AppSettings.toggleMenu(ctx, id) } }
             }
         }
     }

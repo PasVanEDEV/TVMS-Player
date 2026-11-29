@@ -307,10 +307,12 @@ private fun AppContent() {
     // Back in the app after the Home key: to the home screen (a running playback and adding stay as they are)
     LaunchedEffect(AppNav.homeSignal) {
         if (AppNav.homeSignal > 0 && playing == null && !adding) {
-            val changed = top != null || browse != null || cats != null || tab != 0
+            // B-031: "Start" may be hidden; then the first visible area takes its place
+            val base = MenuLogic.homeTab(AppSettings.menuOrder, AppSettings.menuHidden)
+            val changed = top != null || browse != null || cats != null || tab != base
             top = null; trail.clear(); browse = null; cats = null
-            if (changed) AppNav.focusTab = 0
-            if (tab != 0) { tab = 0; CatMemory.reset() }
+            if (changed) AppNav.focusTab = base
+            if (tab != base) { tab = base; CatMemory.reset() }
         }
     }
 

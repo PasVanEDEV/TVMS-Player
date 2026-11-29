@@ -24,6 +24,7 @@ This file is the contract for what the app must keep doing. A feature is removed
 | Sublist filter | `SublistStore.kt`, `SublistLogic.kt` | yes | unknown | Settings page "Sublists" removed in T-035. Saved filters stay on the device |
 | Live TV and TV guide (XMLTV) | `Epg.kt`, `EpgFull.kt` | yes | unknown | |
 | Hide fixed Live TV menu entries (B-029) | `LiveMenuLogic.kt`, `LiveTab.kt`, `SettingsHub.kt`, `PortalSettings.kt` | yes | yes (first seven entries, Streamer, 1.5.9) | Settings > Live TV & guide > "Live TV menu entries" and the portal: "TV guide", "Search channels", "Multi view", "Favorites", "Recordings", "New channel list", "All channels", and "Home" (then Live TV opens on "All channels"). Back from a channel started outside a category opens "All channels". Default all shown |
+| Hide "Home" in the main menu (B-031) | `MenuLogic.kt`, `SettingsLogic.kt`, `MainActivity.kt`, `HomeScreen.kt`, `SearchScreen.kt`, `Sidebar.kt`, `SettingsHub.kt` | yes | emulator | Settings > Menu: every entry except "Settings" can be hidden. With "Home" hidden the first visible entry (not TV guide, Downloads, Settings) acts as "Home": start page fallback, Home button, Back in the menu, exit |
 | Catch-up | `Catchup.kt`, `CatchupLogic.kt` | yes | unknown | Works only if the provider supplies it |
 | Live rewind with buffer | `LiveTimeshift.kt` | yes | unknown | |
 | Recording | `Recorder.kt` | yes | unknown | |

@@ -203,7 +203,9 @@ fun SearchScreen(
             runCatching { ContentFocus.req.requestFocus() }
         }
     }
-    BackHandler(enabled = inSidebar && tab != 0) { onTab(0) }
+    // B-031: back to the area that acts as "Start" (Start, or the first visible area when Start is hidden)
+    val base = MenuLogic.homeTab(AppSettings.menuOrder, AppSettings.menuHidden)
+    BackHandler(enabled = inSidebar && tab != base) { onTab(base) }
 
     val q = SearchState.query.trim()
     val none = Triple(emptyList<Item>(), emptyList<Item>(), emptyList<Item>())

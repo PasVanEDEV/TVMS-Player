@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Settings > Menu: "Home" can now be hidden as well (B-031). The first visible entry then takes its place: start page, the Home button of the remote, Back in the menu and closing the app. "Settings" always stays visible
 
 ## 1.5.11 (versionCode 28)
 - Settings > Diagnostics > Log now also lists when a playlist download starts (and whether something plays at that moment), when it is done (size in MB) and when a stream starts. A playlist download is a second connection to the provider; with a subscription that allows one connection this may cause "Connection lost – retrying" during playback. The log is meant to confirm that
