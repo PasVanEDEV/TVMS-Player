@@ -204,10 +204,14 @@ fun Sidebar(tab: Int, onTab: (Int) -> Unit, modifier: Modifier, activeFocus: Foc
     val activeVisible = tab in visible
     // Entry that receives the "active" focus requester: the active tab, or the first entry when the active tab is hidden
     // (Search is hidden by default); without it Back from the search results had no sidebar item to go to (T-013)
-    val anchorId = if (activeVisible) tab else visible.firstOrNull()
+    // B-037: after leaving the TV guide the start page entry gets the focus (once)
+    val anchorId = AppNav.menuFocusId?.takeIf { it in visible } ?: if (activeVisible) tab else visible.firstOrNull()
+    var wasIn by remember { mutableStateOf(false) }
+    LaunchedEffect(focusIn) { if (wasIn && !focusIn) AppNav.menuFocusId = null; wasIn = focusIn }
     // Back into the content: the direction away from the bar
     val outKey = when (pos) { SidebarPrefs.RIGHT -> Key.DirectionLeft; SidebarPrefs.TOP -> Key.DirectionDown; else -> Key.DirectionRight }
     val onPick: (Int) -> Unit = { id ->
+        AppNav.menuFocusId = null
         AppNav.focusTab = id
         HeaderFocus.returnTo = null
         onTab(id)

@@ -82,6 +82,8 @@ object AppNav {
     var menuSignal by androidx.compose.runtime.mutableIntStateOf(0)
     /** Set together with [menuSignal], consumed by the first screen that focuses the menu (not again on a later return). */
     @Volatile var menuPending = false
+    /** B-037: menu entry that gets the focus when the menu is entered after the guide (null = the active area). */
+    var menuFocusId by androidx.compose.runtime.mutableStateOf<Int?>(null)
     /** The View settings ask the movie area to open its categories screen (counts up). */
     var openCatsSignal by androidx.compose.runtime.mutableIntStateOf(0)
     /**

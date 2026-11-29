@@ -4,10 +4,11 @@ package com.ipvio.stream
  * B-034: with "TV guide" as start page the guide is the home screen (maintainer, 29 Nov 2026: Back should lead to the TV
  * guide, not to Live TV). The guide opens over the Live TV area ([SettingsLogic.resolveStartTab]).
  * - Back while watching a live channel (nothing else open) opens the guide again instead of leaving the player.
- * - Back at the end of the guide's own steps (show → channel → category → close) keeps the guide open and closes the app
- *   instead (with "Confirm exit": on the second press within 2.5 s). Back never leads to Live TV (maintainer, 29 Nov 2026).
- * - Back in the menu on any area, and the Home button, go to the area below the guide and open the guide.
- * - Left from the guide's categories leaves the guide to the menu on the left (the way to Movies, Series, Settings).
+ * - Back at the end of the guide's own steps (show → channel → category → close), and Left from the guide's categories,
+ *   leave the guide to the menu on the left with the focus on the start page entry (maintainer, 29 Nov 2026, B-037).
+ * - Back in the menu on another area, and the Home button, go to the area below the guide and open the guide; Back in the
+ *   menu on that area itself closes the app (with "Confirm exit": twice).
+ * B-037: with Live TV hidden in the menu, Live TV never opens: everything that led there opens the TV guide instead.
  */
 object GuideHomeLogic {
     fun active(startTab: Int): Boolean = startTab == SettingsLogic.START_GUIDE
@@ -19,19 +20,33 @@ object GuideHomeLogic {
     /** Back while a live channel plays full screen with nothing open: open the guide (true) or leave the player (false). */
     fun playerBackOpensGuide(startTab: Int, live: Boolean, archive: Boolean): Boolean = active(startTab) && live && !archive
 
-    /** The guide was closed by Back: keep it open and treat the press as "exit the app" (true) or show the full picture (false, as before). */
-    fun guideCloseExits(startTab: Int, live: Boolean): Boolean = active(startTab) && live
+    /** B-037: the guide was closed (by Back at the end of its steps or by Left): to the menu (true) or the full picture (false, as before). */
+    fun guideCloseToMenu(startTab: Int, live: Boolean): Boolean = active(startTab) && live
 
-    /** Left out of the guide's categories: to the menu on the left (true) or the full picture (false, as before). */
-    fun leftOpensMenu(startTab: Int, live: Boolean): Boolean = active(startTab) && live
-
-    /** Back in the menu: open the guide (true) or the normal rule ("Start", then exit). */
+    /** Back in the menu on an area other than [base]: open the guide (true) or go to [base] (false). On [base] the app exits. */
     fun menuBackOpensGuide(startTab: Int): Boolean = active(startTab)
 
-    /** "Confirm exit": the second Back within [EXIT_WINDOW_MS] closes the app; without the setting the first one does. */
-    fun exitNow(confirm: Boolean, nowMs: Long, lastBackMs: Long): Boolean = !confirm || nowMs - lastBackMs < EXIT_WINDOW_MS
+    /** B-037: Live TV is switched off in the menu. */
+    fun liveOff(hidden: List<Int>): Boolean = LIVE in hidden
 
-    const val EXIT_WINDOW_MS = 2500L
+    /** B-037: opening this area opens the TV guide instead (Live TV switched off). */
+    fun opensGuideInstead(id: Int, hidden: List<Int>): Boolean = id == LIVE && liveOff(hidden)
+
+    /** B-037: menu entry of the chosen start page (gets the focus when the guide is left), or null when it is not in the menu. */
+    fun startEntry(startTab: Int, order: List<Int>, hidden: List<Int>): Int? {
+        val id = if (startTab == SettingsLogic.START_GUIDE) MenuLogic.EPG else startTab
+        return id.takeIf { it in MenuLogic.visible(order, hidden) }
+    }
+
+    /** B-037: the area shown below the menu after the guide closed: the guide's base, else Live TV (if on), else unchanged. */
+    fun tabAfterLive(startTab: Int, current: Int, order: List<Int>, hidden: List<Int>): Int = when {
+        active(startTab) -> base(startTab, order, hidden)
+        !liveOff(hidden) -> LIVE
+        current == LIVE -> MenuLogic.homeTab(order, hidden)
+        else -> current
+    }
+
+    private const val LIVE = 3
 
     /** B-034: start page when nothing is stored yet (new install or after "Reset"): the TV guide. */
     const val DEFAULT_START = SettingsLogic.START_GUIDE

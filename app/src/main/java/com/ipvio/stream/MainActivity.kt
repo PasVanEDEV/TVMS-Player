@@ -419,7 +419,8 @@ private fun AppContent() {
         }
     }
     fun goTab(id: Int) {
-        if (id == MenuLogic.EPG) { openEpg(); return }
+        // B-037: with Live TV switched off in the menu, everything that opened Live TV opens the TV guide
+        if (id == MenuLogic.EPG || GuideHomeLogic.opensGuideInstead(id, AppSettings.menuHidden)) { openEpg(); return }
         tab = id; CatMemory.reset()
         // W-002: movies/series straight to their categories (the area opens them when its data is ready)
         AppNav.pendingVodCats = if (General.vodCats && !ViewLive.active && (id == 1 || id == 2)) id else -1
@@ -580,7 +581,8 @@ private fun AppContent() {
                         // its open pages and tab itself (HubMemory)
                         if ((p.live || p.archive != null) && tab != MenuLogic.SPORT) {
                             LastFocus.pending = History.ids.firstOrNull { id -> liveAll.any { it.id == id } }
-                            tab = 3
+                            // B-037: Live TV only when it is on; with the guide as start page the guide's base area
+                            tab = GuideHomeLogic.tabAfterLive(General.startTab, tab, AppSettings.menuOrder, AppSettings.menuHidden)
                         }
                         playing = null
                     }

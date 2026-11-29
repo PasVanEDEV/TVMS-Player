@@ -33,25 +33,37 @@ class GuideHomeLogicTest {
         assertFalse(GuideHomeLogic.playerBackOpensGuide(0, live = true, archive = false))    // other start page
     }
 
-    @Test fun closingTheGuideWithBackExitsInsteadOfLeavingToLiveTv() {
-        assertTrue(GuideHomeLogic.guideCloseExits(g, live = true))
-        assertFalse(GuideHomeLogic.guideCloseExits(3, live = true))
+    @Test fun closingTheGuideLeadsToTheMenu() {
+        assertTrue(GuideHomeLogic.guideCloseToMenu(g, live = true))
+        assertFalse(GuideHomeLogic.guideCloseToMenu(3, live = true))   // other start page: full picture as before
     }
 
-    @Test fun leftOutOfTheGuideLeadsToTheMenu() {
-        assertTrue(GuideHomeLogic.leftOpensMenu(g, live = true))
-        assertFalse(GuideHomeLogic.leftOpensMenu(0, live = true))   // other start page: Left shows the full picture as before
-    }
-
-    @Test fun menuBackOpensTheGuideEverywhere() {
+    @Test fun menuBackOpensTheGuideOnlyFromOtherAreas() {
         assertTrue(GuideHomeLogic.menuBackOpensGuide(g))
         assertFalse(GuideHomeLogic.menuBackOpensGuide(0))
     }
 
-    @Test fun confirmExitNeedsASecondPressWithinTheWindow() {
-        assertFalse(GuideHomeLogic.exitNow(confirm = true, nowMs = 10_000, lastBackMs = 0))
-        assertTrue(GuideHomeLogic.exitNow(confirm = true, nowMs = 10_000, lastBackMs = 8_000))
-        assertFalse(GuideHomeLogic.exitNow(confirm = true, nowMs = 10_000, lastBackMs = 7_000))
-        assertTrue(GuideHomeLogic.exitNow(confirm = false, nowMs = 10_000, lastBackMs = 0))
+    // B-037: Live TV switched off in the menu
+    @Test fun liveTvOffOpensTheGuideInstead() {
+        assertFalse(GuideHomeLogic.opensGuideInstead(3, emptyList()))
+        assertTrue(GuideHomeLogic.opensGuideInstead(3, listOf(3)))
+        assertFalse(GuideHomeLogic.opensGuideInstead(1, listOf(3)))
+        assertTrue(GuideHomeLogic.liveOff(listOf(6, 3)))
+    }
+
+    @Test fun focusGoesToTheStartPageEntry() {
+        assertEquals(MenuLogic.EPG, GuideHomeLogic.startEntry(g, order, emptyList()))
+        assertEquals(null, GuideHomeLogic.startEntry(g, order, listOf(MenuLogic.EPG)))   // TV guide not in the menu: the active area
+        assertEquals(1, GuideHomeLogic.startEntry(1, order, emptyList()))
+    }
+
+    @Test fun areaAfterAChannelNeverIsLiveTvWhenItIsOff() {
+        // Guide as start page: the guide's base (Live TV when on, else "Start")
+        assertEquals(3, GuideHomeLogic.tabAfterLive(g, 1, order, emptyList()))
+        assertEquals(0, GuideHomeLogic.tabAfterLive(g, 1, order, listOf(3)))
+        // Other start page: Live TV as before when on; when off the current area stays
+        assertEquals(3, GuideHomeLogic.tabAfterLive(0, 1, order, emptyList()))
+        assertEquals(1, GuideHomeLogic.tabAfterLive(0, 1, order, listOf(3)))
+        assertEquals(0, GuideHomeLogic.tabAfterLive(0, 3, order, listOf(3)))
     }
 }

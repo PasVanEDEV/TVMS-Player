@@ -663,9 +663,13 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
     })
 
     var lastBackAt by remember { mutableLongStateOf(0L) }
-    // B-034: time of the first "exit" Back in the guide (for "Confirm exit"); true while Back runs a guide step
-    var exitBackAt by remember { mutableLongStateOf(0L) }
+    // B-034: true while Back runs a guide step (a close then is a Back, not a Left)
     var guideBackStep by remember { mutableStateOf(false) }
+    /** B-037: leave the player to the menu on the left, the focus on the start page entry. */
+    fun toMenu() {
+        AppNav.menuFocusId = GuideHomeLogic.startEntry(General.startTab, AppSettings.menuOrder, AppSettings.menuHidden)
+        AppNav.menuPending = true; AppNav.menuSignal++; onBack()
+    }
     fun handleBack() {
         // Duplicate back events (key + system) must not first close the menu and right after that the stream
         val now = System.currentTimeMillis()
@@ -679,17 +683,8 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
                 guideBackStep = true
                 GuideBack.handler?.invoke() ?: run { showGuide = false }
                 guideBackStep = false
-                // B-034: guide as home screen: Back never leaves it; at the end of its steps the app closes (confirm: twice)
-                if (!showGuide && GuideHomeLogic.guideCloseExits(General.startTab, cur.live && cur.archive == null)) {
-                    showGuide = true
-                    if (GuideHomeLogic.exitNow(General.confirmExit, now, exitBackAt)) {
-                        generateSequence<android.content.Context>(ctx) { (it as? android.content.ContextWrapper)?.baseContext }
-                            .filterIsInstance<android.app.Activity>().firstOrNull()?.finishAffinity()
-                    } else {
-                        exitBackAt = now
-                        android.widget.Toast.makeText(ctx, Lang.tr("Noch einmal Zurück drücken zum Beenden"), android.widget.Toast.LENGTH_SHORT).show()
-                    }
-                }
+                // B-037: guide as home screen: Back at the end of its steps leads to the menu, on the start page entry
+                if (!showGuide && GuideHomeLogic.guideCloseToMenu(General.startTab, cur.live && cur.archive == null)) toMenu()
             }
             showCats -> showCats = false
             showChannels -> showChannels = false
@@ -1707,7 +1702,7 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
                 zapSrc, cur.itemId, guideFocus, onClose = {
                     showGuide = false
                     // B-034: guide as home screen: Left from the categories leads to the menu on the left (Back stays in the guide)
-                    if (!guideBackStep && GuideHomeLogic.leftOpensMenu(General.startTab, cur.live && cur.archive == null)) { AppNav.menuPending = true; AppNav.menuSignal++; onBack() }
+                    if (!guideBackStep && GuideHomeLogic.guideCloseToMenu(General.startTab, cur.live && cur.archive == null)) toMenu()
                 }, onArchive = { ch, e -> playArchive(ch, e) },
                 all = liveAll.ifEmpty { zapSrc }, onPickIn = { ch, src -> switchTo(ch, src) }
             ) { switchTo(it, zapSrc) }
