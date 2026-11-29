@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- With "TV guide" as start page, the guide is the home screen (B-034): Back while watching a live channel opens the guide again, Back in the menu and the Home button lead to the guide; Back through the guide then closes it to Live TV
 
 ## 1.5.13 (versionCode 30)
 - Movies/Series > Categories: the poster grid on the right shows only the newest titles of a category; it now ends with a "Show all" tile with the number of titles that opens the whole category (B-033)

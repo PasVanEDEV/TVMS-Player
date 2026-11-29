@@ -280,9 +280,9 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Expected: in Settings > Menu every entry except "Settings" can be hidden, also "Home". With "Home" hidden, the first visible entry in menu order (not TV guide, Downloads or Settings) takes its place: the app starts there when the chosen start page is "Home" or hidden, the Home button of the remote returns there, Back in the menu goes there, and Back on it closes the app (with "Confirm exit": twice). If no other entry qualifies, "Home" stays in the menu. With "Home" shown, nothing changes.
 - Marker: `fun homeTab(order: List<Int>, hidden: List<Int>): Int` in `app/src/main/java/com/ipvio/stream/MenuLogic.kt`
 - Marker: `else MenuLogic.homeTab(order, hidden)` in `app/src/main/java/com/ipvio/stream/SettingsLogic.kt`
-- Marker: `val base = MenuLogic.homeTab(AppSettings.menuOrder, AppSettings.menuHidden)` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
-- Marker: `BackHandler(enabled = !hidden && inSidebar && tab != base) { onTab(base) }` in `app/src/main/java/com/ipvio/stream/HomeScreen.kt`
-- Marker: `BackHandler(enabled = inSidebar && tab != base) { onTab(base) }` in `app/src/main/java/com/ipvio/stream/SearchScreen.kt`
+- Marker: `val base = GuideHomeLogic.base(General.startTab, AppSettings.menuOrder, AppSettings.menuHidden)` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
+- Marker: `BackHandler(enabled = !hidden && inSidebar && tab != base) { onTab(base)` in `app/src/main/java/com/ipvio/stream/HomeScreen.kt`
+- Marker: `BackHandler(enabled = inSidebar && tab != base) { onTab(base)` in `app/src/main/java/com/ipvio/stream/SearchScreen.kt`
 - Marker: `MenuLogic.visible(AppSettings.menuOrder, AppSettings.menuHidden)` in `app/src/main/java/com/ipvio/stream/Sidebar.kt`
 - Test steps: Settings > Menu, set "Home" to hidden: it disappears from the menu. Restart the app: it opens on the first visible entry (Live TV by default order). Open Movies, press Back in the menu: back to Live TV. Press Home on the remote and open the app again: Live TV. Show "Home" again: everything as before.
 - Status: logic tested (`MenuHomeLogicTest`). Tested in the emulator (release build, real playlist): Home hidden, Back in the menu, restart and the Home button all lead to Live TV; Home shown again afterwards. Not yet tested on the Streamer.
@@ -303,3 +303,13 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `if (CatPreviewLogic.showAllTile(total, prev.size)) item(key = "showAll")` in `app/src/main/java/com/ipvio/stream/CategoriesScreen.kt`
 - Test steps: Movies > Categories, highlight a large category, go right into the grid and down to the end: the tile "Show all" with the count appears; OK opens the full list with "1 / N".
 - Status: logic tested (`CatPreviewLogicTest`). Tested in the emulator (release build, real playlist, remote keys): "|EN| 4K MOVIES" ends with "Show all · 1,365", OK opens the full list (1 / 1365). Not yet tested on the Streamer.
+
+### B-034 TV guide as home screen
+
+- Expected: with "TV guide" as start page (B-032) the guide is the home screen. While a live channel plays full screen with nothing open, Back opens the guide again (not Live TV). Back through the guide's own steps (show, channel, category, close) then leaves the player to Live TV, so Back never loops between the guide and the full picture. Back in the menu on another area, and the Home button of the remote, go to Live TV and open the guide. Back in the menu on Live TV closes the app as before. Archive playback keeps its Back (to the live picture). With any other start page nothing changes.
+- Marker: `object GuideHomeLogic {` in `app/src/main/java/com/ipvio/stream/GuideHomeLogic.kt`
+- Marker: `GuideHomeLogic.playerBackOpensGuide(General.startTab, cur.live, cur.archive != null) -> showGuide = true` in `app/src/main/java/com/ipvio/stream/PlayerScreen.kt`
+- Marker: `if (!showGuide && GuideHomeLogic.guideCloseLeavesPlayer(General.startTab, cur.live && cur.archive == null)) onBack()` in `app/src/main/java/com/ipvio/stream/PlayerScreen.kt`
+- Marker: `if (AppNav.homeSignal > 0 && playing == null && !adding && GuideHomeLogic.active(General.startTab)) openEpg()` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
+- Test steps: start page "TV guide". In the guide pick a channel with OK: it plays full screen. Back: the guide opens again. Back several times: the guide closes and Live TV shows. Open Movies, go into the menu, Back: the guide opens. Home button, open the app again: the guide. Start page "Home": Back from a channel leads to Live TV as before.
+- Status: logic tested (`GuideHomeLogicTest`). Tested in the emulator (release build, real playlist, remote keys): Back in the menu on Settings opened the guide; OK on a channel, then Back reopened the guide; Back through the guide ended in Live TV without a loop. Home button not tested. Start page set back to "Home" afterwards. Not yet tested on the Streamer.

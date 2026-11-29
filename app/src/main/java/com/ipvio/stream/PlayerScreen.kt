@@ -672,12 +672,18 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
             scrubTarget >= 0 -> scrubTarget = -1L
             panel != Panel.NONE -> closePanel()
             // Guide: own back step (show → channel → category → close)
-            showGuide -> GuideBack.handler?.invoke() ?: run { showGuide = false }
+            showGuide -> {
+                GuideBack.handler?.invoke() ?: run { showGuide = false }
+                // B-034: guide as home screen: closing it with Back leaves the player (no loop guide ↔ full picture)
+                if (!showGuide && GuideHomeLogic.guideCloseLeavesPlayer(General.startTab, cur.live && cur.archive == null)) onBack()
+            }
             showCats -> showCats = false
             showChannels -> showChannels = false
             controls -> controls = false
             showNextCard -> nextDismissed = true
             cur.archive != null && curItem != null -> backToLive()
+            // B-034: guide as home screen: Back on a live channel opens the guide again
+            GuideHomeLogic.playerBackOpensGuide(General.startTab, cur.live, cur.archive != null) -> showGuide = true
             else -> onBack()
         }
     }

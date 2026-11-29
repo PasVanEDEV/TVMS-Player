@@ -572,8 +572,8 @@ fun HomeScreen(
         act?.finishAffinity()
     }
     // T-069b: no Back handling while hidden under a page (the page handles Back)
-    // B-031: the area that acts as "Start" (Start itself, or the first visible area when Start is hidden)
-    val base = MenuLogic.homeTab(AppSettings.menuOrder, AppSettings.menuHidden)
+    // B-031: the area that acts as "Start" (Start itself, or the first visible area when Start is hidden). B-034: below the TV guide
+    val base = GuideHomeLogic.base(General.startTab, AppSettings.menuOrder, AppSettings.menuHidden)
     BackHandler(enabled = !hidden && !inSidebar && all.isNotEmpty()) {
         val now = System.currentTimeMillis()
         if (tab == base && General.confirmExit && now - lastBack < 2500) exitApp()
@@ -600,7 +600,7 @@ fun HomeScreen(
             runCatching { sideFocus.requestFocus() }
         }
     }
-    BackHandler(enabled = !hidden && inSidebar && tab != base) { onTab(base) }
+    BackHandler(enabled = !hidden && inSidebar && tab != base) { onTab(base); if (GuideHomeLogic.active(General.startTab)) onTab(MenuLogic.EPG) }
     BackHandler(enabled = !hidden && inSidebar && tab == base && General.confirmExit) {
         val now = System.currentTimeMillis()
         if (now - lastBack < 2500) exitApp()

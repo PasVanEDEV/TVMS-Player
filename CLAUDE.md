@@ -100,7 +100,7 @@ The assistant works on the maintainer's MacBook and can build and test:
 
 ## 7a. Behaviour register (mandatory)
 
-`docs/BEHAVIOUR-REGISTER.md` lists the user-visible behaviours that must survive code changes (B-001 … B-033; the
+`docs/BEHAVIOUR-REGISTER.md` lists the user-visible behaviours that must survive code changes (B-001 … B-034; the
 TVMS entries start at B-021).
 
 - Every new feature or changed behaviour gets an entry (expected behaviour, code markers, test steps) in the same change.

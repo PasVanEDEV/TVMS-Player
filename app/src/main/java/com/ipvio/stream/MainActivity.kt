@@ -307,8 +307,8 @@ private fun AppContent() {
     // Back in the app after the Home key: to the home screen (a running playback and adding stay as they are)
     LaunchedEffect(AppNav.homeSignal) {
         if (AppNav.homeSignal > 0 && playing == null && !adding) {
-            // B-031: "Start" may be hidden; then the first visible area takes its place
-            val base = MenuLogic.homeTab(AppSettings.menuOrder, AppSettings.menuHidden)
+            // B-031: "Start" may be hidden; then the first visible area takes its place. B-034: below the TV guide
+            val base = GuideHomeLogic.base(General.startTab, AppSettings.menuOrder, AppSettings.menuHidden)
             val changed = top != null || browse != null || cats != null || tab != base
             top = null; trail.clear(); browse = null; cats = null
             if (changed) AppNav.focusTab = base
@@ -401,6 +401,10 @@ private fun AppContent() {
     // Area switched (tile, "Show all", sidebar): put the focus into the new content.
     // Otherwise it falls back to the first element, which is the sidebar – it expands by itself (round 15).
     var jumpTick by remember { mutableIntStateOf(0) }
+    // B-034: TV guide as home screen: the Home button also opens the guide again (after the reset above)
+    LaunchedEffect(AppNav.homeSignal) {
+        if (AppNav.homeSignal > 0 && playing == null && !adding && GuideHomeLogic.active(General.startTab)) openEpg()
+    }
     LaunchedEffect(jumpTick) {
         if (jumpTick == 0) return@LaunchedEffect
         val id = tab
