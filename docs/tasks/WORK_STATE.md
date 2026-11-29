@@ -1,17 +1,24 @@
-Last update: 2026-11-29 (TVMS Player 1.5.10). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-29 (TVMS Player 1.5.11). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
 ## Current state (2026-11-29)
 
-- Released: **1.5.10** (versionCode 26): B-029 extended: "Home" can be hidden (8 entries); Back from a stream started
-  outside a Live TV category opens "All channels" with the channel selected. 869 unit tests, lint 7 known errors,
-  behaviour check 72 markers, CI green; tested in the emulator, not on the Streamer.
-- Fixed (unreleased, local): updates needed two presses. The system installer leaves an empty task
-  (`DeleteStagedFileOnResult`) after an update; with `FLAG_ACTIVITY_NEW_TASK` alone the next install intent went to that
-  task, which closed at once. `AppUpdate.install` adds `FLAG_ACTIVITY_CLEAR_TASK`. Found in the Streamer's log (wireless
-  debugging, 192.168.1.32), tested on the Streamer: one press, installed. The Streamer runs the test build 1.5.10-test
-  (versionCode 27), so the next release must use versionCode 28 (1.5.11).
+- Released: **1.5.11** (versionCode 28). Updates need one press again (`AppUpdate.install` adds
+  `FLAG_ACTIVITY_CLEAR_TASK`; tested on the Streamer). The country pass of the background detection runs without the
+  badge (B-030). Settings > Diagnostics > Log now shows playlist download start/end (with "while playing" or "nothing
+  playing") and stream starts (with "while the playlist loads"). 877 unit tests green, behaviour check green, CI checked
+  after the push.
+- 1.5.10 (versionCode 26): B-029 extended ("Home" hideable, 8 entries; Back from the player opens Live TV).
+- Streamer: wireless debugging on (192.168.1.32); it ran the test build 1.5.10-test (versionCode 27) and should be
+  offered 1.5.11.
+- Open, by priority:
+  1. "Connection lost – retrying" while watching. Hypothesis: a playlist download (about 81 MB, a second provider
+     connection) overlaps with playback on a one-connection subscription (seen 11:15, a stream started during a
+     download). Confirm with the new diagnostics lines. If confirmed, option B: abort a background playlist refresh when
+     playback starts on a one-connection account (touches `PlaylistStore`, needs an approved plan).
+  2. UI freezes of 1 to 2.5 s on the Streamer around stream starts and after parsing; heap near 165 of 189 MB. Reported,
+     not worked on.
 
 ## State 2026-11-28
 
