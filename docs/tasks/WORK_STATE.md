@@ -1,9 +1,12 @@
-Last update: 2026-11-29 (TVMS Player 1.5.13). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-29 (TVMS Player 1.5.14). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
 ## Current state (2026-11-29)
 
+- Released: **1.5.14** (versionCode 31): with start page "TV guide" the guide is the home screen (B-034,
+  `GuideHomeLogic`): Back on a live channel reopens it, Back in the menu and the Home button open it, Back through the
+  guide leaves the player to Live TV. Emulator tested (Home button not). 896 unit tests green.
 - Released: **1.5.13** (versionCode 30): "TV guide" as start page (B-032, `SettingsLogic.START_GUIDE` = 5, opens the
   guide in the player on the last channel, over Live TV); "Show all" tile at the end of the category preview grid
   (B-033). Both tested in the emulator only. 892 unit tests green.
