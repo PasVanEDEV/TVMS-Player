@@ -337,8 +337,10 @@ internal fun GeneralPage(ctx: Context) {
         }
         Hint("Ab Android 10 erlaubt das System den Autostart nur mit dieser Berechtigung. Manche Geräte (z. B. einzelne Fire-TV-Modelle) blockieren den Autostart trotzdem; das kann die App nicht ändern.")
     }
-    val tabs = listOf("Start", "Filme", "Serien", "Live TV", "Suche")
-    val shown = SettingsLogic.resolveStartTab(General.startTab, AppSettings.menuOrder.toList(), AppSettings.menuHidden.toList())
+    val tabs = listOf("Start", "Filme", "Serien", "Live TV", "Suche", "TV-Guide")
+    // B-032: "TV guide" is shown as chosen; the other choices as the app will really open them (hidden areas fall back)
+    val shown = if (General.startTab == SettingsLogic.START_GUIDE) SettingsLogic.START_GUIDE
+        else SettingsLogic.resolveStartTab(General.startTab, AppSettings.menuOrder.toList(), AppSettings.menuHidden.toList())
     // B-031: with "Start" hidden the app may start on an area outside this list (e.g. Sports): show its name, tick nothing
     SelectRow("Startseite", tabs.getOrNull(shown) ?: MENU_LABELS[shown], tabs, if (shown in tabs.indices) shown else -1) { General.setStartTab(ctx, it) }
     Hint("Diese Seite öffnet sich beim Start der App. Versteckte Menüpunkte sind nicht wählbar.")

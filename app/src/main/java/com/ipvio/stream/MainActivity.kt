@@ -479,7 +479,9 @@ private fun AppContent() {
             General.startupHandled = true
             val lastId = History.ids.firstOrNull()
             val last = if (lastId == null || playing != null) null else all.firstOrNull { it.id == lastId }
-            if (last != null && last.kind == Kind.LIVE && General.resumeLive) start(last, last.title, last.url)
+            // B-032: start page "TV guide": the guide opens in the player on the last watched channel (as from the menu)
+            if (SettingsLogic.opensGuideAtStart(General.startTab, playing != null)) openEpg()
+            else if (last != null && last.kind == Kind.LIVE && General.resumeLive) start(last, last.title, last.url)
             else if (last != null && last.kind != Kind.LIVE && General.resumeVod) {
                 // only with a remembered position (fully watched movies do not start from the beginning; for series possibly the next episode)
                 val e = WatchStore.entries.firstOrNull { it.itemId == last.id }

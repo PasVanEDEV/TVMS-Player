@@ -21,8 +21,18 @@ object SettingsLogic {
      * Menu numbers: 0 Start, 1 Movies, 2 Series, 3 Live TV, 4 Search. If the chosen start page is hidden, the app starts on
      * "Start", or on the first visible area when "Start" is hidden too (B-031, [MenuLogic.homeTab]).
      */
-    fun resolveStartTab(pref: Int, order: List<Int>, hidden: List<Int>): Int =
-        if (pref in 1..4 && pref in order && pref !in hidden) pref else MenuLogic.homeTab(order, hidden)
+    fun resolveStartTab(pref: Int, order: List<Int>, hidden: List<Int>): Int = when {
+        // B-032: start page "TV guide": the guide opens over Live TV (Back leads there), or over "Start" when Live TV is hidden
+        pref == START_GUIDE -> if (3 !in hidden) 3 else MenuLogic.homeTab(order, hidden)
+        pref in 1..4 && pref in order && pref !in hidden -> pref
+        else -> MenuLogic.homeTab(order, hidden)
+    }
+
+    /** B-032: start page choice "TV guide" (after 0 Start … 4 Search). The guide is not a screen: it opens in the player. */
+    const val START_GUIDE = 5
+
+    /** B-032: open the TV guide once after the start (not when a playback was already started, e.g. "Play last channel"). */
+    fun opensGuideAtStart(pref: Int, alreadyPlaying: Boolean): Boolean = pref == START_GUIDE && !alreadyPlaying
 
     /** Last scheduled time (≤ now) for daily/weekly. */
     fun lastScheduled(plan: UpdatePlan, nowMs: Long, zone: TimeZone): Long {

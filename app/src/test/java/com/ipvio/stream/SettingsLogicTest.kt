@@ -15,7 +15,7 @@ class SettingsLogicTest {
         val order = listOf(0, 4, 1, 2, 3, 5)
         assertEquals(3, SettingsLogic.resolveStartTab(3, order, emptyList()))
         assertEquals(0, SettingsLogic.resolveStartTab(3, order, listOf(3)))
-        assertEquals(0, SettingsLogic.resolveStartTab(5, order, emptyList()))
+        assertEquals(0, SettingsLogic.resolveStartTab(6, order, emptyList()))
         assertEquals(0, SettingsLogic.resolveStartTab(2, listOf(0, 1, 5), emptyList()))
     }
 

@@ -37,7 +37,7 @@ internal object PortalSettings {
 
     val SECTIONS: List<Section> by lazy { listOf(
         Section("Allgemein", listOf(
-            choice("start", "Startseite", listOf("Start", "Filme", "Serien", "Live TV", "Suche"), false, { General.startTab }, { c, v -> General.setStartTab(c, v) }),
+            choice("start", "Startseite", listOf("Start", "Filme", "Serien", "Live TV", "Suche", "TV-Guide"), false, { General.startTab }, { c, v -> General.setStartTab(c, v) }),
             toggle("resumeLive", "Letzten Sender beim Start abspielen", "Wenn du zuletzt Live TV gesehen hast, läuft dieser Sender direkt nach dem Start.",
                 { General.resumeLive }, { c, v -> General.setResumeLive(c, v) }),
             toggle("resumeVod", "Letzten Film / letzte Serie beim Start fortsetzen", "Wenn du zuletzt einen Film oder eine Serie gesehen hast, läuft sie nach dem Start an der gemerkten Stelle weiter (bei einer fertigen Folge mit der nächsten).",

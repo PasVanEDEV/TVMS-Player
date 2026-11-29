@@ -125,7 +125,7 @@ object General {
     fun init(c: Context) {
         val p = prefs(c)
         autoStart = p.getBoolean("auto_start", false)
-        startTab = p.getInt("start_tab", 0).coerceIn(0, 4)
+        startTab = p.getInt("start_tab", 0).coerceIn(0, SettingsLogic.START_GUIDE)
         resumeLive = p.getBoolean("resume_live", false)
         resumeVod = p.getBoolean("resume_vod", false)
         confirmExit = p.getBoolean("confirm_exit", true)
@@ -175,7 +175,7 @@ object General {
     }
 
     fun setAutoStart(c: Context, v: Boolean) { autoStart = v; prefs(c).edit().putBoolean("auto_start", v).apply() }
-    fun setStartTab(c: Context, v: Int) { startTab = v.coerceIn(0, 4); prefs(c).edit().putInt("start_tab", startTab).apply() }
+    fun setStartTab(c: Context, v: Int) { startTab = v.coerceIn(0, SettingsLogic.START_GUIDE); prefs(c).edit().putInt("start_tab", startTab).apply() }
     fun setResumeLive(c: Context, v: Boolean) { resumeLive = v; prefs(c).edit().putBoolean("resume_live", v).apply() }
     fun setResumeVod(c: Context, v: Boolean) { resumeVod = v; prefs(c).edit().putBoolean("resume_vod", v).apply() }
     fun setBundleLive(c: Context, v: Boolean) { bundleLive = v; prefs(c).edit().putBoolean("bundle_live", v).apply() }

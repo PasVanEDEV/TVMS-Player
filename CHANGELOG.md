@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Settings > General > "Start page" (and the portal): "TV guide" can be chosen (B-032). The app then opens the TV guide on the last watched channel right after the start; Back leads to Live TV
 
 ## 1.5.12 (versionCode 29)
 - Main menu on the left: the entry "EPG" is now called "TV guide" (Dutch "TV-gids"), the same name as in the Live TV menu

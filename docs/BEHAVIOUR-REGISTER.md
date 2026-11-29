@@ -286,3 +286,12 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `MenuLogic.visible(AppSettings.menuOrder, AppSettings.menuHidden)` in `app/src/main/java/com/ipvio/stream/Sidebar.kt`
 - Test steps: Settings > Menu, set "Home" to hidden: it disappears from the menu. Restart the app: it opens on the first visible entry (Live TV by default order). Open Movies, press Back in the menu: back to Live TV. Press Home on the remote and open the app again: Live TV. Show "Home" again: everything as before.
 - Status: logic tested (`MenuHomeLogicTest`). Tested in the emulator (release build, real playlist): Home hidden, Back in the menu, restart and the Home button all lead to Live TV; Home shown again afterwards. Not yet tested on the Streamer.
+
+### B-032 "TV guide" as start page
+
+- Expected: Settings > General > "Start page" (and the portal) offers "TV guide" after "Search". With it chosen, the app opens the TV guide right after the playlist is there, in the player on the last watched channel (as the TV guide entry of the menu does), over Live TV: Back from the guide leads to Live TV. This works whether or not the TV guide entry of the menu is shown. When a playback already started (for example "Play last channel at start"), the guide does not open. With Live TV hidden, Back leads to the area that acts as "Home" (B-031).
+- Marker: `const val START_GUIDE = 5` in `app/src/main/java/com/ipvio/stream/SettingsLogic.kt`
+- Marker: `if (SettingsLogic.opensGuideAtStart(General.startTab, playing != null)) openEpg()` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
+- Marker: `listOf("Start", "Filme", "Serien", "Live TV", "Suche", "TV-Guide")` in `app/src/main/java/com/ipvio/stream/SettingsHub.kt`
+- Test steps: Settings > General > Start page: choose "TV guide". Restart the app: the TV guide opens on the last channel. Press Back until the guide and player close: Live TV. Choose "Home" again: the app starts on Home.
+- Status: logic tested (`StartGuideLogicTest`). Tested in the emulator (release build, real playlist): "TV guide" in the list, the app starts in the TV guide, Back (with remote keys) ends in Live TV; start page set back to "Home" afterwards. Not yet tested on the Streamer.
