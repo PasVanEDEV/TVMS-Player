@@ -1,9 +1,14 @@
-Last update: 2026-11-29 (TVMS Player 1.5.18). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-29 (TVMS Player 1.5.19). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
 ## Current state (2026-11-29)
 
+- Released: **1.5.19** (versionCode 36): playlist downloads log their reason; on a one-connection subscription
+  automatic downloads wait for / pause for playback (B-038, `PlaylistGateLogic`). Emulator tested (wait seen, pause of a
+  running download not seen). 915 unit tests green. Note: the tag v1.5.19 was created on 5c15215 (before the code commit
+  422a646) because the first push failed (Telegram.dmg had been committed by mistake and was removed from the commit);
+  the APK in the release is the correct 1.5.19 build.
 - Released: **1.5.18** (versionCode 35): Live TV hidden in the menu = every way to Live TV opens the TV guide; with the
   guide as start page Back/Left out of the guide leads to the menu with the focus on the start page entry, Back there
   exits (B-037). Dutch home row texts. Emulator tested. 911 unit tests green. The maintainer should set Live TV hidden
