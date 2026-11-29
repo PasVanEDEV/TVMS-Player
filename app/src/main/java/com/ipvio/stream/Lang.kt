@@ -72,6 +72,7 @@ object Lang {
         I18nCore.loadColumn(I18nCore.CODES.indexOf("zh"), DictGuideLinkZh)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("pt"), DictGuideLinkPt)
         I18nCore.load(DictLiveMenu)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("nl"), DictHomeRowsNl)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("nl"), DictLiveMenuNl)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("ar"), DictLiveMenuAr)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("pl"), DictLiveMenuPl)

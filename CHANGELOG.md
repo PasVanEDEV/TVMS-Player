@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Dutch names and descriptions for the home rows and Boomer rows (Settings > Customize home, Boomer mode, portal); before they showed in English
 
 ## 1.5.17 (versionCode 34)
 - Management portal: every plain TV setting is now in Settings, in foldable sections (B-036): language & region, view, design and color, more player, sound, live TV, playlist, profile, Sports Hub, Boomer Mode and update settings, plus the order of the main menu and of the home rows (up/down, show/hide). Parental PIN, API keys, "Reset all", Trakt sign-in and profile management stay on the TV on purpose
