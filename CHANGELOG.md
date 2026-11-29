@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.16 (versionCode 33)
 - Faster navigation on the Google TV Streamer (B-035): the Live TV background is drawn in one pass instead of five, shorter fades (none while a key is held), held Up/Down steps faster on devices with more than 3 GB memory, no hidden window background below the app, the background detection badge refreshes once a second
 
 ## 1.5.15 (versionCode 32)
