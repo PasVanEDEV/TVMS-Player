@@ -1,9 +1,13 @@
-Last update: 2026-11-29 (TVMS Player 1.5.14). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-29 (TVMS Player 1.5.15). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
 ## Current state (2026-11-29)
 
+- Released: **1.5.15** (versionCode 32): new logo (source `docs/brand/logo.jpeg`; banner, adaptive icon, legacy icons
+  and in-app mark generated from it); "TV guide" default start page; with it Back never leaves the guide (exit from the
+  guide, Left from its categories opens the menu, B-034). Emulator tested; Home button and Google TV banner not seen.
+  900 unit tests green.
 - Released: **1.5.14** (versionCode 31): with start page "TV guide" the guide is the home screen (B-034,
   `GuideHomeLogic`): Back on a live channel reopens it, Back in the menu and the Home button open it, Back through the
   guide leaves the player to Live TV. Emulator tested (Home button not). 896 unit tests green.
