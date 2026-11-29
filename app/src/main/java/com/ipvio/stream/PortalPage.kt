@@ -271,6 +271,14 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none
 .setgrid .card h2{margin-bottom:4px}
 .setgrid select{width:auto;max-width:230px;flex:none}
 .setgrid .setting b{display:block}
+details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h2{margin:0}
+details.card>summary:after{content:"+";color:var(--muted);font-size:20px;line-height:1}
+details.card[open]>summary:after{content:"\2212"}
+details.card[open]>summary{margin-bottom:8px}
+.lrow{display:flex;gap:6px;align-items:center;flex:none}
+.lrow .btn[disabled]{opacity:.35}
 .codebox{font-size:22px;letter-spacing:.2em;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .gate{max-width:380px;margin:12vh auto 0;padding:0 16px}
 .gate input{font-size:26px;letter-spacing:.3em;text-align:center}
@@ -519,18 +527,28 @@ dragList(E('favList'),function(row,d){api('favmove',{id:row.getAttribute('data-i
 // ---------- App settings (B-028)
 var LI=(function(){var c=document.documentElement.lang;var i=['de','en','tr','bs','hr','sr','es','fr','it','nl','ar','pl','zh','pt'].indexOf(c);return i<0?1:i})();
 function swHtml(on,attrs){return '<button class="switch" role="switch" aria-checked="'+(on?'true':'false')+'" '+attrs+'></button>'}
-function loadSets(){Promise.all([api('sets',{li:LI}),api('langs')]).then(function(r){var d=r[0],langs=r[1];
- var h=d.s.map(function(sec){return '<div class="card"><h2>'+esc(sec.t)+'</h2>'+sec.i.map(function(e){
+// B-036: every section folds; which ones are open survives the reload after a change
+var openSec={};
+function secOpen(k,t){return '<details class="card" data-sec="'+esc(k)+'"'+(openSec[k]?' open':'')+'><summary><h2>'+esc(t)+'</h2></summary>'}
+// B-036: ordered list (main menu, home rows): up, down and shown/hidden, like Settings > Menu on the TV
+function listCard(k,t,items,lab){return secOpen('list-'+k,t)+items.map(function(e,i){
+  return '<div class="setting" data-lk="'+k+'" data-lid="'+esc(e.id)+'"><div><b>'+esc(e.l)+'</b></div><div class="lrow">'+
+   '<button class="btn small" data-mv="-1" title="'+esc(lab.up)+'"'+(e.fixPos||i===0||items[i-1].fixPos?' disabled':'')+'>&#8593;</button>'+
+   '<button class="btn small" data-mv="1" title="'+esc(lab.down)+'"'+(e.fixPos||i===items.length-1?' disabled':'')+'>&#8595;</button>'+
+   (e.fixShow?'':swHtml(e.on,'data-ls="1"'))+'</div></div>'}).join('')+'</details>'}
+function loadSets(){Promise.all([api('sets',{li:LI}),api('langs'),api('orders',{li:LI})]).then(function(r){var d=r[0],langs=r[1],ls=r[2];
+ var h=d.s.map(function(sec){return secOpen(sec.t,sec.t)+sec.i.map(function(e){
   var ctl=e.o?'<select data-set="'+esc(e.id)+'">'+e.o.map(function(o,i){return '<option value="'+i+'"'+(i===e.v?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'
    :swHtml(e.v===1,'data-set="'+esc(e.id)+'"');
-  return '<div class="setting"><div><b>'+esc(e.l)+'</b>'+(e.d?'<p>'+esc(e.d)+'</p>':'')+'</div>'+ctl+'</div>'}).join('')+'</div>'}).join('');
- h+='<div class="card"><h2>'+esc(L.language)+'</h2><div class="setting"><div><b>'+esc(L.language)+'</b></div><select id="appLang"><option value=""'+(langs.c?'':' selected')+'>'+esc(L.auto)+'</option>'+
-  langs.l.map(function(x){return '<option value="'+esc(x.c)+'"'+(x.c===langs.c?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</select></div></div>';
- h+='<div class="card"><h2>'+esc(L.parental)+'</h2><div class="setting"><div><b>'+esc(L.hideAdult)+'</b></div>'+swHtml(d.adult.hide,'id="adultSw"')+'</div>'+
-  '<div class="setting" id="pinRow" hidden><div><b>'+esc(L.pinNeed)+'</b></div><div class="row" style="display:flex;gap:8px"><input id="pinIn" type="password" inputmode="numeric" maxlength="8" style="width:120px"><button class="btn primary small" id="pinGo">OK</button></div></div></div>';
- h+='<div class="card"><h2>'+esc(L.guide)+'</h2><p class="hint" style="margin-top:0">'+esc(d.guide.n>0?L.guideCount.replace('{0}',d.guide.n):d.guide.st)+'</p>'+
+  return '<div class="setting"><div><b>'+esc(e.l)+'</b>'+(e.d?'<p>'+esc(e.d)+'</p>':'')+'</div>'+ctl+'</div>'}).join('')+'</details>'}).join('');
+ h+=listCard('menu',ls.labels.menu,ls.menu,ls.labels)+listCard('home',ls.labels.home,ls.home,ls.labels);
+ h+=secOpen('lang',L.language)+'<div class="setting"><div><b>'+esc(L.language)+'</b></div><select id="appLang"><option value=""'+(langs.c?'':' selected')+'>'+esc(L.auto)+'</option>'+
+  langs.l.map(function(x){return '<option value="'+esc(x.c)+'"'+(x.c===langs.c?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</select></div></details>';
+ h+=secOpen('parental',L.parental)+'<div class="setting"><div><b>'+esc(L.hideAdult)+'</b></div>'+swHtml(d.adult.hide,'id="adultSw"')+'</div>'+
+  '<div class="setting" id="pinRow" hidden><div><b>'+esc(L.pinNeed)+'</b></div><div class="row" style="display:flex;gap:8px"><input id="pinIn" type="password" inputmode="numeric" maxlength="8" style="width:120px"><button class="btn primary small" id="pinGo">OK</button></div></div></details>';
+ h+=secOpen('guide',L.guide)+'<p class="hint" style="margin-top:0">'+esc(d.guide.n>0?L.guideCount.replace('{0}',d.guide.n):d.guide.st)+'</p>'+
   '<label for="gUrl">'+esc(L.guideUrlL)+'</label><input id="gUrl" type="url" placeholder="https://…/xmltv.php?username=…&amp;password=…" value="'+esc(d.guide.u)+'">'+
-  '<p class="hint">'+esc(L.guideUrlH)+'</p><div class="actions"><button class="btn primary small" id="gSave">'+esc(L.saveLoad)+'</button><button class="btn small" id="gReload">'+esc(L.reloadG)+'</button></div></div>';
+  '<p class="hint">'+esc(L.guideUrlH)+'</p><div class="actions"><button class="btn primary small" id="gSave">'+esc(L.saveLoad)+'</button><button class="btn small" id="gReload">'+esc(L.reloadG)+'</button></div></details>';
  E('setBody').innerHTML=h;setPin=d.adult;
 }).catch(fail)}
 var setPin={};
@@ -538,7 +556,11 @@ function setValue(id,v){api('setv',{id:id,v:v}).then(function(){toast(L.saved);l
 E('setBody').addEventListener('change',function(e){var s=e.target;
  if(s.getAttribute('data-set'))setValue(s.getAttribute('data-set'),s.value);
  if(s.id==='appLang')api('setlang',{c:s.value}).then(function(){toast(L.saved)}).catch(fail)});
+E('setBody').addEventListener('toggle',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-sec'))openSec[t.getAttribute('data-sec')]=t.open},true);
 E('setBody').addEventListener('click',function(e){var b=e.target;
+ var lr=b.closest?b.closest('[data-lk]'):null;
+ if(lr&&b.getAttribute('data-mv')){api('ordermove',{k:lr.getAttribute('data-lk'),id:lr.getAttribute('data-lid'),d:b.getAttribute('data-mv')}).then(function(){toast(L.moved);loadSets()}).catch(fail);return}
+ if(lr&&b.getAttribute('data-ls')){api('ordershow',{k:lr.getAttribute('data-lk'),id:lr.getAttribute('data-lid'),v:b.getAttribute('aria-checked')==='true'?0:1}).then(function(){toast(L.saved);loadSets()}).catch(fail);return}
  if(b.classList.contains('switch')&&b.getAttribute('data-set')){setValue(b.getAttribute('data-set'),b.getAttribute('aria-checked')==='true'?0:1);return}
  if(b.id==='adultSw'){var on=b.getAttribute('aria-checked')!=='true';
   if(!on&&setPin.pin){E('pinRow').hidden=false;E('pinIn').focus();return}

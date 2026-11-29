@@ -73,6 +73,7 @@ Originalname zurück¦Original name restored¦Orijinal ad geri yüklendi¦Izvorn
 Fehler. Versuch es noch einmal.¦Error. Please try again.¦Hata. Lütfen tekrar deneyin.¦Greška. Pokušaj ponovo.¦Pogreška. Pokušaj ponovno.¦Greška. Pokušaj ponovo.¦Error. Inténtalo de nuevo.¦Erreur. Veuillez réessayer.¦Errore. Riprova.
 Mit Handy oder Laptop verwalten¦Manage with your phone or laptop¦Telefon veya dizüstüyle yönet¦Upravljaj mobitelom ili laptopom¦Upravljaj mobitelom ili laptopom¦Upravljaj telefonom ili laptopom¦Gestiona con el móvil o el portátil¦Gérer avec le téléphone ou l'ordinateur¦Gestisci con telefono o portatile
 Verwalte Playlists, Kategorien, Sender und Favoriten, oder suche und starte Titel. Handy oder Laptop und Fernseher müssen im selben WLAN sein.¦Manage playlists, categories, channels and favourites, or search and start titles. Phone or laptop and TV must be on the same Wi-Fi.¦Oynatma listelerini, kategorileri, kanalları ve favorileri yönetin ya da içerik arayıp başlatın. Telefon veya dizüstü ile TV aynı Wi-Fi'de olmalı.¦Upravljaj playlistama, kategorijama, kanalima i favoritima ili traži i pokreni naslove. Mobitel ili laptop i TV moraju biti na istom Wi-Fi-ju.¦Upravljaj playlistama, kategorijama, kanalima i favoritima ili traži i pokreni naslove. Mobitel ili laptop i TV moraju biti na istom Wi-Fi-ju.¦Upravljaj plejlistama, kategorijama, kanalima i omiljenima ili traži i pokreni naslove. Telefon ili laptop i TV moraju biti na istoj Wi-Fi mreži.¦Gestiona listas, categorías, canales y favoritos, o busca e inicia títulos. El móvil o portátil y la TV deben estar en la misma Wi-Fi.¦Gérez playlists, catégories, chaînes et favoris, ou cherchez et lancez des titres. Le téléphone ou l'ordinateur et la TV doivent être sur le même Wi-Fi.¦Gestisci playlist, categorie, canali e preferiti, oppure cerca e avvia titoli. Telefono o portatile e TV devono essere sulla stessa Wi-Fi.
+Wie bisher (je Tab)¦As before (per tab)¦Önceki gibi (sekme başına)¦Kao do sada (po kartici)¦Kao dosad (po kartici)¦Kao do sada (po kartici)¦Como antes (por pestaña)¦Comme avant (par onglet)¦Come prima (per scheda)
 """
 
 val DictPortalNl = """
@@ -145,6 +146,7 @@ Originalname zurück¦Oorspronkelijke naam terug
 Fehler. Versuch es noch einmal.¦Fout. Probeer het opnieuw.
 Mit Handy oder Laptop verwalten¦Beheren met telefoon of laptop
 Verwalte Playlists, Kategorien, Sender und Favoriten, oder suche und starte Titel. Handy oder Laptop und Fernseher müssen im selben WLAN sein.¦Beheer playlists, categorieën, zenders en favorieten, of zoek en start titels. Telefoon of laptop en TV moeten op hetzelfde wifi-netwerk zitten.
+Wie bisher (je Tab)¦Zoals voorheen (per tabblad)
 """
 
 val DictPortalAr = """
@@ -217,6 +219,7 @@ Originalname zurück¦تمت استعادة الاسم الأصلي
 Fehler. Versuch es noch einmal.¦خطأ. حاول مرة أخرى.
 Mit Handy oder Laptop verwalten¦الإدارة بالهاتف أو الحاسوب
 Verwalte Playlists, Kategorien, Sender und Favoriten, oder suche und starte Titel. Handy oder Laptop und Fernseher müssen im selben WLAN sein.¦أدر قوائم التشغيل والفئات والقنوات والمفضلة، أو ابحث عن العناوين وشغّلها. يجب أن يكون الهاتف أو الحاسوب والتلفاز على نفس شبكة Wi-Fi.
+Wie bisher (je Tab)¦كما كان (لكل تبويب)
 """
 
 val DictPortalPl = """
@@ -289,6 +292,7 @@ Originalname zurück¦Przywrócono oryginalną nazwę
 Fehler. Versuch es noch einmal.¦Błąd. Spróbuj ponownie.
 Mit Handy oder Laptop verwalten¦Zarządzaj telefonem lub laptopem
 Verwalte Playlists, Kategorien, Sender und Favoriten, oder suche und starte Titel. Handy oder Laptop und Fernseher müssen im selben WLAN sein.¦Zarządzaj playlistami, kategoriami, kanałami i ulubionymi albo wyszukuj i uruchamiaj tytuły. Telefon lub laptop i telewizor muszą być w tej samej sieci Wi-Fi.
+Wie bisher (je Tab)¦Jak dotąd (dla każdej karty)
 """
 
 val DictPortalZh = """
@@ -361,6 +365,7 @@ Originalname zurück¦已恢复原名
 Fehler. Versuch es noch einmal.¦出错了。请重试。
 Mit Handy oder Laptop verwalten¦用手机或笔记本管理
 Verwalte Playlists, Kategorien, Sender und Favoriten, oder suche und starte Titel. Handy oder Laptop und Fernseher müssen im selben WLAN sein.¦管理播放列表、分类、频道和收藏，或搜索并播放内容。手机或笔记本与电视必须在同一 Wi-Fi 中。
+Wie bisher (je Tab)¦保持原样（按标签页）
 """
 
 val DictPortalPt = """
@@ -433,4 +438,5 @@ Originalname zurück¦Nome original reposto
 Fehler. Versuch es noch einmal.¦Erro. Tente novamente.
 Mit Handy oder Laptop verwalten¦Gerir com telemóvel ou portátil
 Verwalte Playlists, Kategorien, Sender und Favoriten, oder suche und starte Titel. Handy oder Laptop und Fernseher müssen im selben WLAN sein.¦Gira playlists, categorias, canais e favoritos, ou procure e inicie títulos. O telemóvel ou portátil e a TV têm de estar na mesma rede Wi-Fi.
+Wie bisher (je Tab)¦Como antes (por guia)
 """

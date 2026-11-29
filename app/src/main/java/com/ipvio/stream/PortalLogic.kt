@@ -76,6 +76,9 @@ object PortalLogic {
     /** B-028: a value for a portal setting: 0/1 for a switch ([options] null), else an index into its options. */
     fun validSetting(options: Int?, v: Int): Boolean = if (options == null) v == 0 || v == 1 else v in 0 until options
 
+    /** B-036: moving an entry of the menu or home list goes one place at a time. */
+    fun validStep(d: Int): Boolean = d == -1 || d == 1
+
     /** B-028: own XMLTV address: "" = none (use the playlist's), else http(s) on one line, at most 1,000 characters. Null = invalid. */
     fun cleanGuideUrl(u: String?): String? {
         val s = u?.trim() ?: return null

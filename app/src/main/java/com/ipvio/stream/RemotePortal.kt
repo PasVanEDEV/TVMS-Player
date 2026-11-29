@@ -8,7 +8,7 @@ import java.security.SecureRandom
  * "Reachable while the app is open" setting. Runs on the server thread of [PhoneImport]; changes are posted to the main thread.
  */
 internal object RemotePortal {
-    val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset", "guides", "chguide", "chlogo", "sets", "setv", "setguide")
+    val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset", "guides", "chguide", "chlogo", "sets", "setv", "setguide", "orders", "ordermove", "ordershow")
 
     fun handle(name: String, q: Map<String, String>, c: Context, post: (() -> Unit) -> Unit, onMain: (() -> Boolean) -> Boolean): String? { return when (name) {
         // Hide or show many categories at once: a = area, h = 1/0, g = names, one per line
@@ -88,12 +88,28 @@ internal object RemotePortal {
         // parental control and app language
         "sets" -> {
             val li = q["li"]?.toIntOrNull()?.coerceIn(0, I18nCore.CODES.lastIndex) ?: 1
+            PortalSettings.prepare(c)
             "{\"s\":" + PortalSettings.json(li) + ",\"guide\":{\"u\":" + RemoteLogic.q(Xmltv.customUrl(c)) + ",\"st\":" +
                 RemoteLogic.q(PortalSettings.tr(Xmltv.status, li)) + ",\"n\":" + Xmltv.channelCount + "}" +
                 ",\"adult\":{\"pin\":" + Parental.pinSet + ",\"hide\":" + Parental.hideAdult + "}" +
                 ",\"lang\":" + RemoteLogic.q(General.lang) + "}"
         }
+        // B-036: main menu and home rows (order and shown/hidden)
+        "orders" -> {
+            val li = q["li"]?.toIntOrNull()?.coerceIn(0, I18nCore.CODES.lastIndex) ?: 1
+            PortalLists.json(li)
+        }
+        "ordermove" -> {
+            val d = q["d"]?.toIntOrNull() ?: return null
+            if (!onMain { PortalLists.move(c, q["k"].orEmpty(), q["id"].orEmpty(), d) }) return null
+            "{\"ok\":true}"
+        }
+        "ordershow" -> {
+            if (!onMain { PortalLists.show(c, q["k"].orEmpty(), q["id"].orEmpty(), q["v"] == "1") }) return null
+            "{\"ok\":true}"
+        }
         "setv" -> {
+            PortalSettings.prepare(c)
             val e = PortalSettings.entry(q["id"].orEmpty()) ?: return null
             val v = q["v"]?.toIntOrNull() ?: return null
             if (!PortalLogic.validSetting(e.options?.size, v)) return null
