@@ -74,6 +74,7 @@ object Mem {
         runCatching { MetaRepo.trim() }
         runCatching { Epg.trim(); EpgFull.trim(); CreditsRepo.trim() }
         runCatching { ScreenCaches.clear() }
+        runCatching { LiveBackdropCache.clear() }
     }
 }
 

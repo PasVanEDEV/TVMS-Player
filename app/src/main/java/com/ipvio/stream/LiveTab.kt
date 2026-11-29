@@ -590,7 +590,7 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
                         else if (e.type == KeyEventType.KeyDown && (e.key == Key.DirectionDown || e.key == Key.DirectionUp) && e.nativeKeyEvent.repeatCount > 0) {
                             val now = android.os.SystemClock.uptimeMillis()
                             LiveHold.lastRepeat = now
-                            if (now - LiveHold.lastStep < 110) true else { LiveHold.lastStep = now; false }
+                            if (now - LiveHold.lastStep < DevicePerf.holdStepMs) true else { LiveHold.lastStep = now; false }
                         } else false
                     },
                     verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 40.dp)

@@ -72,6 +72,9 @@ class MainActivity : ComponentActivity() {
         Coil.setImageLoader(DevicePerf.imageLoader(this))
         ScreenAwake.attach(this)
         intent?.getStringExtra(Reminders.EXTRA_CH)?.let { AppNav.openChannel = it }
+        // B-035: the app paints its own full-screen background; the window background below it was drawn on every frame
+        // for nothing (one full-screen pass less on every screen)
+        window.setBackgroundDrawable(null)
         setContent { App(pick) }
     }
 

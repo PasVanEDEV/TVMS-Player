@@ -27,6 +27,9 @@ object DevicePerf {
     /** No animations, background picture, slideshow bar, poster preview or focus shadow ("Weak device"). */
     val reduceVisuals: Boolean get() = profile.reduceVisuals
 
+    /** B-035: time between two steps of a held Up/Down key in channel lists. */
+    val holdStepMs: Long get() = LiveBackdropLogic.holdStepMs(tier, mode == DevicePerfLogic.WEAK)
+
     fun init(c: Context) {
         tier = Mem.tier(c)
         mode = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY, DevicePerfLogic.AUTO).coerceIn(0, 2)

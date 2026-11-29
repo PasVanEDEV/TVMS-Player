@@ -1,7 +1,6 @@
 package com.ipvio.stream
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -36,8 +35,13 @@ val MetaBadgeWidth = 250.dp
 fun MetaBadge(modifier: Modifier = Modifier) {
     AnimatedVisibility(MetaBadgeLogic.visible(Classifier.running, Classifier.total, Classifier.phase), modifier, enter = fadeIn(tween(400)), exit = fadeOut(tween(600))) {
         val total = Classifier.total.coerceAtLeast(1)
-        val done = Classifier.progress.coerceIn(0, total)
-        val frac by animateFloatAsState(done.toFloat() / total, tween(500), label = "meta")
+        // B-035: the numbers follow once a second (not every batch) and without a ring animation: each change redraws
+        // the whole screen, also while the user navigates
+        val sampled by androidx.compose.runtime.produceState(Classifier.progress) {
+            while (true) { kotlinx.coroutines.delay(LiveBackdropLogic.BADGE_REFRESH_MS); value = Classifier.progress }
+        }
+        val done = sampled.coerceIn(0, total)
+        val frac = done.toFloat() / total
         val nf = NumberFormat.getIntegerInstance()
         val a1 = Accent1
         val shape = RoundedCornerShape(DS.RadiusM)
