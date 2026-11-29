@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Movies/Series > Categories: the poster grid on the right shows only the newest titles of a category; it now ends with a "Show all" tile with the number of titles that opens the whole category (B-033)
 - Settings > General > "Start page" (and the portal): "TV guide" can be chosen (B-032). The app then opens the TV guide on the last watched channel right after the start; Back leads to Live TV
 
 ## 1.5.12 (versionCode 29)

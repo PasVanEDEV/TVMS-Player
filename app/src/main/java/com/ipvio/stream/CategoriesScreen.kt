@@ -32,6 +32,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.ContentScale
@@ -418,6 +419,22 @@ private fun ListMode(
                             overlay = if (i % cols >= cols / 2) 2 else 1
                         ) { CatMemory.restore[title] = true; onOpen(item) }
                     }
+                    // B-033: the preview holds only the newest titles; a last tile opens the whole category
+                    val curAll = if (isTopEntry(cur.first)) cur.second else StalkerMore.withAdded(cur.first, cur.second)
+                    val total = StalkerMore.total(ctx, cur.first, setOfNotNull(cur.second.firstOrNull()?.kind)) ?: curAll.size
+                    if (CatPreviewLogic.showAllTile(total, prev.size)) item(key = "showAll") {
+                        val i = prev.size
+                        ShowAllTile(
+                            total, posterW,
+                            Modifier.onPreviewKeyEvent { ev ->
+                                if (ev.type == KeyEventType.KeyDown && ev.key == Key.DirectionUp && i < cols) {
+                                    runCatching { pillFocus.requestFocus() }; true
+                                } else if (ev.type == KeyEventType.KeyDown && ev.key == Key.DirectionLeft && i % cols == 0 && ev.nativeKeyEvent.repeatCount == 0) {
+                                    backToCategory(); true
+                                } else false
+                            }.then(if (i == 0) Modifier.focusRequester(firstPreview) else Modifier)
+                        ) { onPick(cur.first, curAll, sortFor(cur.first, sort)) }
+                    }
                 }
             }
         }
@@ -532,5 +549,26 @@ private fun AutoGenresOff() {
                 ". Blende in Einstellungen > Playlists > „Sprachen der Inhalte“ die Sprachen aus, die du nicht brauchst. Danach werden die Genres im Hintergrund erkannt.",
             color = Muted, fontSize = 15.sp, lineHeight = 21.sp
         )
+    }
+}
+
+/** B-033: last tile of the category preview: "Show all" with the number of titles, opens the whole category. */
+@Composable
+private fun ShowAllTile(total: Int, posterW: Dp, modifier: Modifier, onClick: () -> Unit) {
+    var f by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(DS.RadiusM)
+    Column(
+        modifier.width(posterW).height(posterW * 1.5f).clip(shape)
+            .background(if (f) DS.Overlay4 else DS.Overlay2)
+            .border(DS.Border, if (f) Accent2 else DS.Hairline, shape)
+            .onFocusChanged { f = it.isFocused }
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        AppIcon(AIcon.Grid, if (f) Accent2 else Color.White, size = 28.dp)
+        Text("Alle anzeigen", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(raw = true, text = java.text.NumberFormat.getIntegerInstance().format(total), color = Muted, fontSize = 15.sp, maxLines = 1)
     }
 }

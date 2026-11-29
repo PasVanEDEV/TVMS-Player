@@ -295,3 +295,11 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `listOf("Start", "Filme", "Serien", "Live TV", "Suche", "TV-Guide")` in `app/src/main/java/com/ipvio/stream/SettingsHub.kt`
 - Test steps: Settings > General > Start page: choose "TV guide". Restart the app: the TV guide opens on the last channel. Press Back until the guide and player close: Live TV. Choose "Home" again: the app starts on Home.
 - Status: logic tested (`StartGuideLogicTest`). Tested in the emulator (release build, real playlist): "TV guide" in the list, the app starts in the TV guide, Back (with remote keys) ends in Live TV; start page set back to "Home" afterwards. Not yet tested on the Streamer.
+
+### B-033 "Show all" tile in the category preview
+
+- Expected: in Movies/Series > Categories (list view) the grid on the right shows the newest titles of the highlighted category (at most 40, the same film under several names once). When the category holds more titles, the grid ends with a tile "Show all" with the number of titles; OK on it opens the whole category, as OK on the category name does. Up on the first row and Left in the first column behave as on the posters.
+- Marker: `object CatPreviewLogic {` in `app/src/main/java/com/ipvio/stream/CatPreviewLogic.kt`
+- Marker: `if (CatPreviewLogic.showAllTile(total, prev.size)) item(key = "showAll")` in `app/src/main/java/com/ipvio/stream/CategoriesScreen.kt`
+- Test steps: Movies > Categories, highlight a large category, go right into the grid and down to the end: the tile "Show all" with the count appears; OK opens the full list with "1 / N".
+- Status: logic tested (`CatPreviewLogicTest`). Tested in the emulator (release build, real playlist, remote keys): "|EN| 4K MOVIES" ends with "Show all · 1,365", OK opens the full list (1 / 1365). Not yet tested on the Streamer.
