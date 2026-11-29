@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.10 (versionCode 26)
 - Live TV: "Home" can now be hidden too (Settings > Live TV & guide > "Live TV menu entries", now 8 entries, and in the portal). With "Home" hidden, Live TV opens on "All channels"; if that is hidden too, on the first category (B-029)
 - Live TV: Back from a channel that was started outside a Live TV category (start screen, "Play last channel on start", the "Home" row of Live TV) now opens "All channels" with that channel selected, instead of "Home". A channel started from a category still returns to that category (B-029). Tested in the emulator
 
