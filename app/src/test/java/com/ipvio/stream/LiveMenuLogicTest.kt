@@ -18,25 +18,52 @@ class LiveMenuLogicTest {
         assertEquals(listOf("PL", "HOME", "SEARCH", FAV_CAT, "REC", "L:1", "ALL", "Sports", "HIDDEN"), v)
     }
 
-    @Test fun allSevenHiddenKeepsStartListsAndCategories() {
+    @Test fun allEightHiddenKeepsPlaylistListsAndCategories() {
         val v = LiveMenuLogic.visible(menu, LiveMenuLogic.KEYS.toSet())
-        assertEquals(listOf("PL", "HOME", "L:1", "Sports", "HIDDEN"), v)
+        assertEquals(listOf("PL", "L:1", "Sports", "HIDDEN"), v)
+    }
+
+    @Test fun homeCanBeHidden() {
+        assertEquals(listOf("PL", "GUIDE", "SEARCH", "MULTI", FAV_CAT, "REC", "L:1", "NEW", "ALL", "Sports", "HIDDEN"), LiveMenuLogic.visible(menu, setOf("HOME")))
+    }
+
+    @Test fun backFromAStreamOpensTheRememberedCategoryOtherwiseAllChannels() {
+        assertEquals("Sports", LiveMenuLogic.startSel(true, "Sports", emptySet()))
+        // No remembered category (channel started from the start screen or at app start): "All channels", not "Home"
+        assertEquals("ALL", LiveMenuLogic.startSel(true, null, emptySet()))
+        // Remembered entry is hidden
+        assertEquals("ALL", LiveMenuLogic.startSel(true, FAV_CAT, setOf(FAV_CAT)))
+        assertEquals("HOME", LiveMenuLogic.startSel(true, null, setOf("ALL")))
+    }
+
+    @Test fun normalVisitOpensHomeUnlessHidden() {
+        assertEquals("HOME", LiveMenuLogic.startSel(false, "Sports", emptySet()))
+        assertEquals("ALL", LiveMenuLogic.startSel(false, null, setOf("HOME")))
+        assertEquals(null, LiveMenuLogic.startSel(false, null, setOf("HOME", "ALL")))
+        assertEquals(null, LiveMenuLogic.startSel(true, null, setOf("HOME", "ALL")))
+    }
+
+    @Test fun firstViewSkipsActionsAndPickers() {
+        val shown = LiveMenuLogic.visible(menu, setOf("HOME", "ALL", FAV_CAT, "REC"))
+        assertEquals("L:1", LiveMenuLogic.firstView(shown))
+        assertEquals("Sports", LiveMenuLogic.firstView(listOf("PL", "GUIDE", "SEARCH", "MULTI", "NEW", "Sports", "HIDDEN")))
+        assertEquals(null, LiveMenuLogic.firstView(listOf("PL", "GUIDE", "HIDDEN")))
     }
 
     @Test fun onlyKnownKeysAreStoredOrHidden() {
-        assertEquals(setOf("ALL"), LiveMenuLogic.clean(listOf("ALL", "HOME", "Sports", "x")))
+        assertEquals(setOf("ALL", "HOME"), LiveMenuLogic.clean(listOf("ALL", "HOME", "Sports", "x")))
         assertEquals(emptySet<String>(), LiveMenuLogic.clean(null))
-        // Start, playlist choice and categories cannot be hidden this way
-        assertEquals(menu, LiveMenuLogic.visible(menu, setOf("HOME", "PL", "Sports", "L:1", "HIDDEN")))
-        assertEquals(emptySet<String>(), LiveMenuLogic.toggle(emptySet(), "HOME"))
+        // Playlist choice, own lists and categories cannot be hidden this way
+        assertEquals(menu, LiveMenuLogic.visible(menu, setOf("PL", "Sports", "L:1", "HIDDEN")))
+        assertEquals(emptySet<String>(), LiveMenuLogic.toggle(emptySet(), "Sports"))
     }
 
     @Test fun toggleAndCount() {
         val h = LiveMenuLogic.toggle(emptySet(), "REC")
         assertEquals(setOf("REC"), h)
-        assertEquals(6, LiveMenuLogic.shownCount(h))
+        assertEquals(7, LiveMenuLogic.shownCount(h))
         assertEquals(emptySet<String>(), LiveMenuLogic.toggle(h, "REC"))
-        assertEquals(7, LiveMenuLogic.shownCount(emptySet()))
+        assertEquals(8, LiveMenuLogic.shownCount(emptySet()))
     }
 
     @Test fun labelsMatchKeys() {

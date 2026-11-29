@@ -137,7 +137,8 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
     // Last chosen category / list (round 14): the same one again after Back from the player and after a restart
     // The tab opens on "Start" (home), except when coming back from a stream: then the last category with its channel list.
     // LastFocus.pending is set exactly in that case (MainActivity, back from the player).
-    var sel by remember { mutableStateOf(if (LastFocus.pending != null) LiveMemory.sel(ctx) ?: "HOME" else "HOME") }
+    // B-029: without a remembered category, back from a stream opens "All channels" (not "Home"); hidden entries are skipped
+    var sel by remember { mutableStateOf(LiveMenuLogic.startSel(LastFocus.pending != null, LiveMemory.sel(ctx), LiveSettings.menuHidden) ?: "ALL") }
     // The highlighted category follows the focus at once; the channel column (and everything computed from it) follows
     // [sel] only after the focus has rested for a moment. Holding Down in the category column used to rebuild the channel
     // list (grouping, quality bundling, all rows) for every category it passed, which made the scrolling stutter.
@@ -297,9 +298,12 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
     LaunchedEffect(sel, myLists.size) { if (ChannelListLogic.idOfKey(sel) != null && curList == null) sel = "ALL" }
     // #96: the selected automatic genre category is switched off: back to "All channels"
     LaunchedEffect(sel, LiveSettings.genres) { if (!LiveSettings.genres && LiveGenre.isGenreKey(sel)) sel = "ALL" }
-    // B-029: the selected entry is hidden from the menu (also the "All channels" fallback): show "Start", which is always there,
-    // so the focus has a row to land on
-    LaunchedEffect(sel, LiveSettings.menuHidden) { if (sel in LiveSettings.menuHidden) sel = "HOME" }
+    // B-029: the selected entry is hidden from the menu (also the "All channels" fallback): go to "Home", or "All channels",
+    // or the first category, so the focus has a row to land on
+    LaunchedEffect(sel, LiveSettings.menuHidden) {
+        val h = LiveSettings.menuHidden
+        if (sel in h) sel = LiveMenuLogic.startSel(false, null, h) ?: LiveMenuLogic.firstView(names) ?: "ALL"
+    }
 
     // Add a channel to an own list: in "All channels"/categories OK adds the channel (instead of starting it)
     val addList = addTo?.let { id -> myLists.firstOrNull { it.id == id } }

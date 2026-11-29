@@ -23,7 +23,7 @@ This file is the contract for what the app must keep doing. A feature is removed
 | Playlist edit window and per-playlist refresh plan | `PlaylistStore.kt`, `PlaylistRefresh.kt`, `PlaylistRefreshLogic.kt` | yes | no | 1.4.8 |
 | Sublist filter | `SublistStore.kt`, `SublistLogic.kt` | yes | unknown | Settings page "Sublists" removed in T-035. Saved filters stay on the device |
 | Live TV and TV guide (XMLTV) | `Epg.kt`, `EpgFull.kt` | yes | unknown | |
-| Hide fixed Live TV menu entries (B-029) | `LiveMenuLogic.kt`, `LiveTab.kt`, `SettingsHub.kt`, `PortalSettings.kt` | yes | no | Settings > Live TV & guide > "Live TV menu entries" and the portal: "TV guide", "Search channels", "Multi view", "Favorites", "Recordings", "New channel list", "All channels". Default all shown |
+| Hide fixed Live TV menu entries (B-029) | `LiveMenuLogic.kt`, `LiveTab.kt`, `SettingsHub.kt`, `PortalSettings.kt` | yes | yes (first seven entries, Streamer, 1.5.9) | Settings > Live TV & guide > "Live TV menu entries" and the portal: "TV guide", "Search channels", "Multi view", "Favorites", "Recordings", "New channel list", "All channels", and "Home" (then Live TV opens on "All channels"). Back from a channel started outside a category opens "All channels". Default all shown |
 | Catch-up | `Catchup.kt`, `CatchupLogic.kt` | yes | unknown | Works only if the provider supplies it |
 | Live rewind with buffer | `LiveTimeshift.kt` | yes | unknown | |
 | Recording | `Recorder.kt` | yes | unknown | |
