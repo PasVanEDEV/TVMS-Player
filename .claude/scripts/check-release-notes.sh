@@ -32,7 +32,7 @@ echo "Checking $FILE for version $VERSION"
 first_heading=$(grep -m1 '^## ' "$FILE")
 [ "$first_heading" = "## Highlights" ] || err "first section is '$first_heading', must be '## Highlights'"
 
-NOTE=$(awk 'NF && !/^[[:space:]]*#/ { sub(/^[[:space:]]*[-*][[:space:]]+/, ""); print; if (++n == 4) exit }' "$FILE" | paste -sd'\t' | sed 's/\t/ · /g')
+NOTE=$(awk 'NF && !/^[[:space:]]*#/ { sub(/^[[:space:]]*[-*][[:space:]]+/, ""); print; if (++n == 4) exit }' "$FILE" | paste -sd'\t' - | sed 's/\t/ · /g')
 count=$(printf '%s' "$NOTE" | LC_ALL=C.UTF-8 awk -F' · ' '{print NF}')
 chars=$(printf '%s' "$NOTE" | LC_ALL=C.UTF-8 wc -m)
 [ "$count" -eq 4 ] || err "the first four bullet lines must be the four highlights (found $count bullets)"

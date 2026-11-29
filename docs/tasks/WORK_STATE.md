@@ -9,8 +9,7 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
   in the portal. 865 unit tests green, lint 7 known errors, behaviour check 70 markers, CI green; tested in the emulator
   with the real playlist. Not tested: the portal switches, the real Streamer.
 - The emulator's release app runs 1.5.9 with three entries hidden (Multi view, New channel list, All channels).
-- Open: `.claude/scripts/check-release-notes.sh` fails on macOS (`paste -sd'\t'` needs `-` for stdin); the notes were
-  checked with a fixed copy. Fix the script in its own change.
+- `.claude/scripts/check-release-notes.sh` fixed for macOS (`paste` reads stdin with `-`).
 
 ## State 2026-11-28
 
