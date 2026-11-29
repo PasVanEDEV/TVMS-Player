@@ -1,9 +1,13 @@
-Last update: 2026-11-29 (TVMS Player 1.5.16). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-29 (TVMS Player 1.5.17). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
 ## Current state (2026-11-29)
 
+- Released: **1.5.17** (versionCode 34): every plain TV setting in the portal (B-036, `PortalSettings`, `PortalLists`,
+  API `orders`/`ordermove`/`ordershow`), foldable sections, main menu and home row order. Not in the portal on purpose:
+  parental PIN setup, API keys, reset, Trakt, profile management. Emulator + browser tested. 909 unit tests green.
+  Open: some home row titles have no Dutch translation (shown in English).
 - Released: **1.5.16** (versionCode 33): faster navigation (B-035). Measured on the Streamer, Live TV channel list,
   animations on: janky 31 % -> 14 %, p50 29 -> 18 ms, p90 150 -> 48 ms, GPU per quiet frame 22 -> 4 ms. Remaining:
   p95 ~100 ms spikes while new rows and logos load (not measured in detail). 905 unit tests green.
