@@ -1,9 +1,12 @@
-Last update: 2026-11-29 (TVMS Player 1.5.12). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-29 (TVMS Player 1.5.13). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
 ## Current state (2026-11-29)
 
+- Released: **1.5.13** (versionCode 30): "TV guide" as start page (B-032, `SettingsLogic.START_GUIDE` = 5, opens the
+  guide in the player on the last channel, over Live TV); "Show all" tile at the end of the category preview grid
+  (B-033). Both tested in the emulator only. 892 unit tests green.
 - Released: **1.5.12** (versionCode 29): "Home" can be hidden in Settings > Menu (B-031, first visible entry takes its
   place; tested in the emulator); main menu entry "EPG" renamed to "TV guide" (key `TV-Guide`). 886 unit tests green.
 - Open: navigation speed on the Streamer. Measured in the Live TV channel list (gfxinfo): 31 % janky frames, p50 29 ms,
