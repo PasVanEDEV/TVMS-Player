@@ -1,9 +1,13 @@
-Last update: 2026-11-29 (TVMS Player 1.5.17). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-29 (TVMS Player 1.5.18). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
 ## Current state (2026-11-29)
 
+- Released: **1.5.18** (versionCode 35): Live TV hidden in the menu = every way to Live TV opens the TV guide; with the
+  guide as start page Back/Left out of the guide leads to the menu with the focus on the start page entry, Back there
+  exits (B-037). Dutch home row texts. Emulator tested. 911 unit tests green. The maintainer should set Live TV hidden
+  and TV guide visible in Settings > Menu on the Streamer.
 - Released: **1.5.17** (versionCode 34): every plain TV setting in the portal (B-036, `PortalSettings`, `PortalLists`,
   API `orders`/`ordermove`/`ordershow`), foldable sections, main menu and home row order. Not in the portal on purpose:
   parental PIN setup, API keys, reset, Trakt, profile management. Emulator + browser tested. 909 unit tests green.
