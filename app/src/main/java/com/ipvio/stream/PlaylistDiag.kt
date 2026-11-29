@@ -26,5 +26,8 @@ object PlaylistDiag {
 
     fun log(step: String, msg: String) {
         runCatching { android.util.Log.i(TAG, "$step: $msg") }
+        // Downloads also go to Settings > Diagnostics > Log: a download is a second connection to the provider, which a
+        // subscription with one connection may answer by dropping the stream that plays at the same time
+        PlaylistDiagLogic.diagLine(step, msg)?.let { Diag.note(it) }
     }
 }

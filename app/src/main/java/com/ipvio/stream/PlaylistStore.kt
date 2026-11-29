@@ -766,6 +766,7 @@ object PlaylistStore {
             phase = "Playlist wird gelesen …"
             return f to Charsets.UTF_8
         }
+        PlaylistDiag.log("download start", if (AppNav.playing) "while playing" else "nothing playing")
         StalkerLogic.parse(u)?.let { return downloadStalker(c, u, it) }
         val acct = XtreamLogic.fromUrl(u)
         if (acct == null) {
