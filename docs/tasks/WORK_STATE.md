@@ -42,9 +42,18 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
   locally, CI "Build APK" green. Not run: release build, Lint, emulator check. `CLAUDE.md`, `docs/ARCHITECTURE.md` and
   `docs/TECH-DEBT.md` updated (`9595485`, pushed); older notes that name 9.4.1 stay as history. The first release build
   with 9.5.3 must check R8 (ADR 0005) and the start of the app.
+- Portal management buttons (2026-11-30, unreleased, B-039, commit `f0af470`, pushed, CI green): Settings in the portal
+  now has API keys (write-only), storage, diagnostics, Trakt sync/disconnect, update check, profiles, parental PIN,
+  "Reset all" and the subtitle style; `/add` also offers backup and report. New files `RemoteAdmin.kt`,
+  `PortalAdminLogic.kt`, `DictPortalAdmin.kt`. 933 unit tests green, Lint unchanged (7 known errors). Tested in the
+  emulator (debug build) through the API and in Chrome. Not tested: "Reset all" itself, a profile switch, Trakt
+  (not connected), release build, the Streamer. Open: Trakt texts are English outside German (existing TV rows);
+  drafted translations not reviewed by a native speaker. The emulator's debug app has "Reachable while the app is open"
+  on (fixed code 482913).
 - Not done yet on Windows: release build (`keystore.properties` and the signing key must be copied from the MacBook by
   the maintainer, never committed).
-- Next step: maintainer chooses the next task from the open items below (top item: confirm on the Streamer that
+- Next step: release with B-039 and the diagnostics language fix (needs the keystore on Windows or the MacBook), then
+  test the portal management cards on the Streamer. Other open items below (top item: confirm on the Streamer that
   B-038 stops "Connection lost – retrying").
 
 ## Current state (2026-11-29)
