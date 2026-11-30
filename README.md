@@ -58,8 +58,10 @@ Requirements: JDK 25, Android SDK (platform 37).
 ```sh
 ./gradlew testDebugUnitTest    # unit tests
 ./gradlew assembleDebug        # debug APK: app/build/outputs/apk/debug/ (app "TVMS Player Dev", installs next to the release)
-./dev.sh                       # build, install and start in the Google TV emulator
+./dev.sh                       # build, install and start in the Google TV emulator (macOS)
 ```
+
+On Windows: `gradlew.bat` instead of `./gradlew`, and `.\dev.ps1` (PowerShell) instead of `./dev.sh`.
 
 Release builds are signed with a key that is not in this repository (`keystore.properties`, see
 [docs/RELEASE.md](docs/RELEASE.md)). Architecture and project notes: [docs/](docs/).

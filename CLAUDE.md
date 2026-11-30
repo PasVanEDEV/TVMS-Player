@@ -42,8 +42,10 @@ is used: `C:\Users\Pascal\StudioProjects\TVMS-Player`.
   `cmdline-tools\latest\bin\sdkmanager.bat`. Start: `emulator.exe -avd GoogleTV_34 -no-snapshot-save -gpu host
   -dns-server 1.1.1.1,8.8.8.8`, then `adb -s emulator-5554 install -r app\build\outputs\apk\debug\app-debug.apk`.
   Use `-s emulator-5554`, not `-e`, while a network device is connected.
+- `.\dev.ps1` is the Windows `dev.sh`: starts `GoogleTV_34` if needed, builds, installs, starts the debug app and
+  forwards port 8765; `.\dev.ps1 stop` stops the emulator.
 - Windows not set up yet: signing (`keystore.properties` and the key must be copied from the MacBook by the
-  maintainer, never committed) and a replacement for `dev.sh` (bash/macOS only).
+  maintainer, never committed).
 - `.idea/` and `.kotlin/` are local IDE/compiler folders and stay out of git.
 - Git checks out text as CRLF on Windows (`core.autocrlf=true`); `*.sh` stays LF (`.gitattributes`) and the
   `.claude/scripts` checks run in Git Bash (`bash .claude/scripts/behaviour-check.sh`).

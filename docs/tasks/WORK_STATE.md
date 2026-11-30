@@ -23,8 +23,10 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
   loaded yet.
 - Streamer over adb from the Windows PC: `adb connect 192.168.1.32:5555` stays "unauthorized" even after "Always allow"
   on the TV. Next try: pair with a code (Wireless debugging > Pair device with pairing code, `adb pair IP:PORT CODE`).
+- `dev.ps1` (2026-11-30): Windows version of `dev.sh`. Checked on this PC: cold start (emulator off → booted, built,
+  installed, started in 31 s), warm run, portal answers 200, `stop`.
 - Not done yet on Windows: release build (`keystore.properties` and the signing key must be copied from the MacBook by
-  the maintainer, never committed); a Windows replacement for `dev.sh` (bash/macOS).
+  the maintainer, never committed).
 - Next step: maintainer chooses the next task from the open items below (top item: confirm on the Streamer that
   B-038 stops "Connection lost – retrying").
 
