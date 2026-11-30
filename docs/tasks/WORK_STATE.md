@@ -56,8 +56,15 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
 - Released: **1.5.20** (versionCode 37) from Windows: B-039 and the diagnostics language fix. 933 unit tests green,
   APK digest and version checked, release APK started in the emulator (fresh install, no playlist; portal and playback
   not tried with this build). `update.json` and both APK links of `TVMS-Player` and `TVMS-Streamer` answer, CI green.
-- Next step: install 1.5.20 on the Streamer and test the portal management cards there. Other open items below (top item: confirm on the Streamer that
-  B-038 stops "Connection lost – retrying").
+- Streamer: the maintainer installed 1.5.20 there through the in-app update (2026-11-30). adb from this PC still
+  "unauthorized" (also after a new connect); options: copy `~/.android/adbkey*` from the MacBook to
+  `C:/Users/Pascal/.android/`, or revoke USB debugging authorizations on the Streamer and accept the PC again.
+- Emulator after the release: the release app (installed fresh for the start test, no playlist) was removed again; only
+  "TVMS Player Dev" is there, debug build 1.5.20 (versionCode 37) with the real playlist. The debug app offers the
+  GitHub release as an update and refuses it ("belongs to another app"): expected, its package has the `.test` suffix.
+  The portal answers only while the app is on screen (after `dev.ps1` the Google TV home screen was in front once).
+- Next step: test the portal management cards on the Streamer (portal address and code from the phone card there).
+  Other open items below (top item: confirm on the Streamer that B-038 stops "Connection lost – retrying").
 
 ## Current state (2026-11-29)
 
