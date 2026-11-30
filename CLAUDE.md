@@ -38,8 +38,12 @@ is used: `C:\Users\Pascal\StudioProjects\TVMS-Player`.
   `%LOCALAPPDATA%\Android\Sdk\platform-tools`, `aapt2` and `apksigner` from `build-tools\36.0.0`.
 - Windows commands: `gradlew.bat testDebugUnitTest`, `gradlew.bat assembleRelease`. Do not run Gradle from the terminal
   while Android Studio syncs or builds (Windows file locks: "Could not delete …\app\build\…").
+- Windows emulator: AVD `GoogleTV_34` (`system-images;android-34;google-tv;x86`, TV 1080p, 4 GB RAM), installed with
+  `cmdline-tools\latest\bin\sdkmanager.bat`. Start: `emulator.exe -avd GoogleTV_34 -no-snapshot-save -gpu host
+  -dns-server 1.1.1.1,8.8.8.8`, then `adb -s emulator-5554 install -r app\build\outputs\apk\debug\app-debug.apk`.
+  Use `-s emulator-5554`, not `-e`, while a network device is connected.
 - Windows not set up yet: signing (`keystore.properties` and the key must be copied from the MacBook by the
-  maintainer, never committed), a Google TV emulator image and a replacement for `dev.sh` (bash/macOS only).
+  maintainer, never committed) and a replacement for `dev.sh` (bash/macOS only).
 - `.idea/` and `.kotlin/` are local IDE/compiler folders and stay out of git.
 - Git checks out text as CRLF on Windows (`core.autocrlf=true`); `*.sh` stays LF (`.gitattributes`) and the
   `.claude/scripts` checks run in Git Bash (`bash .claude/scripts/behaviour-check.sh`).

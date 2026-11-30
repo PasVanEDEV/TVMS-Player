@@ -18,9 +18,13 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
 - Done 2026-11-30 (maintainer's OK): Windows block in `CLAUDE.md` section 3; `.idea/` and `.kotlin/` in `.gitignore`.
   The behaviour check found no markers on Windows (CRLF working copy of the register); fixed: `*.sh` checked out as
   LF, the script strips `\r` while reading. Result on Windows: 110 markers, 0 missing.
+- Google TV emulator on Windows (2026-11-30): cmdline-tools installed, AVD `GoogleTV_34` (API 34 `google-tv` x86,
+  4 GB RAM); the debug build starts there (first-start "Add playlist" screen, portal answers on port 8765). No playlist
+  loaded yet.
+- Streamer over adb from the Windows PC: `adb connect 192.168.1.32:5555` stays "unauthorized" even after "Always allow"
+  on the TV. Next try: pair with a code (Wireless debugging > Pair device with pairing code, `adb pair IP:PORT CODE`).
 - Not done yet on Windows: release build (`keystore.properties` and the signing key must be copied from the MacBook by
-  the maintainer, never committed); Google TV emulator (only AVD `Medium_Phone_API_37.0`, no Google TV system image
-  yet); a Windows replacement for `dev.sh` (bash/macOS).
+  the maintainer, never committed); a Windows replacement for `dev.sh` (bash/macOS).
 - Next step: maintainer chooses the next task from the open items below (top item: confirm on the Streamer that
   B-038 stops "Connection lost – retrying").
 
