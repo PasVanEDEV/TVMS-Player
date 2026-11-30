@@ -136,6 +136,67 @@ object PortalPage {
         "restored" to ("Originalname zurück" to "Original name restored"),
         "err" to ("Fehler. Versuch es noch einmal." to "Error. Please try again."),
         "saved" to ("Gespeichert" to "Saved"),
+        // B-039: management cards (same German keys as the TV pages where they exist)
+        "apiKeys" to ("API-Schlüssel" to "API keys"),
+        "keysLead" to ("Schlüssel für Film-Infos, Wertungen und Untertitel. Das Portal zeigt gespeicherte Schlüssel nie an: Ein leeres Feld behält den gespeicherten Schlüssel." to "Keys for film information, ratings and subtitles. The portal never shows a stored key: an empty field keeps the stored key."),
+        "kTmdb" to ("TMDB (Film-Infos)" to "TMDB (film information)"),
+        "kOmdb" to ("OMDb (IMDb- und Rotten-Tomatoes-Wertung)" to "OMDb (IMDb and Rotten Tomatoes ratings)"),
+        "kSubs" to ("Untertitel online suchen" to "Search subtitles online"),
+        "phTmdb" to ("TMDB API-Schlüssel (v3)" to "TMDB API key (v3)"),
+        "phOmdb" to ("OMDb API-Schlüssel" to "OMDb API key"),
+        "phOs" to ("OpenSubtitles API-Schlüssel" to "OpenSubtitles API key"),
+        "phSd" to ("SubDL API-Schlüssel" to "SubDL API key"),
+        "notSet" to ("Nicht eingetragen" to "Not set"),
+        "keySave" to ("Speichern und prüfen" to "Save and check"),
+        "keyDel" to ("Schlüssel entfernen" to "Remove keys"),
+        "keysDelQ" to ("Alle Schlüssel von diesem Fernseher entfernen?" to "Remove all keys from this TV?"),
+        "keysRestart" to ("Starte die App danach einmal neu, damit alle Bereiche die Infos laden." to "Restart the app once afterwards so every area loads the information."),
+        "please" to ("Bitte warten …" to "Please wait …"),
+        "memory" to ("Speicher" to "Storage"),
+        "clrSearch" to ("Suchverlauf löschen" to "Clear search history"),
+        "clrHist" to ("Zuletzt geschaut löschen" to "Clear recently watched"),
+        "clrResume" to ("Weiterschauen löschen" to "Clear continue watching"),
+        "keepLists" to ("Meine Liste und Favoriten bleiben immer erhalten." to "My list and favorites are always kept."),
+        "delQ" to ("Wirklich löschen?" to "Really delete?"),
+        "backupLink" to ("Sicherung herunterladen oder einspielen" to "Download or restore a backup"),
+        "diag" to ("Diagnose" to "Diagnostics"),
+        "copyRep" to ("Bericht kopieren" to "Copy report"),
+        "copied" to ("Kopiert" to "Copied"),
+        "reloadPl" to ("Playlist neu laden" to "Reload playlist"),
+        "trakt" to ("Import & Trakt" to "Import & Trakt"),
+        "traktOn" to ("Mit Trakt verbunden" to "Connected to Trakt"),
+        "traktNo" to ("Nicht mit Trakt verbunden." to "Not connected to Trakt."),
+        "traktConnect" to ("Mit Trakt verbinden" to "Connect Trakt"),
+        "traktSync" to ("Jetzt synchronisieren" to "Sync now"),
+        "traktOff" to ("Trakt trennen" to "Disconnect Trakt"),
+        "traktOffQ" to ("Die Verbindung mit Trakt trennen?" to "Disconnect from Trakt?"),
+        "appUpd" to ("App-Aktualisierung" to "App update"),
+        "updCheck" to ("Jetzt nach Update suchen" to "Check for updates now"),
+        "updNew" to ("Installieren auf dem Fernseher: Glocke oben rechts." to "Install it on the TV: bell at the top right."),
+        "profiles" to ("Profile" to "Profiles"),
+        "profAdd" to ("Profil hinzufügen" to "Add profile"),
+        "activeP" to ("aktiv" to "active"),
+        "switchP" to ("Wechseln" to "Switch"),
+        "del" to ("Löschen" to "Delete"),
+        "profDelQ" to ("Dieses Profil mit Verlauf, Favoriten und Einstellungen löschen?" to "Delete this profile with its history, favourites and settings?"),
+        "profGoQ" to ("Profil wechseln? Die App startet auf dem Fernseher neu." to "Switch profile? The app restarts on the TV."),
+        "profLocked" to ("Das aktive Profil ist mit einer PIN geschützt. Gib die PIN ein, um Profile zu verwalten." to "The active profile is protected with a PIN. Enter the PIN to manage profiles."),
+        "restarting" to ("Die App startet auf dem Fernseher neu." to "The app restarts on the TV."),
+        "pinAdd" to ("PIN hinzufügen" to "Add PIN"),
+        "pinChange" to ("PIN ändern" to "Change PIN"),
+        "pinDel" to ("PIN entfernen" to "Remove PIN"),
+        "pinOld" to ("Aktuelle PIN eingeben" to "Enter current PIN"),
+        "pinNew" to ("Neue PIN festlegen" to "Set a new PIN"),
+        "pinRep" to ("PIN bestätigen" to "Confirm PIN"),
+        "pinMismatch" to ("Die PINs stimmen nicht überein" to "The PINs do not match"),
+        "pinFour" to ("Wähle eine 4-stellige PIN." to "Choose a 4-digit PIN."),
+        "cancel" to ("Abbrechen" to "Cancel"),
+        "resetAll" to ("Alles zurücksetzen" to "Reset all"),
+        "resetHint" to ("Setzt alle Einstellungen auf die Standardwerte zurück: Ansicht, Design, Menü, Player, Ton, Genres, Live TV und mehr. Playlists, Favoriten, Verlauf, Fortsetzen-Positionen und die PIN der Kindersicherung bleiben erhalten. Den Cache leerst du unter Speicher." to "Resets all settings to their defaults: view, design, menu, player, sound, genres, Live TV and more. Playlists, favorites, history, resume positions and the parental-control PIN are kept. Clear the cache under Storage."),
+        "resetBtn" to ("Alle Einstellungen zurücksetzen" to "Reset all settings"),
+        "resetQ1" to ("Wirklich alle Einstellungen zurücksetzen?" to "Really reset all settings?"),
+        "resetQ2" to ("Letzte Frage: Das lässt sich nicht rückgängig machen. Fortfahren?" to "Last question: this cannot be undone. Continue?"),
+        "resetDone" to ("Alle Einstellungen wurden zurückgesetzt." to "All settings were reset."),
     )
 
     private fun tr(li: Int, de: String, en: String): String = when (li) {
@@ -536,7 +597,7 @@ function listCard(k,t,items,lab){return secOpen('list-'+k,t)+items.map(function(
    '<button class="btn small" data-mv="-1" title="'+esc(lab.up)+'"'+(e.fixPos||i===0||items[i-1].fixPos?' disabled':'')+'>&#8593;</button>'+
    '<button class="btn small" data-mv="1" title="'+esc(lab.down)+'"'+(e.fixPos||i===items.length-1?' disabled':'')+'>&#8595;</button>'+
    (e.fixShow?'':swHtml(e.on,'data-ls="1"'))+'</div></div>'}).join('')+'</details>'}
-function loadSets(){Promise.all([api('sets',{li:LI}),api('langs'),api('orders',{li:LI})]).then(function(r){var d=r[0],langs=r[1],ls=r[2];
+function loadSets(){Promise.all([api('sets',{li:LI}),api('langs'),api('orders',{li:LI}),api('admin',{li:LI})]).then(function(r){var d=r[0],langs=r[1],ls=r[2];adm=r[3];
  var h=d.s.map(function(sec){return secOpen(sec.t,sec.t)+sec.i.map(function(e){
   var ctl=e.o?'<select data-set="'+esc(e.id)+'">'+e.o.map(function(o,i){return '<option value="'+i+'"'+(i===e.v?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'
    :swHtml(e.v===1,'data-set="'+esc(e.id)+'"');
@@ -545,18 +606,87 @@ function loadSets(){Promise.all([api('sets',{li:LI}),api('langs'),api('orders',{
  h+=secOpen('lang',L.language)+'<div class="setting"><div><b>'+esc(L.language)+'</b></div><select id="appLang"><option value=""'+(langs.c?'':' selected')+'>'+esc(L.auto)+'</option>'+
   langs.l.map(function(x){return '<option value="'+esc(x.c)+'"'+(x.c===langs.c?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</select></div></details>';
  h+=secOpen('parental',L.parental)+'<div class="setting"><div><b>'+esc(L.hideAdult)+'</b></div>'+swHtml(d.adult.hide,'id="adultSw"')+'</div>'+
-  '<div class="setting" id="pinRow" hidden><div><b>'+esc(L.pinNeed)+'</b></div><div class="row" style="display:flex;gap:8px"><input id="pinIn" type="password" inputmode="numeric" maxlength="8" style="width:120px"><button class="btn primary small" id="pinGo">OK</button></div></div></details>';
+  '<div class="setting" id="pinRow" hidden><div><b>'+esc(L.pinNeed)+'</b></div><div class="row" style="display:flex;gap:8px"><input id="pinIn" type="password" inputmode="numeric" maxlength="8" style="width:120px"><button class="btn primary small" id="pinGo">OK</button></div></div>'+
+  '<div class="setting"><div><b>PIN</b></div><div class="lrow">'+(d.adult.pin?'<button class="btn small" id="pinCh">'+esc(L.pinChange)+'</button><button class="btn small" id="pinRm">'+esc(L.pinDel)+'</button>':'<button class="btn small" id="pinAddB">'+esc(L.pinAdd)+'</button>')+'</div></div><div id="pinBox" hidden></div></details>';
  h+=secOpen('guide',L.guide)+'<p class="hint" style="margin-top:0">'+esc(d.guide.n>0?L.guideCount.replace('{0}',d.guide.n):d.guide.st)+'</p>'+
   '<label for="gUrl">'+esc(L.guideUrlL)+'</label><input id="gUrl" type="url" placeholder="https://…/xmltv.php?username=…&amp;password=…" value="'+esc(d.guide.u)+'">'+
   '<p class="hint">'+esc(L.guideUrlH)+'</p><div class="actions"><button class="btn primary small" id="gSave">'+esc(L.saveLoad)+'</button><button class="btn small" id="gReload">'+esc(L.reloadG)+'</button></div></details>';
+ h+=keysCard(adm.keys)+profCard(adm.profs)+storeCard()+diagCard()+traktCard(adm.trakt)+updCard(adm.ver)+resetCard();
  E('setBody').innerHTML=h;setPin=d.adult;
+ if(openSec.store)loadStore();if(openSec.diag)loadDiag();
 }).catch(fail)}
+// ---------- Management cards (B-039): the TV's buttons that are not plain settings
+var adm={},profPin='';
+function keysCard(k){var rows=[['tmdb',L.kTmdb,L.phTmdb],['omdb',L.kOmdb,L.phOmdb],['os',L.kSubs,L.phOs],['sd','',L.phSd]];
+ return secOpen('keys',L.apiKeys)+'<p class="hint" style="margin-top:0">'+esc(L.keysLead)+'</p>'+rows.map(function(r){
+  return (r[1]?'<label>'+esc(r[1])+'</label>':'<div style="height:8px"></div>')+'<div style="display:flex;gap:8px;align-items:center"><input type="password" data-key="'+r[0]+'" placeholder="'+esc(r[2])+'" autocomplete="off" spellcheck="false" style="flex:1">'+
+   '<span class="pill'+(k[r[0]]?' ok':'')+'" data-kpill="'+r[0]+'">'+esc(k[r[0]]?L.saved:L.notSet)+'</span></div><div class="hint" data-kst="'+r[0]+'" style="margin-top:4px"></div>'}).join('')+
+  '<p class="hint">'+esc(L.keysRestart)+'</p><div class="actions"><button class="btn primary small" id="kSave">'+esc(L.keySave)+'</button><button class="btn small" id="kDel">'+esc(L.keyDel)+'</button></div></details>'}
+function keyPills(k){document.querySelectorAll('[data-kpill]').forEach(function(p){var on=!!k[p.getAttribute('data-kpill')];p.className='pill'+(on?' ok':'');p.textContent=on?L.saved:L.notSet})}
+function profCard(p){var h=secOpen('profs',L.profiles);
+ if(p.lock)h+='<p class="hint" style="margin-top:0">'+esc(L.profLocked)+'</p><input type="password" id="profPin" inputmode="numeric" maxlength="4" style="width:140px;margin-bottom:8px" value="'+esc(profPin)+'">';
+ h+=p.l.map(function(x){var act=x.id===p.a;return '<div class="setting" data-pid="'+x.id+'" data-pin="'+(x.pin?1:0)+'"><div><b class="pname">'+esc(x.n)+'</b>'+(act?'<p>'+esc(L.activeP)+'</p>':'')+'</div><div class="lrow" style="flex-wrap:wrap;justify-content:flex-end">'+
+  (x.pin?'<span class="pill">PIN</span>':'')+(act?'':'<button class="lnk blue" data-pa="go">'+esc(L.switchP)+'</button>')+'<button class="lnk" data-pa="ren">'+esc(L.rename)+'</button>'+
+  '<button class="lnk" data-pa="pin">'+esc(x.pin?L.pinChange:L.pinAdd)+'</button>'+(act||x.id===0?'':'<button class="lnk" data-pa="del">'+esc(L.del)+'</button>')+'</div></div><div data-pinfor="'+x.id+'" hidden></div>'}).join('');
+ if(p.l.length<p.max)h+='<div class="actions"><button class="btn small" id="profAdd">'+esc(L.profAdd)+'</button></div>';
+ return h+'</details>'}
+function storeCard(){return secOpen('store',L.memory)+'<div id="stBody"><p class="hint">'+esc(L.please)+'</p></div>'+
+ '<div class="actions"><button class="btn small" data-clr="search">'+esc(L.clrSearch)+'</button><button class="btn small" data-clr="hist">'+esc(L.clrHist)+'</button><button class="btn small" data-clr="resume">'+esc(L.clrResume)+'</button></div>'+
+ '<p class="hint">'+esc(L.keepLists)+'</p><div class="actions"><a class="btn ghost small" href="/add" style="text-decoration:none">'+esc(L.backupLink)+'</a></div></details>'}
+function loadStore(){if(!E('stBody'))return;api('store',{li:LI}).then(function(r){var b=E('stBody');if(!b)return;
+ b.innerHTML=r.a.map(function(a){return '<div class="setting"><div><b>'+esc(a.n)+' · '+esc(a.s)+'</b><p>'+esc(a.d)+'</p></div><button class="btn small" data-clr="'+a.k+'">'+esc(L.clear)+'</button></div>'}).join('')+'<p class="hint">'+esc(r.t)+'</p>'}).catch(fail)}
+function diagCard(){return secOpen('diag',L.diag)+'<textarea id="dgText" readonly rows="14" style="width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--fg);font:12px/1.4 ui-monospace,Consolas,monospace"></textarea>'+
+ '<div class="actions"><button class="btn small" id="dgCopy">'+esc(L.copyRep)+'</button><button class="btn small" id="dgReload">'+esc(L.reloadPl)+'</button></div></details>'}
+function loadDiag(){var t=E('dgText');if(!t)return;t.value=L.please;api('diag').then(function(r){var x=E('dgText');if(x)x.value=r.t}).catch(fail)}
+function traktCard(tk){return secOpen('trakt',L.trakt)+'<div class="setting"><div><b>'+esc(tk.c?L.traktOn:L.traktNo)+'</b>'+(tk.st?'<p>'+esc(tk.st)+'</p>':'')+'</div></div><div class="actions">'+
+ (tk.c?'<button class="btn small" id="tkSync"'+(tk.run?' disabled':'')+'>'+esc(tk.run?L.please:L.traktSync)+'</button><button class="btn small" id="tkOff">'+esc(L.traktOff)+'</button>'
+  :'<a class="btn small" href="/add" style="text-decoration:none">'+esc(L.traktConnect)+'</a>')+
+ '<a class="btn ghost small" href="/add" style="text-decoration:none">'+esc(L.more)+'</a></div></details>'}
+function updCard(v){return secOpen('upd',L.appUpd)+'<p class="hint" style="margin-top:0">'+esc(v)+'</p><div class="actions"><button class="btn small" id="upCheck">'+esc(L.updCheck)+'</button></div><p class="hint" id="upSt"></p></details>'}
+function resetCard(){return secOpen('reset',L.resetAll)+'<p class="hint" style="margin-top:0">'+esc(L.resetHint)+'</p><div class="actions"><button class="btn small" id="rsAll" style="color:var(--danger)">'+esc(L.resetBtn)+'</button></div></details>'}
+// PIN form: current PIN (when one exists) and/or the new PIN twice; send(old,new) does the request
+function pinForm(box,needOld,withNew,send){box.hidden=false;
+ box.innerHTML='<div class="editor" style="padding-left:0">'+(needOld?'<label>'+esc(L.pinOld)+'</label><input type="password" inputmode="numeric" maxlength="4" class="pOld" style="width:140px">':'')+
+  (withNew?'<label>'+esc(L.pinNew)+'</label><input type="password" inputmode="numeric" maxlength="4" class="pNew" style="width:140px"><label>'+esc(L.pinRep)+'</label><input type="password" inputmode="numeric" maxlength="4" class="pRep" style="width:140px">':'')+
+  '<div class="actions"><button class="btn primary small" data-pf="ok">OK</button><button class="btn ghost small" data-pf="no">'+esc(L.cancel)+'</button></div></div>';
+ var f=box.querySelector('input');if(f)f.focus();
+ box.onclick=function(e){var a=e.target.getAttribute('data-pf');if(!a)return;if(a==='no'){box.hidden=true;box.innerHTML='';return}
+  var o=box.querySelector('.pOld'),n=box.querySelector('.pNew'),r=box.querySelector('.pRep');
+  if(withNew){if(n.value.length!==4||/[^0-9]/.test(n.value)){toast(L.pinFour,true);return}if(n.value!==r.value){toast(L.pinMismatch,true);return}}
+  send(o?o.value:'',n?n.value:'')}}
+function pinRes(r){if(r.ok){toast(L.saved);loadSets();return}toast(r.r==='locked'?L.locked:r.r==='invalid'?L.pinFour:L.pinBad,true)}
+function pp(){var i=E('profPin');if(i)profPin=i.value;return profPin}
+function profRes(r){if(r.ok){toast(L.saved);loadSets();return}toast(r.r==='locked'?L.locked:r.r?L.pinBad:L.err,true)}
+E('setBody').addEventListener('click',function(e){var b=e.target,id=b.id;
+ if(id==='pinAddB')pinForm(E('pinBox'),false,true,function(o,n){api('pinset',{old:'','new':n},true).then(pinRes).catch(fail)});
+ else if(id==='pinCh')pinForm(E('pinBox'),true,true,function(o,n){api('pinset',{old:o,'new':n},true).then(pinRes).catch(fail)});
+ else if(id==='pinRm')pinForm(E('pinBox'),true,false,function(o){api('pinclr',{old:o},true).then(pinRes).catch(fail)});
+ else if(id==='kSave'){var o={li:LI};document.querySelectorAll('[data-key]').forEach(function(x){o[x.getAttribute('data-key')]=x.value});b.disabled=true;b.textContent=L.please;
+  api('keysset',o,true).then(function(r){keyPills(r.keys);document.querySelectorAll('[data-key]').forEach(function(x){x.value=''});
+   for(var k in r.st){var s=document.querySelector('[data-kst="'+k+'"]');if(s){s.textContent=r.st[k].t;s.style.color=r.st[k].ok?'var(--accent)':'var(--danger)'}}toast(L.saved)}).catch(fail)
+   .then(function(){b.disabled=false;b.textContent=L.keySave})}
+ else if(id==='kDel'){if(confirm(L.keysDelQ))api('keysdel',{},true).then(function(r){keyPills(r.keys);document.querySelectorAll('[data-kst]').forEach(function(s){s.textContent=''});toast(L.saved)}).catch(fail)}
+ else if(b.getAttribute('data-clr')){if(confirm(L.delQ))api('storeclr',{k:b.getAttribute('data-clr')},true).then(function(){toast(L.saved);loadStore()}).catch(fail)}
+ else if(id==='dgCopy'){var t=E('dgText');t.focus();t.select();try{document.execCommand('copy')}catch(x){}try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value)}catch(x){}toast(L.copied)}
+ else if(id==='dgReload')api('reload').then(function(r){toast(r.ok?L.loading:L.err,!r.ok)}).catch(fail);
+ else if(id==='tkSync'){b.disabled=true;api('traktsync').then(function(){toast(L.please);setTimeout(loadSets,4000)}).catch(fail)}
+ else if(id==='tkOff'){if(confirm(L.traktOffQ))api('traktoff').then(function(){toast(L.saved);setTimeout(loadSets,800)}).catch(fail)}
+ else if(id==='upCheck'){b.disabled=true;E('upSt').textContent=L.please;api('updcheck',{li:LI}).then(function(r){E('upSt').textContent=r.st+(r['new']?' · '+L.updNew:'')}).catch(fail).then(function(){b.disabled=false})}
+ else if(id==='rsAll'){if(confirm(L.resetQ1)&&confirm(L.resetQ2))api('resetall',{sure:'RESET'},true).then(function(){toast(L.resetDone);loadSets()}).catch(fail)}
+ else if(id==='profAdd')api('profadd',{pin:pp()},true).then(profRes).catch(fail);
+ else if(b.getAttribute('data-pa')){var row=b.closest('[data-pid]'),pid=row.getAttribute('data-pid'),a=b.getAttribute('data-pa');
+  if(a==='go'){if(confirm(L.profGoQ))api('profgo',{id:pid,pin:pp()},true).then(function(r){if(r.ok)toast(L.restarting);else profRes(r)}).catch(fail)}
+  else if(a==='ren'){var n=prompt(L.newName,row.querySelector('.pname').textContent);if(n&&n.trim())api('profren',{id:pid,n:n.trim(),pin:pp()},true).then(profRes).catch(fail)}
+  else if(a==='del'){if(confirm(L.profDelQ))api('profdel',{id:pid,pin:pp()},true).then(profRes).catch(fail)}
+  else if(a==='pin')pinForm(E('setBody').querySelector('[data-pinfor="'+pid+'"]'),row.getAttribute('data-pin')==='1',true,function(o,n){api('pinset',{id:pid,old:o,'new':n,pin:pp()},true).then(pinRes).catch(fail)})}});
 var setPin={};
 function setValue(id,v){api('setv',{id:id,v:v}).then(function(){toast(L.saved);loadSets()}).catch(fail)}
 E('setBody').addEventListener('change',function(e){var s=e.target;
  if(s.getAttribute('data-set'))setValue(s.getAttribute('data-set'),s.value);
  if(s.id==='appLang')api('setlang',{c:s.value}).then(function(){toast(L.saved)}).catch(fail)});
-E('setBody').addEventListener('toggle',function(e){var t=e.target;if(t.getAttribute&&t.getAttribute('data-sec'))openSec[t.getAttribute('data-sec')]=t.open},true);
+E('setBody').addEventListener('toggle',function(e){var t=e.target;if(!t.getAttribute||!t.getAttribute('data-sec'))return;var k=t.getAttribute('data-sec'),was=openSec[k];openSec[k]=t.open;
+ // B-039: storage sizes and the report load when their card opens (the sizes can take a moment)
+ if(t.open&&!was){if(k==='store')loadStore();if(k==='diag')loadDiag()}},true);
 E('setBody').addEventListener('click',function(e){var b=e.target;
  var lr=b.closest?b.closest('[data-lk]'):null;
  if(lr&&b.getAttribute('data-mv')){api('ordermove',{k:lr.getAttribute('data-lk'),id:lr.getAttribute('data-lid'),d:b.getAttribute('data-mv')}).then(function(){toast(L.moved);loadSets()}).catch(fail);return}

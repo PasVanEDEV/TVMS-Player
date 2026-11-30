@@ -11,7 +11,7 @@ class PortalSettingsAllTest {
     companion object {
         private val BLOCKS by lazy { listOf(DictW, DictA, DictB, DictC, DictD, DictE, DictF, DictG, DictH, DictI, DictJ, DictK, DictL, DictM, DictN, DictO, DictP,
             DictEn1, DictEn2, DictEn3, DictEn4, DictPm, DictT051, DictT055, DictSport, DictT031, DictPhone, DictT070, DictT071, DictT078,
-            DictT079, DictTrailer, DictT080, DictT081, DictTvms, DictPortal, DictAccount, DictGuideLink, DictLiveMenu, DictAudio) }
+            DictT079, DictTrailer, DictT080, DictT081, DictTvms, DictPortal, DictAccount, DictGuideLink, DictLiveMenu, DictAudio, DictPortalAdmin) }
         /** Every translation key of the main dictionaries. */
         private val KEYS by lazy { BLOCKS.flatMap { b -> b.lines().filter { '¦' in it }.map { it.substringBefore('¦').trim() } }.toSet() }
 
@@ -55,7 +55,7 @@ class PortalSettingsAllTest {
         for (id in listOf("autoStart", "sysKeyboard", "clockPos", "quality", "fallback", "tunnel", "deadHide", "dualSplit", "level", "remind",
             "timeFmt", "tz", "cardSize", "sidePos", "gridCols", "sort", "hero", "cardW", "catView", "accent", "bg", "motion", "scale", "font",
             "fitX", "showClock", "autoGenres", "privParental", "mergeSeasons", "refresh", "askProfile", "sportLive", "sportStart", "bTile",
-            "bLogos", "autoUpdate"))
+            "bLogos", "autoUpdate", "subSize", "subColor", "subBg", "subEdge"))
             assertTrue(id, id in ids)
         val all = PortalSettings.SECTIONS.flatMap { it.entries }
         assertEquals(all.size, ids.size)
@@ -66,5 +66,11 @@ class PortalSettingsAllTest {
         assertTrue(PortalLogic.validStep(1))
         assertFalse(PortalLogic.validStep(0))
         assertFalse(PortalLogic.validStep(3))
+    }
+
+    /** B-039: every text of the portal page has a dictionary row, so other languages never fall back to English only. */
+    @Test fun everyPortalPageTextHasADictionaryRow() {
+        val missing = PortalPage.TEXTS.map { it.second.first }.filter { it !in KEYS && it !in NAMES }
+        assertTrue(missing.joinToString("\n"), missing.isEmpty())
     }
 }

@@ -61,6 +61,16 @@ object RemoteHub {
         s.traktStart = { TraktSignIn.start() }
         s.traktFinish = { code, state -> appCtx?.let { TraktSignIn.finish(it, code, state) } ?: TraktAuth.Outcome.REJECTED }
         s.portal = { li -> PortalPage.page(li) }
+        // B-039: the page "More options" (/add) also offers backup download, restore and the report, like the transfer page
+        s.backup = { pl -> appCtx?.let { Backup.exportText(it, pl) } }
+        s.restore = { text ->
+            val c = appCtx
+            val ok = c != null && Backup.restoreText(c, text) >= 0
+            // Restart so all settings apply (after answering the browser)
+            if (ok) main.postDelayed({ appCtx?.let { Profiles.restart(it) } }, 1500)
+            ok
+        }
+        s.crash = { appCtx?.let { phoneDiagReport(it) } }
         s.api = { name, q ->
             // The phone opened the page or used it: close the QR card on the TV (it would otherwise stay in front of the player).
             // "state" is polled all the time and must not count.
@@ -209,6 +219,11 @@ object RemoteHub {
             in RemotePortal.ACTIONS -> {
                 val c = appCtx ?: return null
                 RemotePortal.handle(name, q, c, { f -> main.post { f() } }, { f -> onMain(false, f) })
+            }
+            // B-039: management actions (API keys, memory, diagnostics, Trakt, updates, profiles, PIN, reset all)
+            in RemoteAdmin.ACTIONS -> {
+                val c = appCtx ?: return null
+                RemoteAdmin.handle(name, q, c, { f -> main.post { f() } }, { f -> onMain(false, f) }, { f -> onMain<String?>(null, f) })
             }
             "state" -> onMain(RemoteLogic.state(false, "", false, 0, 0, false)) {
                 val p = player

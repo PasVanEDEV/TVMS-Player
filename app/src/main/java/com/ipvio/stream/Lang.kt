@@ -59,6 +59,13 @@ object Lang {
         I18nCore.loadColumn(I18nCore.CODES.indexOf("pl"), DictPortalPl)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("zh"), DictPortalZh)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("pt"), DictPortalPt)
+        // B-039: portal management cards
+        I18nCore.load(DictPortalAdmin)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("nl"), DictPortalAdminNl)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("ar"), DictPortalAdminAr)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("pl"), DictPortalAdminPl)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("zh"), DictPortalAdminZh)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("pt"), DictPortalAdminPt)
         I18nCore.load(DictAccount)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("nl"), DictAccountNl)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("ar"), DictAccountAr)

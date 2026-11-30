@@ -148,6 +148,17 @@ internal object PortalSettings {
             choice("levelSpeech", "Dialoge hervorheben", AudioLevelLogic.SPEECH_DB.map { if (it == 0) "Aus" else "+$it dB" }, false,
                 { AudioLevel.speech }, { c, v -> AudioLevel.setCustom(c, speechIdx = v) }, shown = { AudioLevel.mode == AudioLevelLogic.MODE_CUSTOM })
         )),
+        // B-039: Settings > Audio & subtitles > subtitle style
+        Section("Untertitel-Stil", listOf(
+            choice("subSize", "Größe", SubStyle.SIZES.map { it.first }, false, { AppSettings.subSize },
+                { c, v -> AppSettings.setSub(c, v, AppSettings.subColor, AppSettings.subBg, AppSettings.subEdge) }),
+            choice("subColor", "Farbe", SubStyle.COLORS.map { it.first }, false, { AppSettings.subColor },
+                { c, v -> AppSettings.setSub(c, AppSettings.subSize, v, AppSettings.subBg, AppSettings.subEdge) }),
+            choice("subBg", "Hintergrund", SubStyle.BGS.map { it.first }, false, { AppSettings.subBg },
+                { c, v -> AppSettings.setSub(c, AppSettings.subSize, AppSettings.subColor, v, AppSettings.subEdge) }),
+            choice("subEdge", "Rand", SubStyle.EDGES, false, { AppSettings.subEdge },
+                { c, v -> AppSettings.setSub(c, AppSettings.subSize, AppSettings.subColor, AppSettings.subBg, v) })
+        )),
         Section("Live-TV & Guide", listOf(
             toggle("genres", "Genre-Kategorien in Live TV", "Sport, Filme, Dokumentationen, Kinder, Nachrichten und Musik stehen vor den Kategorien deines Anbieters. Aus = nur die Kategorien deines Anbieters, in seiner Reihenfolge, direkt nach „Alle Sender“.",
                 { LiveSettings.genres }, { c, v -> LiveSettings.setGenres(c, v) }),
