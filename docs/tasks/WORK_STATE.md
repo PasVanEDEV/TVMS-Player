@@ -16,6 +16,8 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
   Android Studio built in the same folder at the same time (Windows file lock); not a code problem. Do not build from
   the terminal while Studio syncs or builds.
 - Done 2026-11-30 (maintainer's OK): Windows block in `CLAUDE.md` section 3; `.idea/` and `.kotlin/` in `.gitignore`.
+  The behaviour check found no markers on Windows (CRLF working copy of the register); fixed: `*.sh` checked out as
+  LF, the script strips `\r` while reading. Result on Windows: 110 markers, 0 missing.
 - Not done yet on Windows: release build (`keystore.properties` and the signing key must be copied from the MacBook by
   the maintainer, never committed); Google TV emulator (only AVD `Medium_Phone_API_37.0`, no Google TV system image
   yet); a Windows replacement for `dev.sh` (bash/macOS).

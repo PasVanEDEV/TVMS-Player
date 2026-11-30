@@ -41,6 +41,8 @@ is used: `C:\Users\Pascal\StudioProjects\TVMS-Player`.
 - Windows not set up yet: signing (`keystore.properties` and the key must be copied from the MacBook by the
   maintainer, never committed), a Google TV emulator image and a replacement for `dev.sh` (bash/macOS only).
 - `.idea/` and `.kotlin/` are local IDE/compiler folders and stay out of git.
+- Git checks out text as CRLF on Windows (`core.autocrlf=true`); `*.sh` stays LF (`.gitattributes`) and the
+  `.claude/scripts` checks run in Git Bash (`bash .claude/scripts/behaviour-check.sh`).
 
 The MacBook setup below still applies when the maintainer works there:
 

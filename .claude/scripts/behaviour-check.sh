@@ -31,7 +31,7 @@ while IFS= read -r line; do
       missing=$((missing + 1))
     fi
   fi
-done < "$REG"
+done < <(tr -d '\r' < "$REG")  # tolerate CRLF working copies (Windows)
 
 if [ "$total" -eq 0 ]; then
   echo "behaviour-check: no markers found in $REG" >&2
