@@ -32,8 +32,10 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
 - Emulator report of 30 Nov 2026 (not the Streamer): B-038 waiting seen again ("waits until playback stops", then
   "started … nothing playing"); playlist download timed out once (SocketTimeoutException); 7× playback
   `ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED` at 10:57 (`UnrecognizedInputFormatException`: the provider sent no video,
-  hypothesis: the one connection was in use elsewhere, unverified). Open question: report "2489 channels" while the
-  guide shows "All channels 24592".
+  hypothesis: the one connection was in use elsewhere, unverified). The question "report 2489 channels, guide 24592"
+  is answered, no bug: 300 live categories were hidden in the portal (`ipvio_ignored`, `IgnoredGroups`); the screenshot
+  with 24592 was taken before that. Measured: unfiltered 24591 live, shown 2471; Live TV "All channels" and the report
+  both show 2471.
 - Streamer over adb: still "unauthorized" from this PC (dialog accepted twice, also after toggling USB debugging).
   Wireless debugging cannot be switched on (the Streamer is on a cable). Next: copy `adbkey`/`adbkey.pub` from the Mac.
 - Not done yet on Windows: release build (`keystore.properties` and the signing key must be copied from the MacBook by
