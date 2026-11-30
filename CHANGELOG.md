@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.20 (versionCode 37)
 - Management portal: the TV's management buttons are now in Settings too (B-039): API keys (typed or pasted, checked; a stored key is never shown), storage (cache sizes, clear history), diagnostics report and "Reload playlist", Trakt "Sync now" and "Disconnect Trakt", "Check for updates now", profiles (switch, rename, delete, add, PIN), parental PIN (add, change, remove; needs the current PIN) and "Reset all" (asks twice); the subtitle style is a settings section. "More options" now also offers backup download and restore
 - Settings > Diagnostics: "Copy report" and the report on the phone are now in the app's language (labels and values were copied in German); the screen density is translated too; "Screen kept on" no longer shows "onon (playlist)" or "onoff" (B-020)
 
