@@ -76,7 +76,7 @@ Own `prefs(c)` helpers: 47 (was 32). `runCatching`: 388 uses; many swallow error
 | SetJavaScriptEnabled (2) | `TrailerDialog.kt:108`, `TrailerPreview.kt:156` | Needed for trailer playback; check that only trusted URLs load |
 | UseKtx (222) | everywhere | Style only |
 
-**Dependencies with newer versions:** Gradle 9.6.0 → 9.9.3, AGP 9.4.1 → 9.5.3, Kotlin Compose plugin 2.2.10 → 2.4.21,
+**Dependencies with newer versions:** Gradle 9.6.0 → 9.9.3, Kotlin Compose plugin 2.2.10 → 2.4.21,
 Compose BOM 2026.09.00 → 2026.11.01, WorkManager 2.10.0 → 2.12.0, WireGuard tunnel → 1.0.20260102, OkHttp 4.12.0 → 5.5.1 (major), org.json.
 Upgrades need approval (CLAUDE.md section 6).
 

@@ -12,7 +12,7 @@ Working rules for AI-assisted changes to this repository. Read this file first i
   `README.md`; keep it. Do not add other references to the original project.
 - Application ID `com.pasvanedev.tvmsstreamer` (debug build: suffix `.test`, name "TVMS Player Dev"). The Kotlin package
   stays `com.ipvio.stream`: it is internal only, and renaming it touches every file and the manifest components.
-- Stack: Kotlin, Jetpack Compose without material3, Media3/ExoPlayer, OkHttp, Coil, WorkManager. AGP 9.4, Gradle 9.6,
+- Stack: Kotlin, Jetpack Compose without material3, Media3/ExoPlayer, OkHttp, Coil, WorkManager. AGP 9.5, Gradle 9.6,
   JDK 25, compileSdk 37.
 - The maintainer uses the app on **one Google TV Streamer** with a large Xtream playlist (subscription with one
   connection). Judge features by their value on that setup.
