@@ -38,6 +38,10 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
   both show 2471.
 - Streamer over adb: still "unauthorized" from this PC (dialog accepted twice, also after toggling USB debugging).
   Wireless debugging cannot be switched on (the Streamer is on a cable). Next: copy `adbkey`/`adbkey.pub` from the Mac.
+- AGP 9.4.1 → 9.5.3 (2026-11-30, maintainer's OK, commit `cf30477`, pushed): unit tests and debug build green
+  locally, CI "Build APK" green. Not run: release build, Lint, emulator check. `CLAUDE.md`, `docs/ARCHITECTURE.md` and
+  `docs/TECH-DEBT.md` updated (`9595485`, pushed); older notes that name 9.4.1 stay as history. The first release build
+  with 9.5.3 must check R8 (ADR 0005) and the start of the app.
 - Not done yet on Windows: release build (`keystore.properties` and the signing key must be copied from the MacBook by
   the maintainer, never committed).
 - Next step: maintainer chooses the next task from the open items below (top item: confirm on the Streamer that
