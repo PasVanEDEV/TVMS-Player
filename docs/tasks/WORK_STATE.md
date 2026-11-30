@@ -1,4 +1,4 @@
-Last update: 2026-11-30 (TVMS Player 1.5.19). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-30 (TVMS Player 1.5.20). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
@@ -50,10 +50,13 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
   (not connected), release build, the Streamer. Open: Trakt texts are English outside German (existing TV rows);
   drafted translations not reviewed by a native speaker. The emulator's debug app has "Reachable while the app is open"
   on (fixed code 482913).
-- Not done yet on Windows: release build (`keystore.properties` and the signing key must be copied from the MacBook by
-  the maintainer, never committed).
-- Next step: release with B-039 and the diagnostics language fix (needs the keystore on Windows or the MacBook), then
-  test the portal management cards on the Streamer. Other open items below (top item: confirm on the Streamer that
+- Signing on Windows (2026-11-30): the key was found on the MacBook (`~/Documents/TVMS-Streamer-signing/`) and copied to
+  `C:/Users/Pascal/keys/tvms-streamer-release.jks`; `keystore.properties` in the project root. Digest checked:
+  `14ff5250…3921`. The maintainer should keep a second copy (USB stick or password manager).
+- Released: **1.5.20** (versionCode 37) from Windows: B-039 and the diagnostics language fix. 933 unit tests green,
+  APK digest and version checked, release APK started in the emulator (fresh install, no playlist; portal and playback
+  not tried with this build). `update.json` and both APK links of `TVMS-Player` and `TVMS-Streamer` answer, CI green.
+- Next step: install 1.5.20 on the Streamer and test the portal management cards there. Other open items below (top item: confirm on the Streamer that
   B-038 stops "Connection lost – retrying").
 
 ## Current state (2026-11-29)

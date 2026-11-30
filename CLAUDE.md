@@ -45,8 +45,8 @@ is used: `C:\Users\Pascal\StudioProjects\TVMS-Player`.
   Use `-s emulator-5554`, not `-e`, while a network device is connected.
 - `.\dev.ps1` is the Windows `dev.sh`: starts `GoogleTV_34` if needed, builds, installs, starts the debug app and
   forwards port 8765; `.\dev.ps1 stop` stops the emulator.
-- Windows not set up yet: signing (`keystore.properties` and the key must be copied from the MacBook by the
-  maintainer, never committed).
+- Windows signing (since 2026-11-30): `keystore.properties` in the project root (git-ignored), key file
+  `C:/Users/Pascal/keys/tvms-streamer-release.jks` (certificate digest in section 12). Never commit either.
 - `.idea/` and `.kotlin/` are local IDE/compiler folders and stay out of git.
 - Git checks out text as CRLF on Windows (`core.autocrlf=true`); `*.sh` stays LF (`.gitattributes`) and the
   `.claude/scripts` checks run in Git Bash (`bash .claude/scripts/behaviour-check.sh`).
@@ -163,7 +163,7 @@ errors must not slip in. No blanket suppressions, no project-wide auto-formattin
 - `.github/workflows/build.yml`: unit tests and a debug build on every push to `main`. Must be green after a push.
 - `.github/workflows/release.yml`: **manual only** (`workflow_dispatch`). It needs signing secrets that are not on
   GitHub; it checks the release certificate digest `14ff52508dfb47fad5d5bace51740224327e26ff749af7e0b9aca8e5422d3921`.
-  Releases are published from the MacBook (section 16).
+  Releases are published from the maintainer's machine (Windows or MacBook, section 16).
 - Changing either workflow needs approval.
 
 ## 13. Documentation
