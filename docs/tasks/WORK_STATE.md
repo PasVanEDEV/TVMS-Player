@@ -1,6 +1,26 @@
-Last update: 2026-11-29 (TVMS Player 1.5.19). Read `CLAUDE.md` first, then this file.
+Last update: 2026-11-30 (TVMS Player 1.5.19). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## Handoff 2026-11-30: new Windows workstation
+
+- The maintainer now works on a **Windows 11** PC with Claude Code inside Android Studio. Working copy:
+  `C:\Users\Pascal\StudioProjects\TVMS-Player` (clone of `origin/main`, commit `f49114b`). The old copy
+  `C:\Users\Pascal\Documents\TVMS-Player` is not used any more; do not work in two copies.
+- Installed on 2026-11-30: Temurin JDK 25.0.5.1 (`C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot`,
+  `JAVA_HOME` set machine-wide), Android Studio 2026.2.2, SDK in `%LOCALAPPDATA%\Android\Sdk` (platform android-37.0,
+  build-tools 36.0.0, platform-tools, emulator, system image android-37 `google_apis_playstore`). `local.properties`
+  has `sdk.dir`.
+- Checked: `gradlew.bat testDebugUnitTest` → BUILD SUCCESSFUL, 915 tests in 147 classes, 0 failures (run outside
+  Android Studio). A first run failed with "Could not delete …\app\build\intermediates\built_in_kotlinc\…" because
+  Android Studio built in the same folder at the same time (Windows file lock); not a code problem. Do not build from
+  the terminal while Studio syncs or builds.
+- Done 2026-11-30 (maintainer's OK): Windows block in `CLAUDE.md` section 3; `.idea/` and `.kotlin/` in `.gitignore`.
+- Not done yet on Windows: release build (`keystore.properties` and the signing key must be copied from the MacBook by
+  the maintainer, never committed); Google TV emulator (only AVD `Medium_Phone_API_37.0`, no Google TV system image
+  yet); a Windows replacement for `dev.sh` (bash/macOS).
+- Next step: maintainer chooses the next task from the open items below (top item: confirm on the Streamer that
+  B-038 stops "Connection lost – retrying").
 
 ## Current state (2026-11-29)
 

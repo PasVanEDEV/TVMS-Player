@@ -19,3 +19,7 @@ secrets.properties
 keystore.properties
 *.jks
 *.keystore
+
+# IDE and Kotlin compiler state (local only)
+.idea/
+.kotlin/

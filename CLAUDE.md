@@ -30,7 +30,19 @@ Working rules for AI-assisted changes to this repository. Read this file first i
 
 ## 3. Environment
 
-The assistant works on the maintainer's MacBook and can build and test:
+Since 2026-11-30 the maintainer works on a **Windows 11** PC (Claude Code inside Android Studio). Only one working copy
+is used: `C:\Users\Pascal\StudioProjects\TVMS-Player`.
+
+- Windows environment: `JAVA_HOME` = Temurin JDK 25 (`C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot`,
+  set machine-wide), SDK in `%LOCALAPPDATA%\Android\Sdk` (`sdk.dir` in `local.properties`), `adb` from
+  `%LOCALAPPDATA%\Android\Sdk\platform-tools`, `aapt2` and `apksigner` from `build-tools\36.0.0`.
+- Windows commands: `gradlew.bat testDebugUnitTest`, `gradlew.bat assembleRelease`. Do not run Gradle from the terminal
+  while Android Studio syncs or builds (Windows file locks: "Could not delete …\app\build\…").
+- Windows not set up yet: signing (`keystore.properties` and the key must be copied from the MacBook by the
+  maintainer, never committed), a Google TV emulator image and a replacement for `dev.sh` (bash/macOS only).
+- `.idea/` and `.kotlin/` are local IDE/compiler folders and stay out of git.
+
+The MacBook setup below still applies when the maintainer works there:
 
 - Environment for Gradle: `JAVA_HOME=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home`,
   `ANDROID_HOME=$HOME/Library/Android/sdk`, `PATH` with `$ANDROID_HOME/platform-tools`.
