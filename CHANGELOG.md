@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Settings > Diagnostics: "Copy report" and the report on the phone are now in the app's language (labels and values were copied in German); the screen density is translated too; "Screen kept on" no longer shows "onon (playlist)" or "onoff" (B-020)
 
 ## 1.5.19 (versionCode 36)
 - Playlist downloads note what started them in the diagnostics log; on a one-connection subscription an automatic download waits until playback stops, and one that runs pauses when playback starts and continues afterwards (B-038)

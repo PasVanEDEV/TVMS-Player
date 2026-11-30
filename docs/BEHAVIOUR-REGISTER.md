@@ -158,10 +158,15 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 
 - Expected: "Am Handy öffnen" starts the transfer page (address, QR code and code), where "Letzten Absturzbericht anzeigen" shows the whole report as text to copy.
   The log is one focus stop: Down and Up scroll it, and at the end or the top the focus leaves the box.
+  The report is in the UI language on the TV page, in "Copy report" and on the phone page (labels and values, e.g.
+  "Load status: ready", "960 × 540 dp · density 2.00"); "Screen kept on" lists "on (reason)" and "off" once each.
 - Marker: `PhoneImport { }.apply { crash = { phoneDiagReport(ctx) } }` in `app/src/main/java/com/ipvio/stream/SettingsPlayerPages.kt`
 - Marker: `if (down && scroll.value >= scroll.maxValue) false` in `app/src/main/java/com/ipvio/stream/SettingsPlayerPages.kt`
+- Marker: `val text = DiagLogic.reportText(shown) { Lang.tr(it) }` in `app/src/main/java/com/ipvio/stream/SettingsPlayerPages.kt`
+- Marker: `DiagLogic.awakeEntry(it.second, Lang.tr("an"), Lang.tr("aus"))` in `app/src/main/java/com/ipvio/stream/SettingsPlayerPages.kt`
 - Test steps: Settings > Diagnostics: "Am Handy öffnen", scan the QR code on the phone, open "Letzten Absturzbericht anzeigen": the whole report is there. On the TV, Down reaches the log box in a few presses and scrolls to the end.
-- Status: not device tested.
+  With the language English: every label and value is English (also after "Copy report", pasted elsewhere); "Screen kept on" shows "off" and "on (playlist)", not "onoff"/"onon".
+- Status: not device tested. Report language and "Screen kept on" (30 Nov 2026): logic tested (`DiagReportTest`); the TV page checked in the Google TV emulator with remote keys; "Copy report" and the phone page not seen (same function as the test).
 
 ### B-010 Trakt sign-in on the phone: the login link opens in its own tab
 

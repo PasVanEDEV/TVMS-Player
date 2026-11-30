@@ -25,6 +25,17 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
   on the TV. Next try: pair with a code (Wireless debugging > Pair device with pairing code, `adb pair IP:PORT CODE`).
 - `dev.ps1` (2026-11-30): Windows version of `dev.sh`. Checked on this PC: cold start (emulator off → booted, built,
   installed, started in 31 s), warm run, portal answers 200, `stop`.
+- Diagnostics report language fix (2026-11-30, unreleased, B-020): "Copy report" and the phone report translate
+  labels and values (`DiagLogic.reportText`), density translated, "Screen kept on" without "onon"/"onoff"
+  (`DiagLogic.awakeEntry`). 918 unit tests green; TV page checked in the Google TV emulator; "Copy report" and the
+  phone page not seen. Release build not run (no keystore on Windows yet).
+- Emulator report of 30 Nov 2026 (not the Streamer): B-038 waiting seen again ("waits until playback stops", then
+  "started … nothing playing"); playlist download timed out once (SocketTimeoutException); 7× playback
+  `ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED` at 10:57 (`UnrecognizedInputFormatException`: the provider sent no video,
+  hypothesis: the one connection was in use elsewhere, unverified). Open question: report "2489 channels" while the
+  guide shows "All channels 24592".
+- Streamer over adb: still "unauthorized" from this PC (dialog accepted twice, also after toggling USB debugging).
+  Wireless debugging cannot be switched on (the Streamer is on a cable). Next: copy `adbkey`/`adbkey.pub` from the Mac.
 - Not done yet on Windows: release build (`keystore.properties` and the signing key must be copied from the MacBook by
   the maintainer, never committed).
 - Next step: maintainer chooses the next task from the open items below (top item: confirm on the Streamer that

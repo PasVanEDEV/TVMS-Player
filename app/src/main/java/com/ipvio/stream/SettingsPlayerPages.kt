@@ -303,7 +303,8 @@ internal fun diagReportLines(ctx: Context): List<Pair<String, String>> {
         "Version" to version,
         "Installiert" to runCatching { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(ctx.packageManager.getPackageInfo(ctx.packageName, 0).lastUpdateTime)) }.getOrDefault("?"),
         "Sprache" to (Lang.code() + " · Index " + Lang.index),
-        "Bildschirm" to "${cfg.screenWidthDp} × ${cfg.screenHeightDp} dp · Dichte ${"%.2f".format(java.util.Locale.US, dens)}",
+        // The density goes after the translated pattern: with the number inside, "Dichte" matched no dictionary row
+        "Bildschirm" to Lang.tr("${cfg.screenWidthDp} × ${cfg.screenHeightDp} dp · Dichte") + " " + "%.2f".format(java.util.Locale.US, dens),
         "Playlist" to (PlaylistStore.lists.getOrNull(PlaylistStore.active)?.name ?: "keine"),
         "Inhalte" to "${counts.first} Sender · ${counts.second} Filme · ${counts.third} Serien",
         "Ladezustand" to (if (PlaylistStore.loading) "lädt …" else PlaylistStore.error ?: "bereit"),
@@ -316,7 +317,7 @@ internal fun diagReportLines(ctx: Context): List<Pair<String, String>> {
         "Bildschirm wach" to (if (ScreenAwake.isOn) Lang.tr("an") + " (" + ScreenAwake.reasons + ")" else Lang.tr("aus")) +
             ScreenAwake.history.joinToString("") {
                 "\n" + DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(it.first)) + "  " +
-                    (if (it.second == "aus") Lang.tr("aus") else Lang.tr("an") + it.second.removePrefix("an"))
+                    DiagLogic.awakeEntry(it.second, Lang.tr("an"), Lang.tr("aus"))
             },
         "Weiterschauen" to (ResumeLog.also { it.init(ctx) }.lines.take(12).joinToString("\n") { ResumeLog.display(it) }.ifBlank { "noch nichts gemerkt" }),
         "Letzter Absturz" to (CrashLog.last(ctx)?.let { it.first + "  (" + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it.second)) + ")" } ?: "keiner")
@@ -334,7 +335,7 @@ internal fun DiagPage(ctx: Context, reload: () -> Unit) {
     DisposableEffect(Unit) { onDispose { server.stop() } }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         PillButton("Bericht kopieren") {
-            val text = shown.joinToString("\n") { it.first + ": " + it.second }
+            val text = DiagLogic.reportText(shown) { Lang.tr(it) }
             runCatching {
                 val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
                 cm?.setPrimaryClip(android.content.ClipData.newPlainText("TVMS Diagnose", text))
@@ -403,7 +404,7 @@ internal fun DiagPage(ctx: Context, reload: () -> Unit) {
 internal fun phoneDiagReport(ctx: Context): String {
     // Labels in the language of the TV (T-055); values are the device's own texts
     val crash = ImportFiles.crashText(ctx)?.takeIf { it.isNotBlank() }?.let { Lang.tr("Letzter Absturz") + "\n" + it + "\n\n" } ?: ""
-    return crash + diagReportLines(ctx).filter { it.first != "Log" || it.second.isNotEmpty() }.joinToString("\n") { Lang.tr(it.first) + ": " + it.second }
+    return crash + DiagLogic.reportText(diagReportLines(ctx).filter { it.first != "Log" || it.second.isNotEmpty() }) { Lang.tr(it) }
 }
 
 @Composable
