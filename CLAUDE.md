@@ -38,7 +38,8 @@ is used: `C:\Users\Pascal\StudioProjects\TVMS-Player`.
   `%LOCALAPPDATA%\Android\Sdk\platform-tools`, `aapt2` and `apksigner` from `build-tools\36.0.0`.
 - Windows commands: `gradlew.bat testDebugUnitTest`, `gradlew.bat assembleRelease`. Do not run Gradle from the terminal
   while Android Studio syncs or builds (Windows file locks: "Could not delete …\app\build\…").
-- Windows emulator: AVD `GoogleTV_34` (`system-images;android-34;google-tv;x86`, TV 1080p, 4 GB RAM), installed with
+- Windows emulator: AVD `GoogleTV_34` (`system-images;android-34;google-tv;x86`, TV 1080p, 4 GB RAM,
+  `hw.keyboard = yes` in its `config.ini` so the PC arrow keys, Enter and Esc work as the remote), installed with
   `cmdline-tools\latest\bin\sdkmanager.bat`. Start: `emulator.exe -avd GoogleTV_34 -no-snapshot-save -gpu host
   -dns-server 1.1.1.1,8.8.8.8`, then `adb -s emulator-5554 install -r app\build\outputs\apk\debug\app-debug.apk`.
   Use `-s emulator-5554`, not `-e`, while a network device is connected.
