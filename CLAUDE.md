@@ -45,6 +45,18 @@ is used: `C:\Users\Pascal\StudioProjects\TVMS-Player`.
   Use `-s emulator-5554`, not `-e`, while a network device is connected.
 - `.\dev.ps1` is the Windows `dev.sh`: starts `GoogleTV_34` if needed, builds, installs, starts the debug app and
   forwards port 8765; `.\dev.ps1 stop` stops the emulator.
+- Windows emulator pitfalls: the portal answers only while the app is on screen (after `dev.ps1` the Google TV home
+  screen was once in front: `adb shell am start -n com.pasvanedev.tvmsstreamer.test/com.ipvio.stream.MainActivity`).
+  The debug app ("TVMS Player Dev", package suffix `.test`) offers the GitHub release as an update and refuses it
+  ("belongs to another app"): expected. Do not leave a release app installed next to it without saying so (the
+  maintainer took the empty one for a lost playlist). An emulator started with `-qt-hide-window` is invisible unless
+  Android Studio shows it in "Running Devices" (setting Tools > Emulator > "Launch in the Running Devices tool window");
+  otherwise use the normal window of `dev.ps1`.
+- Streamer from Windows: `adb connect 192.168.1.32:5555` stays "unauthorized"; install releases there through the
+  in-app update (Settings > About TVMS Player > "Check for updates now").
+- Release on Windows: `sha256sum` in Git Bash prints a leading `\` before the hash of a Windows path; take the hash
+  without it (cross-check with `certutil -hashfile TVMS-Player.apk SHA256`). Never print the values of
+  `keystore.properties`; read the passwords in a script when `keytool` needs them.
 - Windows signing (since 2026-11-30): `keystore.properties` in the project root (git-ignored), key file
   `C:/Users/Pascal/keys/tvms-streamer-release.jks` (certificate digest in section 12). Never commit either.
 - `.idea/` and `.kotlin/` are local IDE/compiler folders and stay out of git.
