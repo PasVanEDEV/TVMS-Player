@@ -166,7 +166,13 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
             .setMediaSourceFactory(
                 // MKV files without a Cues index stay seekable (#10, see CuelessMkvExtractor)
                 DefaultMediaSourceFactory(ctx, CuelessMkvExtractor.Factory())
-                    .setDataSourceFactory(TapAwareDataSource.Factory(ArchiveHlsDataSource.Factory(DownloadStore.playbackFactory(ctx, HostFailover.DataSourceWrapper.Factory(DefaultDataSource.Factory(ctx, http))))))
+                    .setDataSourceFactory(TapAwareDataSource.Factory(ArchiveHlsDataSource.Factory(
+                        DownloadStore.playbackFactory(ctx, HostFailover.DataSourceWrapper.Factory(DefaultDataSource.Factory(ctx, http))),
+                        // B-043: the archive playlist alone gets a longer read time (the provider sometimes needs over 15 s)
+                        HostFailover.DataSourceWrapper.Factory(DefaultDataSource.Factory(ctx, DefaultHttpDataSource.Factory()
+                            .setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(10_000)
+                            .setReadTimeoutMs(ArchiveHlsLogic.PLAYLIST_READ_TIMEOUT_MS)))
+                    )))
                     // Short network hiccups are retried inside the player (several times) instead of ending in an error
                     .setLoadErrorHandlingPolicy(IptvLoadErrorPolicy())
             )
@@ -318,7 +324,8 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
 
     // Lambdas for timelines etc.: read only when drawing, not when composing.
     val posNow: () -> Long = { if (scrubTarget >= 0) scrubTarget else pos }
-    val durNow: () -> Long = { dur }
+    // B-043: an archive show has the length from the TV guide (the server's duration can be far off)
+    val durNow: () -> Long = { cur.archive?.let { ArchivePlayLogic.lengthMs(it.prog) } ?: dur }
     val bufNow: () -> Long = { buffered }
     val segsNow: () -> List<Seg> = { segs }
 
@@ -336,7 +343,9 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
         val base = if (scrubTarget >= 0) scrubTarget else player.currentPosition
         if (scrubTarget < 0) scrubStart = base
         var t = (base + d * amount).coerceAtLeast(0L)
-        if (dd > 0) t = t.coerceAtMost((dd - 1000).coerceAtLeast(0L))
+        val arc = cur.archive
+        if (arc != null) t = t.coerceAtMost(ArchivePlayLogic.seekLimitMs(dd, arc.prog))
+        else if (dd > 0) t = t.coerceAtMost((dd - 1000).coerceAtLeast(0L))
         scrubTarget = t
         scrubStamp = System.currentTimeMillis()
         lastStepT = scrubStamp
@@ -604,6 +613,8 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
     // ---------------------------------------------------------------- Archive (catchup)
     // Schedule of the channel whose archive show is currently playing (for "Previous/Next show" and continued playback)
     var archProg by remember { mutableStateOf<List<EpgEntry>>(emptyList()) }
+    // B-043: position of the last new request of the running archive show (end of the recorded part, stall)
+    var archResumeAt by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(cur.archive?.chId) {
         archProg = emptyList()
         val ch = curItem
@@ -615,6 +626,7 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
 
     /** Play a show from the channel's archive [ch] (including the running one from the beginning). */
     fun playArchive(ch: Item, e: EpgEntry, startMs: Long = 0L) {
+        archResumeAt = null
         val url = Catchup.urlFor(ch, e)
         if (url == null) { flash = Flash(null, "Nicht im Archiv verfügbar"); return }
         if (cur.live && cur.itemId != ch.id) lastChId = cur.itemId
@@ -642,6 +654,16 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
         }
     }
 
+    /**
+     * B-043: ask the archive of the playing show again and continue at [atMs] (same address: the new answer holds what
+     * was recorded meanwhile). Opened directly, because the address does not change and would not reload by itself.
+     */
+    fun resumeArchive(atMs: Long) {
+        if (cur.archive == null) return
+        archResumeAt = atMs
+        if (!openStream(player, resolvedUrl.ifEmpty { cur.url }, atMs)) msg = PlayerLogic.MSG_FORMAT
+    }
+
     /** From the archive back to the live picture of the same channel. */
     fun backToLive() {
         val ch = curItem ?: return
@@ -654,10 +676,16 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
         val ch = curItem
         if (endGuard != cur.url) {
             endGuard = cur.url
-            if (cur.archive != null && ch != null) {
-                // Archive: continue seamlessly with the next show, otherwise back to the live picture
-                val nx = archNext
-                if (nx != null) playArchive(ch, nx) else backToLive()
+            val a = cur.archive
+            if (a != null && ch != null) {
+                // B-043: a show still on air ends where its recording was when it was requested: ask again and go on there
+                val end = ArchivePlayLogic.onEnd(a.prog, player.currentPosition, System.currentTimeMillis() / 1000, archResumeAt)
+                if (end is ArchivePlayLogic.End.Resume) resumeArchive(end.atMs)
+                else {
+                    // Archive: continue seamlessly with the next show, otherwise back to the live picture
+                    val nx = archNext
+                    if (nx != null) playArchive(ch, nx) else backToLive()
+                }
             } else if (!cur.live && hasNext && AppSettings.autoNext && !nextDismissed) playEpisode(epList[epIdx + 1])
         }
     })
@@ -698,6 +726,7 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
     }
 
     BackHandler { handleBack() }
+    val stallResume by rememberUpdatedState<(Long) -> Unit> { at -> resumeArchive(at) }
 
     // Phone search shows what is playing now (also after switching / next episode)
     LaunchedEffect(cur) { RemoteHub.nowTitle = cur.title; RemoteHub.nowLive = cur.live }
@@ -709,13 +738,18 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
             override fun run() {
                 saveProgress()
                 val nowT = System.currentTimeMillis()
-                if (player.playbackState == Player.STATE_BUFFERING && player.playWhenReady && !pError) {
+                // B-043: an archive show is left alone until its first picture (the provider's playlist can take long)
+                if (player.playbackState == Player.STATE_BUFFERING && player.playWhenReady && !pError &&
+                    ArchivePlayLogic.watchdogMayAct(cur.archive != null, readyOnce)) {
                     if (bufSince == 0L) bufSince = nowT
                     else if (nowT - bufSince > (if (cur.live) 15_000L else 30_000L) && (cur.live || wdTries < 2)) {
                         // Live: reconnect without limit (like a receiver), movie/series: twice
                         wdTries++; bufSince = nowT
                         msg = if (cur.live) "Verbindung hängt – neuer Versuch ($wdTries)" else "Verbindung hängt – neuer Versuch ($wdTries/2)"
-                        if (cur.live && cur.archive == null) LiveTimeshift.reconnect(player) else player.prepare()
+                        // B-043: an archive show is asked again at its position (prepare() does nothing while buffering)
+                        if (cur.live && cur.archive == null) LiveTimeshift.reconnect(player)
+                        else if (cur.archive != null && wdTries <= ArchivePlayLogic.MAX_STALL_RESUMES) stallResume(player.currentPosition)
+                        else player.prepare()
                     }
                 } else {
                     bufSince = 0L

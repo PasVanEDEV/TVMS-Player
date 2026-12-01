@@ -12,31 +12,37 @@ import java.io.ByteArrayOutputStream
  * ([ArchiveHlsLogic]). Every other request goes through unchanged. The playlist's own address after a redirect is
  * reported as the URI, because the pieces are listed relative to it (with the original address the server answers 403).
  */
-class ArchiveHlsDataSource(private val inner: DataSource) : DataSource {
+class ArchiveHlsDataSource(private val inner: DataSource, private val playlistSource: DataSource) : DataSource {
     private var data: ByteArray? = null
     private var pos = 0
     private var uri: Uri? = null
 
-    override fun addTransferListener(transferListener: TransferListener) = inner.addTransferListener(transferListener)
+    override fun addTransferListener(transferListener: TransferListener) {
+        inner.addTransferListener(transferListener)
+        playlistSource.addTransferListener(transferListener)
+    }
 
     override fun open(dataSpec: DataSpec): Long {
         data = null
         if (!ArchiveHlsLogic.isArchivePlaylist(dataSpec.uri.toString())) return inner.open(dataSpec)
-        inner.open(dataSpec)
+        // the playlist through its own source with a longer read time ([ArchiveHlsLogic.PLAYLIST_READ_TIMEOUT_MS])
+        val src = playlistSource
+        src.open(dataSpec)
         val out = ByteArrayOutputStream()
         val tmp = ByteArray(16 * 1024)
         try {
             while (true) {
-                val n = inner.read(tmp, 0, tmp.size)
+                val n = src.read(tmp, 0, tmp.size)
                 if (n == C.RESULT_END_OF_INPUT) break
                 out.write(tmp, 0, n)
                 if (out.size() > ArchiveHlsLogic.MAX_BYTES) throw java.io.IOException("Archive playlist too large")
             }
-            uri = inner.uri ?: dataSpec.uri
+            uri = src.uri ?: dataSpec.uri
         } finally {
-            inner.close()
+            src.close()
         }
-        val bytes = ArchiveHlsLogic.addDiscontinuities(out.toString("UTF-8")).toByteArray(Charsets.UTF_8)
+        val text = ArchiveHlsLogic.withoutLastPiece(out.toString("UTF-8"))
+        val bytes = ArchiveHlsLogic.addDiscontinuities(text).toByteArray(Charsets.UTF_8)
         data = bytes
         pos = 0
         return bytes.size.toLong()
@@ -60,7 +66,8 @@ class ArchiveHlsDataSource(private val inner: DataSource) : DataSource {
         if (data != null) data = null else inner.close()
     }
 
-    class Factory(private val inner: DataSource.Factory) : DataSource.Factory {
-        override fun createDataSource(): DataSource = ArchiveHlsDataSource(inner.createDataSource())
+    /** [playlist] = source for the archive playlist (longer read time); everything else goes through [inner]. */
+    class Factory(private val inner: DataSource.Factory, private val playlist: DataSource.Factory = inner) : DataSource.Factory {
+        override fun createDataSource(): DataSource = ArchiveHlsDataSource(inner.createDataSource(), playlist.createDataSource())
     }
 }

@@ -72,4 +72,27 @@ class ArchiveHlsLogicTest {
         assertTrue(ArchiveHlsLogic.isArchivePlaylist(running))
         assertTrue(past, past.endsWith("/7.ts"))
     }
+
+    @Test
+    fun lastPieceStillBeingRecordedIsLeftOut() {
+        val out = ArchiveHlsLogic.withoutLastPiece(playlist).lines()
+        assertEquals(2, out.count { it.startsWith("#EXTINF") })
+        assertFalse(out.contains("seg/2.ts?token=c"))
+        assertTrue(out.contains("seg/1.ts?token=b"))
+        assertEquals("#EXT-X-ENDLIST", out.last())
+    }
+
+    @Test
+    fun singlePieceStays() {
+        val one = listOf("#EXTM3U", "#EXTINF:60.0,", "seg/0.ts", "#EXT-X-ENDLIST").joinToString("\n")
+        assertEquals(one, ArchiveHlsLogic.withoutLastPiece(one))
+        assertEquals("<html>403</html>", ArchiveHlsLogic.withoutLastPiece("<html>403</html>"))
+    }
+
+    @Test
+    fun bothStepsTogetherKeepAValidPlaylist() {
+        val out = ArchiveHlsLogic.addDiscontinuities(ArchiveHlsLogic.withoutLastPiece(playlist)).lines()
+        assertEquals(1, out.count { it == "#EXT-X-DISCONTINUITY" })
+        assertTrue(out.first() == "#EXTM3U")
+    }
 }

@@ -129,9 +129,9 @@ the `PlayerGuide.kt` one moved to line 621), 311 warnings, 21 hints. No finding 
 | # | Item | Detail | Planned |
 |---|---|---|---|
 | 17 | `PlayerScreen` too large for the runtime compiler | ART logs "Method exceeds compiler instruction limit: 24330" for the `PlayerScreen` composable (2029 lines): the method is not compiled and runs interpreted, which can make the player UI slower on a weak device. Not measured on the Streamer | split earlier than planned (P5 had it last); needs a plan and approval |
-| 18 | Archive time bar | the player shows the duration the server reports (seen "-26:29:51" and 73 s for a 100-minute show) instead of the guide times | sprint 2 |
-| 19 | End of the recorded part of a running show | the archive of a running show ends where the recording was when it was requested; the player then goes live and skips what was recorded meanwhile | sprint 2 |
-| 20 | Watchdog restarts an archive from the start | after 30 s of buffering the watchdog calls `player.prepare()`; with the old `.ts` archive this restarted the show (content jumped 220 s back). With B-042 not seen again; still the generic path for movies and archive | sprint 2 (resume at the position) |
+| 18 | ~~Archive time bar~~ | the player shows the duration the server reports (seen "-26:29:51" and 73 s for a 100-minute show) instead of the guide times | done (B-043) |
+| 19 | ~~End of the recorded part of a running show~~ | the archive of a running show ends where the recording was when it was requested; the player then goes live and skips what was recorded meanwhile | done (B-043) |
+| 20 | ~~Watchdog restarts an archive from the start~~ | correction: `player.prepare()` does nothing while buffering; the 220 s jump came from the `.ts` timestamps. Since B-043 the watchdog asks the archive again at the position (after the first picture) | done (B-043) |
 | 21 | Picture size after an archive start from the guide | seen once in the emulator: picture 1280×720 top left with the old frame behind it; not reproduced later | check in sprint 2 |
 | 22 | Archive rewrite only in the main player | `ArchiveHlsDataSource` is in the `PlayerScreen` data source chain only; `DualView` and `MediaProbe` build their own chains, so an archive of a running show there would still stall (unverified whether they ever play archive) | when needed |
 | 23 | Provider archive gaps | the fresh Xtream archive of the maintainer's provider lists 60 s pieces with about 34 s of picture; playback skips about 26 s per minute. Not fixable in the app | none (provider) |

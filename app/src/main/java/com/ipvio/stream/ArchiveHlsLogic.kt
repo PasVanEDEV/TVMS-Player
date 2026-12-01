@@ -9,6 +9,12 @@ package com.ipvio.stream
 object ArchiveHlsLogic {
     private const val TAG = "#EXT-X-DISCONTINUITY"
 
+    /**
+     * B-043: read time for the archive playlist. On 1 Dec 2026 the provider's playlist sometimes took over 30 s
+     * (and at other times 2-5 s); other requests keep the player's 15 s.
+     */
+    const val PLAYLIST_READ_TIMEOUT_MS = 45_000
+
     /** Largest playlist accepted (a day of one-minute pieces is far below); a larger answer is refused as a load error. */
     const val MAX_BYTES = 2 * 1024 * 1024
 
@@ -16,6 +22,23 @@ object ArchiveHlsLogic {
     fun isArchivePlaylist(url: String): Boolean {
         val path = url.substringBefore('?').lowercase()
         return path.contains("/timeshift/") && path.endsWith(".m3u8")
+    }
+
+    /**
+     * B-043: the playlist without its last piece. The archive is asked as HLS only for a show still on air
+     * ([CatchupLogic.url]); its last piece is the minute being recorded and the server answers it with 403 (measured
+     * 1 Dec 2026). A new request later ([ArchivePlayLogic.onEnd]) brings it once it is complete. A playlist with one
+     * piece stays as it is. With a provider whose live channels are HLS a past show also comes as HLS: it then loses
+     * at most its last piece (about a minute of the end).
+     */
+    fun withoutLastPiece(text: String): String {
+        val lines = text.lines()
+        val pieces = lines.indices.filter { lines[it].startsWith("#EXTINF") }
+        if (pieces.size < 2) return text
+        val inf = pieces.last()
+        // the piece's address is the next line that is neither a tag nor empty
+        val uri = (inf + 1 until lines.size).firstOrNull { lines[it].isNotBlank() && !lines[it].startsWith("#") } ?: return text
+        return lines.filterIndexed { i, _ -> i != inf && i != uri }.joinToString("\n")
     }
 
     /**

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Archive shows: the time bar and "Ends at" use the length from the TV guide instead of the duration the server reports (which could show "-26:29:51"); seeking stops at what is recorded (B-043)
+- "From the beginning" on a show still on air: at the end of the part recorded so far the player asks the archive again and plays on, instead of jumping to live; within two minutes of live it goes live as before (B-043)
+- Archive of a show still on air: the minute that is being recorded is left out of the archive list (the provider refused it, which ended playback with "not available in the archive"); the archive list may take up to 45 s, and the stall check waits for the first picture (B-043)
 
 ## 1.5.23 (versionCode 40)
 - Archive of a show that is still on air ("From the beginning" in the TV guide and in the player): no longer stalls with a spinner after a few seconds on Xtream servers whose fresh archive is pieced together. Such a show now plays as HLS with the pieces marked; where the provider's archive is missing parts, playback jumps over them (B-042)
