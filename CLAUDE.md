@@ -203,10 +203,15 @@ Read the code first; do not guess. Ask before risky decisions. When several opti
 ## 16. Branches and releases
 
 - One branch: `main`. Work is committed there locally; it is pushed only with the maintainer's OK. No force pushes.
+- **Emulator first (maintainer, 2026-12-01):** the Google TV Streamer is shared production. Every change is tested
+  completely in the emulator first (changed screens with remote keys; playback at least two minutes, with a fresh archive
+  for archive features); a release is published only after the maintainer's "go", and only then reaches the Streamer.
+  Never ask to test on the Streamer first.
 - **Release steps** (only after the maintainer said to publish):
   1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`; CHANGELOG: `## Unreleased` → `## X.Y.Z
      (versionCode N)` with a new empty `## Unreleased` above; write `docs/release-notes/vX.Y.Z.md` (section 18).
-  2. `adb forward --remove-all`, then `./gradlew testDebugUnitTest assembleRelease`; all tests green.
+  2. `adb forward --remove-all`, then `./gradlew testDebugUnitTest assembleRelease lintRelease`; all tests green, Lint no
+     new errors (7 known), the release APK started in the emulator.
   3. Check the APK: `aapt2 dump badging` (version) and `apksigner verify --print-certs` (digest from section 12).
   4. Commit, `git push origin main`.
   5. `update.json` next to the APK: `versionCode`, `versionName`, `"apk": "TVMS-Player.apk"`, `sha256` of the APK,
