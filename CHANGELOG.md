@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.21 (versionCode 38)
 - TV guide: the category chosen on the left (for example a provider group) stays selected when the guide opens again: after picking a channel and pressing Back, and when the guide is opened again from the menu. Before, it fell back to "All channels" or "Current list" (B-040)
 
 ## 1.5.20 (versionCode 37)
