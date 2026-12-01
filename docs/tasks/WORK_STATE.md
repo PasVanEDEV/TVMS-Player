@@ -1,6 +1,13 @@
-Last update: 2026-12-01 (TVMS Player 1.5.22). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-01 (TVMS Player 1.5.23). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-01: archive of a running show stalled; fixed in 1.5.23 (B-042)
+
+- Maintainer saw a spinner with "From the beginning" in the emulator. Cause (measured): the provider's fresh Xtream archive is pieced together, timestamps restart in every piece, no discontinuity tag; ExoPlayer stalled after 20-40 s, the watchdog restarted from the start. `.m3u8` alone did not help; with `#EXT-X-DISCONTINUITY` added and the redirected playlist address as base (else 403) it plays.
+- Provider limit: pieces are listed as 60 s but hold about 34 s of picture (live 0.66 MB per second of picture, piece 22.5 MB), so playback jumps about 26 s per minute. Not fixable in the app.
+- Released **1.5.23** (versionCode 40), maintainer's OK: 960 tests green, APK version and digest checked, links and CI green. Emulator: 80 s of playback without stalling. Not on the Streamer.
+- Still open (sprint 2): time bar of archive shows; at the end of the recorded part of a running show the player goes live instead of continuing; picture size after archive start (seen once in the emulator).
 
 ## 2026-12-01: research catch-up / start over / timeshift, sprint 1 done (B-041, unreleased)
 
