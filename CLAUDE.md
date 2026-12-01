@@ -77,6 +77,8 @@ The MacBook setup below still applies when the maintainer works there:
 - Emulator pitfalls: after a tap the emulator is in touch mode, so the first remote key only enters key mode; zsh does
   not split unquoted variables (`${=var}`); a full reload of all languages of the 443 MB playlist can stop with "memory".
 - Not possible: testing on the real Streamer, unless the maintainer enables wireless debugging there.
+- Compose focus pitfall: `FocusRequester.requestFocus()` on a `LazyColumn` item that is not composed only logs
+  "FocusRequester is not initialized" and does nothing. Scroll the item into view first (B-040 regression in 1.5.21).
 - Never report tests as passed unless they were run. Say which checks ran, which ran only in the emulator, and which
   did not run.
 
@@ -156,6 +158,7 @@ TVMS entries start at B-021).
 
 - No API keys, passwords, tokens or payment links in source code, logs or chat. Never commit `secrets.properties`,
   `keystore.properties` or key files.
+- When probing the provider (curl, logcat), remove user name and password from every URL shown in chat or files.
 - Validate input from playlists, portal and phone requests and backups (lengths, http/https only for addresses).
 - Do not weaken security settings to make a build pass.
 - Known items:
@@ -199,6 +202,16 @@ Read the code first; do not guess. Ask before risky decisions. When several opti
 - **Languages:** English and Dutch by default, applied once (`LoadLogic.defaultHidden`, `LangFilter.defaultApplied`, B-025).
 - **Account:** end of subscription and connection limit `AccountWatch.kt`, `AccountLogic.kt` (B-026).
 - **Updates:** `AppUpdate.kt`, `UpdateLogic.kt`; a broken custom update address falls back to the built-in one.
+- **TV guide:** `PlayerGuide.kt`; remembered category (also after a restart) `GuideCatLogic.kt` (B-040), OK on a
+  running show ("Watch live" / "From the beginning") `GuideOkLogic.kt` (B-041).
+- **Archive playback:** archive URL `CatchupLogic.kt` (a running show is requested as `.m3u8`), playlist rewrite
+  `ArchiveHlsDataSource.kt` + `ArchiveHlsLogic.kt` (B-042), time bar, play on and stall retry `ArchivePlayLogic.kt`
+  (B-043). Provider facts behind this:
+  - fresh archive pieces restart their timestamps, but the m3u8 has no `#EXT-X-DISCONTINUITY`;
+  - the playlist URL redirects, so pieces must resolve against the redirected URI (otherwise 403);
+  - the piece of the minute being recorded answers 403;
+  - the playlist can take more than 30 s (own 45 s read timeout).
+  Test archive changes with a show that started minutes ago, and play at least two minutes.
 
 ## 16. Branches and releases
 
@@ -211,7 +224,9 @@ Read the code first; do not guess. Ask before risky decisions. When several opti
   1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`; CHANGELOG: `## Unreleased` → `## X.Y.Z
      (versionCode N)` with a new empty `## Unreleased` above; write `docs/release-notes/vX.Y.Z.md` (section 18).
   2. `adb forward --remove-all`, then `./gradlew testDebugUnitTest assembleRelease lintRelease`; all tests green, Lint no
-     new errors (7 known), the release APK started in the emulator.
+     new errors (7 known), the release APK started in the emulator. `lintRelease` ends with "BUILD FAILED" because of
+     the 7 known errors; that is expected when the report says exactly 7 errors and the tests and the APK finished.
+     Uninstall the release app from the emulator afterwards (section 3).
   3. Check the APK: `aapt2 dump badging` (version) and `apksigner verify --print-certs` (digest from section 12).
   4. Commit, `git push origin main`.
   5. `update.json` next to the APK: `versionCode`, `versionName`, `"apk": "TVMS-Player.apk"`, `sha256` of the APK,
