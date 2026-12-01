@@ -382,4 +382,4 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `GuideCatLogic.remembered = c.key` in `app/src/main/java/com/ipvio/stream/PlayerGuide.kt`
 - Marker: `GuideCatLogic.initialIndex(cats.map { it.key }` in `app/src/main/java/com/ipvio/stream/PlayerGuide.kt`
 - Test steps: open the TV guide, choose a provider group on the left, pick a channel with OK, press Back: the guide shows that group. Back twice to the menu, open "TV guide" again: the same group. Choose "All channels", pick a channel, Back: "All channels".
-- Status: logic tested (`GuideCatLogicTest`). Tested in the emulator (debug build, remote keys): group "NL| FILMS" kept after pick + Back and after reopening from the menu; "All channels" kept after pick + Back. Not tested on the Streamer.
+- Status: logic tested (`GuideCatLogicTest`). Tested in the emulator (debug build, remote keys): group "NL| FILMS" kept after pick + Back and after reopening from the menu; "All channels" kept after pick + Back. Tested by the maintainer on the Google TV Streamer (1.5.21, 2026-12-01): the category stays selected.
