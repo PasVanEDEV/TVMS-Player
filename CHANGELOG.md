@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.24 (versionCode 41)
 - Archive shows: the time bar and "Ends at" use the length from the TV guide instead of the duration the server reports (which could show "-26:29:51"); seeking stops at what is recorded (B-043)
 - "From the beginning" on a show still on air: at the end of the part recorded so far the player asks the archive again and plays on, instead of jumping to live; within two minutes of live it goes live as before (B-043)
 - Archive of a show still on air: the minute that is being recorded is left out of the archive list (the provider refused it, which ended playback with "not available in the archive"); the archive list may take up to 45 s, and the stall check waits for the first picture (B-043)
