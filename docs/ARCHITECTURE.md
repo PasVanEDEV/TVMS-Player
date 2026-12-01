@@ -72,7 +72,7 @@ Logical building blocks, derived from the audit's feature table. The package is 
 | Block | Main files |
 |---|---|
 | UI | `MainActivity.kt`, `HomeScreen.kt`, `HomeParts.kt`, `DetailScreen.kt`, `SettingsHub.kt`, `LiveTab.kt`, `Boomer.kt`, `Nav.kt` |
-| Player | `PlayerScreen.kt`, `PlayerLogic.kt`, `PlayerGuide.kt`, `LiveTimeshift.kt`, `Recorder.kt`, `DualView.kt`, `MultiView.kt`, `SoftAudio.kt` |
+| Player | `PlayerScreen.kt`, `PlayerLogic.kt`, `PlayerGuide.kt`, `GuideCatLogic.kt`, `GuideOkLogic.kt`, `ArchiveHlsDataSource.kt`, `ArchiveHlsLogic.kt`, `ArchivePlayLogic.kt`, `LiveTimeshift.kt`, `Recorder.kt`, `DualView.kt`, `MultiView.kt`, `SoftAudio.kt` |
 | Playlist sources | `XtreamApi.kt`, `StalkerApi.kt`, `PlaylistStore.kt`, `Models.kt` (M3U), `MultiLogic.kt`, `LazySeries.kt`, `Catchup.kt` |
 | TV guide and metadata | `Epg.kt`, `Meta.kt`, `Config.kt` |
 | Sports hub | `SportHub.kt`, `SportLeague.kt`, `SportAlerts.kt` |

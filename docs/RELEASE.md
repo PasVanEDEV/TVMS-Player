@@ -38,36 +38,43 @@ Users of an APK signed with a different key have to uninstall once (Settings > S
 
 ## 2. Every release
 
-Since 15 Nov 2026, `.github/workflows/release.yml` does steps 1 to 6 after a merge from `dev` into `main`. It runs the tests first and publishes only if they pass. It refuses to overwrite an existing tag, and it writes `update.json` with the SHA-256 itself. If `docs/release-notes/v<versionName>.md` exists, it is the release text and its first four highlight lines become the `notes` in `update.json`; without it, GitHub lists the merged pull requests and the update dialog shows no notes. The manual steps below are the fallback and still define the file format.
-
-**Required before the first automatic release:** the GitHub secrets `ANDROID_KEYSTORE_BASE64` (base64 of the keystore file), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` must hold the **same key** that signed 1.4.2. A different key means that no user can install the update over the app. **Check this before every release**, see "Signature check before every release" below: the log of 1.5.1 shows the release job signed with the Android debug key, not with the secrets key.
+Releases are published by hand from the maintainer's machine (Windows or MacBook), and only after the maintainer's OK.
+`.github/workflows/release.yml` is manual only (`workflow_dispatch`) and needs signing secrets that are not on GitHub;
+it is not the normal path. `CLAUDE.md` section 16 is the binding checklist; this section explains it.
 
 ### Signature check before every release (mandatory)
 
-A new version only installs over the old one when both APKs have the **same signing certificate**. If they differ, Android refuses the update and every user has to uninstall the app and lose local data. That must never happen. Do this **before** merging `dev` into `main` (the merge starts the release):
+A new version only installs over the old one when both APKs have the **same signing certificate**. If they differ,
+Android refuses the update and every user has to uninstall the app and lose local data. That must never happen.
 
-1. Note the certificate of the **published** APK: download `TVMS-Player.apk` from `releases/latest`, run `apksigner verify --print-certs TVMS-Player.apk` (build-tools of the Android SDK) and note `Signer #1 certificate SHA-256 digest`.
-2. Note the same digest of the **new** build: the `Verify signature` step of the release job prints it (`V2 Signer: certificate SHA-256 digest`), or run the same command on the APK of the new build.
-3. The two digests must be equal. If they differ, **stop**: do not merge into `main`. Decide with the maintainer how existing users are moved (a change of key always needs a plan).
-4. After the release job: its `Verify signature` line must equal the digest of the previous release. Write the checked value below.
+- Release key: `keystore.properties` in the project root (git-ignored) points to the key file outside the
+  repository. Never commit either, and never print the passwords.
+- **Digest of the published releases:** `14ff52508dfb47fad5d5bace51740224327e26ff749af7e0b9aca8e5422d3921`
+  (checked for 1.5.25). `release.yml` refuses any other digest.
+- Check: `apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk` must print this value as
+  `Signer #1 certificate SHA-256 digest`. If it differs, **stop** and decide with the maintainer.
 
-**Known state (checked 27 Nov 2026):** the release job of 1.5.1 (run 45681691599, job `release`) signed the APK with the **Android debug key**, `V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug`, SHA-256 digest `e447a64b67fa17ad8caf0372e93e8b52fc9809b9e4c17c75e8477538ebe8b560`. The secrets keystore was not used in that run, although the secrets were set. So 1.5.2 can only be installed over 1.5.1 while the runner keeps producing the same debug key. The release job now compares the digest with this value before it publishes anything (step "Refuse a signing certificate other than the published one"). A different key stops the release, so nothing reaches users.
+### Steps
 
-**Digest of the currently published release (update this after each release):** `e447a64b67fa17ad8caf0372e93e8b52fc9809b9e4c17c75e8477538ebe8b560` (1.5.1).
-
-1. In `app/build.gradle.kts` raise `versionCode` (by 1) and `versionName` (e.g. `"1.2"`).
-2. Build the signed APK: `gradlew assembleRelease` (or Build > Generate Signed App Bundle / APK).
-   The file is `app/build/outputs/apk/release/app-release.apk`.
-3. Rename it to **`TVMS-Player.apk`**.
-4. Create `update.json` for exactly this APK (section 3).
-5. On GitHub: **Releases > Draft a new release**
-   - Tag: `v` + versionName, e.g. `v1.2` (the app compares this tag with its own version)
-   - Title: `TVMS Player ` + versionName, e.g. `TVMS Player 1.2`
-   - Notes: paste `docs/release-notes/v<versionName>.md` (written from `CHANGELOG.md` with `docs/release-notes/TEMPLATE.md`).
-     If the app falls back to the GitHub API, it shows the first four non-heading lines of this text, so the highlights come first
-   - Attach **both** `TVMS-Player.apk` and `update.json`
-   - **Publish release** (not "pre-release", the app ignores those)
-6. Check: open `https://github.com/PasVanEDEV/TVMS-Player/releases/latest/download/update.json` in a browser. It must show your JSON.
+1. **Emulator first.** Every change is tested in the emulator (AVD `GoogleTV_34`) with remote keys; playback at least
+   two minutes, with a show that started minutes ago for archive features. The Google TV Streamer is shared
+   production: it gets the update only after the release.
+2. In `app/build.gradle.kts` raise `versionCode` (by 1) and `versionName`. In `CHANGELOG.md` rename `## Unreleased`
+   to `## X.Y.Z (versionCode N)` with a new empty `## Unreleased` above. Write `docs/release-notes/vX.Y.Z.md` from
+   `docs/release-notes/TEMPLATE.md` (the first four bullets are the highlights).
+3. `adb forward --remove-all`, then `gradlew.bat testDebugUnitTest assembleRelease lintRelease`. All tests green;
+   Lint reports the 7 known errors (`TECH-DEBT.md`) and therefore ends with "BUILD FAILED", which is expected as long
+   as there are exactly 7. Install the release APK in the emulator, start it, and uninstall it again.
+4. Check the APK: `aapt2 dump badging` (version) and `apksigner verify --print-certs` (digest above).
+5. Copy `app/build/outputs/apk/release/app-release.apk` to `TVMS-Player.apk` and to `TVMS-Streamer.apk` (the second
+   copy keeps the old Downloader link of the former repository name working). Write `update.json` (section 3).
+6. Commit and `git push origin main` (only after the maintainer's OK).
+7. `gh release create vX.Y.Z -R PasVanEDEV/TVMS-Player --target main --title "TVMS Player X.Y.Z"
+   --notes-file docs/release-notes/vX.Y.Z.md TVMS-Player.apk update.json TVMS-Streamer.apk`. Not a pre-release: the
+   app ignores those.
+8. Check: `update.json` via `releases/latest/download/` of both `TVMS-Player` and `TVMS-Streamer` shows the new
+   version, both APK links answer 200, and the "Build APK" run on GitHub is green.
+9. Update `docs/tasks/WORK_STATE.md` with the released version.
 
 The download link in the README and the Downloader code always point to the newest release:
 `https://github.com/PasVanEDEV/TVMS-Player/releases/latest/download/TVMS-Player.apk`
@@ -104,7 +111,7 @@ SHA-256 of the APK, so the app can reject a damaged download before the installe
 | `mandatory` | `true` = this update is required for everybody. Back still closes the dialog, so nobody is locked out. |
 | `notes` | Optional text under the version in the update dialog (max 300 characters). |
 
-4. Attach `update.json` to the release together with the APK (step 5 of section 2).
+4. Attach `update.json` to the release together with the APK (step 7 of section 2).
 
 Rules:
 - **Every time you rebuild the APK, calculate the hash again** and update `versionCode` and `sha256`. A wrong hash makes every user see "Checksum mismatch".

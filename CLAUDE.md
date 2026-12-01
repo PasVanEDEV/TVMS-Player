@@ -183,9 +183,10 @@ errors must not slip in. No blanket suppressions, no project-wide auto-formattin
 
 ## 13. Documentation
 
-In `docs/` (English), kept in line with the code: `ARCHITECTURE.md`, `DIAGRAMS.md`, `adr/`, `FEATURES.md`, `PHONE.md`
-(phone pages and the management portal), `IPTV.md`, `PLAYER.md`, `SECURITY.md`, `TESTING.md`, `TECH-DEBT.md`,
-`REFACTORING-PROGRESS.md` (steps U-1 to U-5; U-3b and U-4a done), `RELEASE.md`, `release-notes/vX.Y.Z.md`.
+In `docs/` (English), kept in line with the code: `ARCHITECTURE.md`, `DIAGRAMS.md`, `adr/`, `FEATURES.md` (feature
+table, also player, guide and archive), `BEHAVIOUR-REGISTER.md`, `PHONE.md` (phone pages and the management portal),
+`SETTINGS.md`, `SUBTITLES.md`, `GOOGLE_DRIVE.md`, `FAQ.md`, `SECURITY.md`, `TESTING.md`, `TECH-DEBT.md`,
+`REFACTORING-PROGRESS.md` (steps U-1 to U-5; U-3b and U-4a done), `RELEASE.md`, `release-notes/vX.Y.Z.md`, `tasks/`.
 `CHANGELOG.md` and `README.md` at the root. Documentation must describe the actual code.
 
 ## 14. Uncertainty
