@@ -1,12 +1,13 @@
-Last update: 2026-11-30 (TVMS Player 1.5.20). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-01 (TVMS Player 1.5.21). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
-## 2026-12-01: TV guide remembers the chosen category (B-040, unreleased)
+## 2026-12-01: TV guide remembers the chosen category (B-040, released in 1.5.21)
 
 - Cause: the guide (`PlayerGuide.kt`) started with category index 0 on every opening, and it is composed anew each time (picking a channel closes it; Back in the player and the menu entry open a new one). Index 0 is "All channels" (menu/start page) or "Current list" (after a pick).
 - Fix: `GuideCatLogic` keeps the last chosen category by a stable key (`all`, `fav`, `l:<id>`, `g:<group>`) for the app process; `guideCategories` gives each category its key; the guide opens on it (a Live TV category opened as "Current list" still wins when the remembered one lacks the playing channel). No stored data changed; not kept across a restart.
-- Checked: 941 unit tests green (`GuideCatLogicTest` new), release build OK, behaviour check 121/0. Emulator (debug, remote keys): "NL| FILMS" kept after pick + Back and after reopening from the menu; "All channels" kept. Not tested on the Streamer. Not pushed.
+- Checked: 941 unit tests green (`GuideCatLogicTest` new), release build OK, behaviour check 121/0. Emulator (debug, remote keys): "NL| FILMS" kept after pick + Back and after reopening from the menu; "All channels" kept. Not tested on the Streamer.
+- Released: **1.5.21** (versionCode 38), maintainer's OK. 941 tests green, APK version and digest checked, `update.json` and all four APK links of `TVMS-Player` and `TVMS-Streamer` answer, CI "Build APK" green. Next: install on the Streamer through the in-app update and check B-040 there.
 
 ## Handoff 2026-11-30: new Windows workstation
 
