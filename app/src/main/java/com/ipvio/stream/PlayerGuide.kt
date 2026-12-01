@@ -529,9 +529,9 @@ private fun GuideDetailPanel(e: EpgEntry?, ch: Item?, nowSec: Long, modifier: Mo
 /** Label for OK in the key help: watch, watch from the archive or set/delete a reminder. */
 private fun guideOkAction(e: EpgEntry?, ch: Item?, nowSec: Long): String {
     if (e == null || ch == null) return "Ansehen / Erinnerung"
-    return when {
-        ReminderLogic.canRemind(e.start, nowSec) -> if (Reminders.isSet(ch.id, e.start)) "Erinnerung löschen" else "Erinnerung setzen"
-        e.end <= nowSec && Catchup.canPlay(ch, e, nowSec) -> "Aus dem Archiv ansehen"
+    return when (GuideOkLogic.action(e.start, e.end, nowSec, Catchup.of(ch))) {
+        GuideOkLogic.Action.REMIND -> if (Reminders.isSet(ch.id, e.start)) "Erinnerung löschen" else "Erinnerung setzen"
+        GuideOkLogic.Action.ARCHIVE -> "Aus dem Archiv ansehen"
         else -> "Ansehen"
     }
 }
@@ -612,6 +612,8 @@ private fun GuideRow(
                     val isNow = nowSec >= e.start && nowSec < e.end
                     val past = e.end <= nowSec
                     var bf by remember { mutableStateOf(false) }
+                    // B-041: choice "Watch live" / "From the beginning" on a running show with archive
+                    var choose by remember { mutableStateOf(false) }
                     val reminded = Reminders.isSet(ch.id, e.start)
                     val inArchive = past && CatchupLogic.canPlay(cu, e.start, e.end, nowSec)
                     val dw = if (bf) maxOf(w, 200f) else w
@@ -665,7 +667,8 @@ private fun GuideRow(
                             // in the archive: play the show; otherwise watch the channel
                             .clickable {
                                 val n = System.currentTimeMillis() / 1000
-                                if (ReminderLogic.canRemind(e.start, n)) {
+                                val act = GuideOkLogic.action(e.start, e.end, n, cu)
+                                if (act == GuideOkLogic.Action.REMIND) {
                                     val on = Reminders.toggle(ctx, Reminder(ch.id, ch.title, e.title, e.start, e.end))
                                     if (on) Reminders.askPermission(ctx as? android.app.Activity)
                                     android.widget.Toast.makeText(
@@ -674,12 +677,21 @@ private fun GuideRow(
                                         android.widget.Toast.LENGTH_SHORT
                                     ).show()
                                 }
-                                else if (e.end <= n && CatchupLogic.canPlay(cu, e.start, e.end, n)) onArchive(e)
+                                else if (act == GuideOkLogic.Action.ARCHIVE) onArchive(e)
+                                else if (act == GuideOkLogic.Action.CHOOSE) choose = true
                                 else onPick()
                             }
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
+                        if (choose) OptionPopup(GuideOkLogic.CHOICES, -1, onDismiss = {
+                            choose = false
+                            // Back closed the choice: its key release must not take a step back in the guide as well
+                            GuideBack.mutedUntil = System.currentTimeMillis() + 400
+                        }, icons = listOf(AIcon.Play, AIcon.Catchup)) { i ->
+                            choose = false
+                            if (i == GuideOkLogic.FROM_START) onArchive(e) else onPick()
+                        }
                         if (reminded) AppIcon(AIcon.Bell, if (bf) Color.White else Accent2, Modifier.align(Alignment.TopEnd), 13.dp)
                         if (inArchive && dw >= 30f) AppIcon(AIcon.Catchup, if (bf) Color.White else Accent2, Modifier.align(Alignment.TopEnd), 13.dp)
                         // Design: title on top, time below
