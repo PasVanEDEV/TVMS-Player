@@ -394,3 +394,14 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `if (i == GuideOkLogic.FROM_START) onArchive(e) else onPick()` in `app/src/main/java/com/ipvio/stream/PlayerGuide.kt`
 - Test steps: open the TV guide, go to a running show on a channel with the archive icon, OK: the choice appears with "Watch live" focused. Back: the choice closes, the guide stays. OK, Down, OK: the show plays from its start with "Archive" in the player. Back: live picture. OK on a running show of a channel without archive: switches at once.
 - Status: logic tested (`GuideOkLogicTest`). Tested in the emulator (debug build, remote keys): choice shown on NL| FILMBOX+ ONE, Back closes only the choice, "From the beginning" plays the running show from 08:15 with "Archive". Not tested on the Streamer.
+
+### B-042 Archive of a running show plays without stalling
+
+- Expected: the archive of a show that is still on air (Xtream timeshift, "From the beginning" in the TV guide or the player, rewind through the archive) is requested as HLS (`.m3u8`); its playlist gets `#EXT-X-DISCONTINUITY` before every piece, and the pieces are loaded relative to the playlist address after a redirect. Playback does not stall at the provider's timestamp jumps. Past shows keep the `.ts` address. Other streams pass unchanged. A playlist larger than 2 MB is refused as a load error.
+- Background (measured 1 Dec 2026, maintainer's Xtream account): the fresh archive is pieced together with timestamps starting again in every piece and no discontinuity tag; as one `.ts` file ExoPlayer stalled after 20-40 s and the watchdog restarted it from the start. The pieces are listed as 60 s but hold about 34 s of picture, so playback jumps about 26 s per minute: content missing at the provider.
+- Marker: `object ArchiveHlsLogic {` in `app/src/main/java/com/ipvio/stream/ArchiveHlsLogic.kt`
+- Marker: `class ArchiveHlsDataSource(private val inner: DataSource) : DataSource {` in `app/src/main/java/com/ipvio/stream/ArchiveHlsDataSource.kt`
+- Marker: `val ext = if (x.ext == "m3u8" || end > now) "m3u8" else "ts"` in `app/src/main/java/com/ipvio/stream/CatchupLogic.kt`
+- Marker: `TapAwareDataSource.Factory(ArchiveHlsDataSource.Factory(` in `app/src/main/java/com/ipvio/stream/PlayerScreen.kt`
+- Test steps: TV guide, a running show on a channel with archive that started 10-20 minutes ago, OK, "From the beginning": the picture keeps moving for two minutes (no spinner, no "Connection stalled"). A past show from the archive still plays.
+- Status: logic tested (`ArchiveHlsLogicTest`). Tested in the emulator (debug build, 1 Dec 2026): "From the beginning" on "Coureur" (NL| FILMBOX+ ONE, started 35 minutes before) played for 80 s with a new picture on every screenshot, no load error; one jump of 26 s (provider gap). Before the change the same show stalled after 20-40 s. Not tested on the Streamer.

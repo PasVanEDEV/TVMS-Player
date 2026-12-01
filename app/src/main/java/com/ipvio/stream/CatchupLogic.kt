@@ -118,7 +118,9 @@ object CatchupLogic {
                 if (info.source.isNotEmpty()) return fill(info.source, start, end, now, zone)
                 val x = xtreamLive(live) ?: return null
                 val min = (dur + 59) / 60
-                val ext = if (x.ext == "m3u8") "m3u8" else "ts"
+                // B-042: a show still on air comes as HLS. The provider's fresh archive is pieced together with timestamps
+                // starting again in every piece; as one .ts file the player stalls there, HLS gets markers ([ArchiveHlsLogic]).
+                val ext = if (x.ext == "m3u8" || end > now) "m3u8" else "ts"
                 "${x.host}/timeshift/${x.user}/${x.pass}/$min/${stamp(start, zone)}/${x.id}.$ext"
             }
             DEFAULT -> when {

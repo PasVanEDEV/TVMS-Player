@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 1.5.23 (versionCode 40)
+- Archive of a show that is still on air ("From the beginning" in the TV guide and in the player): no longer stalls with a spinner after a few seconds on Xtream servers whose fresh archive is pieced together. Such a show now plays as HLS with the pieces marked; where the provider's archive is missing parts, playback jumps over them (B-042)
+
 ## 1.5.22 (versionCode 39)
 - TV guide: OK on a running show of a channel with archive now offers "Watch live" or "From the beginning" (the show from its start, from the provider's archive). Channels without archive switch to live at once, as before (B-041)
 - TV guide: the chosen category is now also kept after a restart of the app, per profile (B-040)

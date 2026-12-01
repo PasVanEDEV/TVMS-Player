@@ -166,7 +166,7 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
             .setMediaSourceFactory(
                 // MKV files without a Cues index stay seekable (#10, see CuelessMkvExtractor)
                 DefaultMediaSourceFactory(ctx, CuelessMkvExtractor.Factory())
-                    .setDataSourceFactory(TapAwareDataSource.Factory(DownloadStore.playbackFactory(ctx, HostFailover.DataSourceWrapper.Factory(DefaultDataSource.Factory(ctx, http)))))
+                    .setDataSourceFactory(TapAwareDataSource.Factory(ArchiveHlsDataSource.Factory(DownloadStore.playbackFactory(ctx, HostFailover.DataSourceWrapper.Factory(DefaultDataSource.Factory(ctx, http))))))
                     // Short network hiccups are retried inside the player (several times) instead of ending in an error
                     .setLoadErrorHandlingPolicy(IptvLoadErrorPolicy())
             )

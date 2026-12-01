@@ -35,6 +35,7 @@ This file is the contract for what the app must keep doing. A feature is removed
 | Playlist downloads wait for playback on one connection (B-038) | `PlaylistGateLogic.kt`, `PlaylistStore.kt`, `PlaylistDiagLogic.kt`, `MainActivity.kt`, `Updater.kt` | yes | emulator | Every download logs its reason; on a one-connection subscription automatic downloads wait for, or pause for, playback and continue afterwards |
 | TV guide remembers the chosen category (B-040) | `GuideCatLogic.kt`, `PlayerGuide.kt` | yes | yes (Streamer, 1.5.21) | The category chosen on the left of the guide is selected again when the guide reopens (after a pick and Back, from the menu, after a restart; per profile) |
 | "From the beginning" in the TV guide (B-041) | `GuideOkLogic.kt`, `PlayerGuide.kt` | yes | emulator | OK on a running show of a channel with archive: "Watch live" or "From the beginning" |
+| Archive of a running show without stalling (B-042) | `ArchiveHlsLogic.kt`, `ArchiveHlsDataSource.kt`, `CatchupLogic.kt`, `PlayerScreen.kt` | yes | emulator | Running show from the Xtream archive as HLS with discontinuity tags; gaps in the provider's archive are skipped |
 | Catch-up | `Catchup.kt`, `CatchupLogic.kt` | yes | emulator (Xtream, 2026-12-01) | Works only if the provider supplies it. Known: the player's time bar of an archive show uses the duration the server reports, which can be wrong |
 | Live rewind with buffer | `LiveTimeshift.kt` | yes | unknown | |
 | Recording | `Recorder.kt` | yes | unknown | |
