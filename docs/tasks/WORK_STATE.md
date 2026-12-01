@@ -2,6 +2,11 @@ Last update: 2026-12-01 (TVMS Player 1.5.24). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-01: guide Back did nothing (B-040 regression since 1.5.21, unreleased)
+
+- Maintainer: in the emulator, arrows and Back did not lead to Settings or playlists. Cause: the guide opened on a remembered category far down, but the category list started at the top, so that row was not composed; `catReq.requestFocus()` then only logs "FocusRequester is not initialized" (no exception), the guide took it as done and Back/Left did nothing. Fix: the list opens at `GuideCatLogic.firstRow(catIdx)`; `focusCats()` scrolls to the category first when it is off screen.
+- Checked: 974 unit tests; emulator (debug): "NL| RADIO LIVE" remembered, app restarted, Back → category, Back → menu on "TV guide". Not released.
+
 ## 2026-12-01: sprint 2, archive playback (B-043, released in 1.5.24)
 
 - Rule since today (maintainer): everything in the emulator first, release only after "go"; the Streamer is shared production.

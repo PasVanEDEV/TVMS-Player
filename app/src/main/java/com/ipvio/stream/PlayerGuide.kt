@@ -189,6 +189,21 @@ fun Guide(
     // recomposes every visible row; while Down is held this happened on every step. Written only, read in the flow below.
     val rowFocus = remember { mutableStateOf<Pair<EpgEntry?, Item>?>(null) }
     val jumpScope = rememberCoroutineScope()
+    // B-040 fix: the category list opens on the chosen category; otherwise a category far down is not composed and its
+    // focus requester is not attached. Compose then only logs "FocusRequester is not initialized" (no exception), so
+    // Back and Left did nothing and the menu could not be reached.
+    val catState = rememberLazyListState(GuideCatLogic.firstRow(catIdx))
+    /** Focus to the chosen category; scrolls to it first when it is not on screen. False = no categories. */
+    fun focusCats(): Boolean {
+        if (cats.isEmpty()) return false
+        if (catState.layoutInfo.visibleItemsInfo.any { it.index == catIdx }) { runCatching { catReq.requestFocus() }; return true }
+        jumpScope.launch {
+            runCatching { catState.scrollToItem(GuideCatLogic.firstRow(catIdx)) }
+            androidx.compose.runtime.withFrameNanos { }
+            runCatching { catReq.requestFocus() }
+        }
+        return true
+    }
     val shiftLatest by androidx.compose.runtime.rememberUpdatedState<(EpgEntry) -> Unit> { e -> shiftFor(e) }
     LaunchedEffect(Unit) {
         androidx.compose.runtime.snapshotFlow { rowFocus.value }.collectLatest { p ->
@@ -207,9 +222,9 @@ fun Guide(
         if (System.currentTimeMillis() >= GuideBack.mutedUntil) when {
             inBlock -> {
                 val r = rowReq
-                if (r == null || !runCatching { r.requestFocus() }.isSuccess) { if (!runCatching { catReq.requestFocus() }.isSuccess) onClose() }
+                if (r == null || !runCatching { r.requestFocus() }.isSuccess) { if (!focusCats()) onClose() }
             }
-            !inCats -> if (!runCatching { catReq.requestFocus() }.isSuccess) onClose()
+            !inCats -> if (!focusCats()) onClose()
             else -> onClose()
         }
     }
@@ -301,6 +316,7 @@ fun Guide(
             // Categories
             LazyColumn(
                 Modifier.width(206.dp).fillMaxHeight().clip(RoundedCornerShape(DS.RadiusL)).background(Color(0x0FFFFFFF)),
+                state = catState,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
@@ -384,7 +400,7 @@ fun Guide(
                                 onRowHasFocus = { focusedIdx = i },
                                 onBlock = { inB, r -> inBlock = inB; inCats = false; rowReq = r; if (inB) rowFocus.value = null },
                                 // Left from the channel column: to the categories (before: close)
-                                onClose = { if (!runCatching { catReq.requestFocus() }.isSuccess) onClose() },
+                                onClose = { if (!focusCats()) onClose() },
                                 onArchive = { e -> onArchive(ch, e) },
                                 onPick = { val p = onPickIn; if (p != null) p(ch, shown) else onPick(ch) }
                             )

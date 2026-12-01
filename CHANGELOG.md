@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- TV guide: when it opened on a remembered category far down the list (since 1.5.21), Back and Left did nothing, so the menu (Settings, playlists) could not be reached from the guide. The category list now opens on that category, and Back scrolls to it if needed (B-040)
 
 ## 1.5.24 (versionCode 41)
 - Archive shows: the time bar and "Ends at" use the length from the TV guide instead of the duration the server reports (which could show "-26:29:51"); seeking stops at what is recorded (B-043)

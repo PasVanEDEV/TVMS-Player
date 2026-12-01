@@ -93,4 +93,12 @@ class GuideCatLogicTest {
         assertNotEquals(GuideCatLogic.FAVS, GuideCatLogic.groupKey("fav"))
         assertNotEquals(GuideCatLogic.listKey(1), GuideCatLogic.groupKey("1"))
     }
+
+    @Test
+    fun categoryListOpensWithTheChosenCategoryOnScreen() {
+        // a remembered category far down (e.g. index 25) must be composed when the guide opens, or Back does nothing
+        assertEquals(23, GuideCatLogic.firstRow(25))
+        assertEquals(0, GuideCatLogic.firstRow(1))
+        assertEquals(0, GuideCatLogic.firstRow(0))
+    }
 }

@@ -35,6 +35,12 @@ object GuideCatLogic {
     }
 
     /**
+     * First row of the category list when the guide opens: two rows above the chosen category, so the chosen one is
+     * on screen (its focus requester is only attached when the row is composed; Back and Left need it).
+     */
+    fun firstRow(catIdx: Int): Int = maxOf(catIdx - 2, 0)
+
+    /**
      * Category index when the guide opens. [keys] are the categories in order, [hasCur] tells whether the category at an
      * index contains the playing channel, [explicitList] is true when the guide was opened with a list of its own
      * (first category "Current list", e.g. a Live TV category). The remembered category wins, except when an explicit

@@ -383,7 +383,9 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `GuideCatLogic.initialIndex(cats.map { it.key }` in `app/src/main/java/com/ipvio/stream/PlayerGuide.kt`
 - Marker: `GuideCatLogic.remembered = GuideCatLogic.restore(` in `app/src/main/java/com/ipvio/stream/PlayerGuide.kt`
 - Marker: `onDispose { GuideBack.handler = null; GuidePrefs.saveCat(ctx) }` in `app/src/main/java/com/ipvio/stream/PlayerGuide.kt`
-- Test steps: open the TV guide, choose a provider group on the left, pick a channel with OK, press Back: the guide shows that group. Back twice to the menu, open "TV guide" again: the same group. Choose "All channels", pick a channel, Back: "All channels". Choose a group, pick a channel, close and restart the app: the guide opens on that group.
+- Marker: `val catState = rememberLazyListState(GuideCatLogic.firstRow(catIdx))` in `app/src/main/java/com/ipvio/stream/PlayerGuide.kt`
+- Marker: `fun focusCats(): Boolean {` in `app/src/main/java/com/ipvio/stream/PlayerGuide.kt`
+- Test steps: open the TV guide, choose a provider group on the left, pick a channel with OK, press Back: the guide shows that group. Back twice to the menu, open "TV guide" again: the same group. Choose "All channels", pick a channel, Back: "All channels". Choose a group, pick a channel, close and restart the app: the guide opens on that group. With a group far down the list (e.g. "NL| RADIO LIVE"): after a restart the group is on screen, Back goes to it, Back again leads to the menu.
 - Status: logic tested (`GuideCatLogicTest`). Tested in the emulator (debug build, remote keys): group "NL| FILMS" kept after pick + Back and after reopening from the menu; "All channels" kept after pick + Back. Tested by the maintainer on the Google TV Streamer (1.5.21, 2026-12-01): the category stays selected. Kept after a restart: tested in the emulator (debug build, force-stop and start: "NL| FILMS" selected again); not yet on the Streamer.
 
 ### B-041 "From the beginning" in the TV guide
