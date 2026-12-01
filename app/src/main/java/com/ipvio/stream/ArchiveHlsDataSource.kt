@@ -27,10 +27,12 @@ class ArchiveHlsDataSource(private val inner: DataSource, private val playlistSo
         if (!ArchiveHlsLogic.isArchivePlaylist(dataSpec.uri.toString())) return inner.open(dataSpec)
         // the playlist through its own source with a longer read time ([ArchiveHlsLogic.PLAYLIST_READ_TIMEOUT_MS])
         val src = playlistSource
-        src.open(dataSpec)
         val out = ByteArrayOutputStream()
         val tmp = ByteArray(16 * 1024)
+        // Opened inside try: a failed open (timeout, 403) must close the source too, or the next request on this
+        // instance fails with IllegalStateException in DefaultDataSource and every retry of the player is lost.
         try {
+            src.open(dataSpec)
             while (true) {
                 val n = src.read(tmp, 0, tmp.size)
                 if (n == C.RESULT_END_OF_INPUT) break
@@ -39,7 +41,7 @@ class ArchiveHlsDataSource(private val inner: DataSource, private val playlistSo
             }
             uri = src.uri ?: dataSpec.uri
         } finally {
-            src.close()
+            runCatching { src.close() }
         }
         val text = ArchiveHlsLogic.withoutLastPiece(out.toString("UTF-8"))
         val bytes = ArchiveHlsLogic.addDiscontinuities(text).toByteArray(Charsets.UTF_8)

@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.25 (versionCode 42)
+- Archive shows: the digit keys (0-9) and tapping the time bar use the show's length from the TV guide and stop at what is recorded; before, a wrong duration from the server could jump past the end (B-043)
+- Archive of a show still on air: when the provider did not answer the archive list in time, every further retry failed at once ("Connection lost"); a failed request now cleans up so the next try works (B-042)
 - TV guide: when it opened on a remembered category far down the list (since 1.5.21), Back and Left did nothing, so the menu (Settings, playlists) could not be reached from the guide. The category list now opens on that category, and Back scrolls to it if needed (B-040)
 
 ## 1.5.24 (versionCode 41)

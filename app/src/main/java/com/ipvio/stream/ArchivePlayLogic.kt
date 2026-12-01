@@ -25,6 +25,13 @@ object ArchivePlayLogic {
         return (lim - 1000L).coerceAtLeast(0L)
     }
 
+    /**
+     * Digit key [digit] (0-9) on an archive show: jump to that tenth of the show's guide length, but not past what the
+     * player can play ([seekLimitMs]). The server's duration can be far off (seen: 26 hours), which jumped past the end.
+     */
+    fun digitTargetMs(digit: Int, playerDurationMs: Long, prog: EpgEntry): Long =
+        (lengthMs(prog) * digit.coerceIn(0, 9) / 10).coerceAtMost(seekLimitMs(playerDurationMs, prog))
+
     sealed class End {
         /** Ask the archive again and continue at [atMs]. */
         data class Resume(val atMs: Long) : End()

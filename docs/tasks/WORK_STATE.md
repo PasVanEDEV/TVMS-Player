@@ -2,6 +2,11 @@ Last update: 2026-12-01 (TVMS Player 1.5.24). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-01: QA audit and 1.5.25 prepared (not pushed, waiting for go)
+
+- QA audit (maintainer's request): portal lock holds under 60 parallel wrong codes (5 let through, rest 429); `node --check` OK; Lint 7 known errors. Found: guide Back/Left dead (fixed, `7a4958c`); archive digit key and tap seek used the server duration (fixed, `ArchivePlayLogic.digitTargetMs`); `ArchiveHlsDataSource` did not close the playlist source after a failed open, so every retry failed with IllegalStateException in DefaultDataSource (fixed). One ANR (input dispatch 5 s) while navigating categories with Gradle building in parallel; not reproduced twice; cause unknown. Open: seeking in a past `.ts` archive can stall (provider timestamps jump, e.g. 4938 s → 724 s halfway); Live TV can open on a category with 0 channels; English labels in the Dutch UI.
+- 1.5.25 (versionCode 42) prepared: 975 tests, release APK 1.5.25/42 with digest `14ff5250…3921`, started in the emulator (no crash) and removed again, notes `docs/release-notes/v1.5.25.md` checked. Emulator (debug): guide Back → category → menu with a category far down; archive digit 9 on a running show stopped at the recorded end and went live (within 2 min). Not on the Streamer. Committed locally, not pushed.
+
 ## 2026-12-01: guide Back did nothing (B-040 regression since 1.5.21, unreleased)
 
 - Maintainer: in the emulator, arrows and Back did not lead to Settings or playlists. Cause: the guide opened on a remembered category far down, but the category list started at the top, so that row was not composed; `catReq.requestFocus()` then only logs "FocusRequester is not initialized" (no exception), the guide took it as done and Back/Left did nothing. Fix: the list opens at `GuideCatLogic.firstRow(catIdx)`; `focusCats()` scrolls to the category first when it is off screen.

@@ -71,4 +71,13 @@ class ArchivePlayLogicTest {
     fun archivePlaylistWaitsLongerThanTheOtherRequests() {
         assertEquals(true, ArchiveHlsLogic.PLAYLIST_READ_TIMEOUT_MS > 30_000)
     }
+
+    @Test
+    fun digitKeyUsesTheGuideLengthNotAWrongServerDuration() {
+        // past show, server reports 26 hours: 5 = half of the 110-minute show, not 13 hours
+        assertEquals(55 * 60_000L, ArchivePlayLogic.digitTargetMs(5, 26 * 3_600_000L, show))
+        // running show, 50 minutes recorded: 9 = 99 minutes would be beyond, so the recorded end
+        assertEquals(50 * 60_000L - 1000, ArchivePlayLogic.digitTargetMs(9, 50 * 60_000L, show))
+        assertEquals(0L, ArchivePlayLogic.digitTargetMs(0, 50 * 60_000L, show))
+    }
 }

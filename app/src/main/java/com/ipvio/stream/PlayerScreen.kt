@@ -1172,7 +1172,9 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
                     !cur.live && !controls && panel == Panel.NONE && !showChannels && !showGuide && digitOf(k) >= 0 && player.duration > 0 -> {
                         // Digit key jumps to 0–90 % of the movie
                         val n = digitOf(k)
-                        player.seekTo(player.duration * n / 10)
+                        // B-043: an archive show uses its guide length (the server's duration can be far off)
+                        val arc = cur.archive
+                        player.seekTo(if (arc != null) ArchivePlayLogic.digitTargetMs(n, player.duration, arc.prog) else player.duration * n / 10)
                         flash = Flash(null, (n * 10).toString() + " %")
                         ping()
                         true
@@ -1623,7 +1625,10 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
                             onSeekKey = { stepSeek(it) },
                             onRepeat = { repeatSeek(it) },
                             onTouchSeek = { x, w ->
-                                val t = TapSeekLogic.target(x, w, player.duration)
+                                // B-043: the bar of an archive show is the guide length (as drawn); the player's limit still applies
+                                val arc = cur.archive
+                                val t = if (arc != null) TapSeekLogic.target(x, w, ArchivePlayLogic.lengthMs(arc.prog)).let { if (it < 0) it else minOf(it, ArchivePlayLogic.seekLimitMs(player.duration, arc.prog)) }
+                                    else TapSeekLogic.target(x, w, player.duration)
                                 if (t >= 0) { player.seekTo(t); pos = t; scrubTarget = -1L; turbo = 0; ping() }
                             }
                         )
