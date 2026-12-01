@@ -93,6 +93,16 @@ object GuidePrefs {
         zoom = p.getInt("zoom", 2).coerceIn(0, 2)
         rowSize = p.getInt("row", 0).coerceIn(0, 2)
         hidePast = p.getBoolean("past", false)
+        // B-040: last chosen category, also after a restart (per profile; a switch restarts the app)
+        GuideCatLogic.remembered = GuideCatLogic.restore(runCatching { p.getString("cat", null) }.getOrNull())
+    }
+
+    /** B-040: store the chosen category when the guide closes (not on every focus step while Down is held). */
+    fun saveCat(c: Context) {
+        val k = GuideCatLogic.remembered
+        val p = Profiles.sp(c, "ipvio_guide")
+        if (runCatching { p.getString("cat", null) }.getOrNull() == k) return
+        p.edit().apply { if (k == null) remove("cat") else putString("cat", k) }.apply()
     }
 
     fun save(c: Context) {
@@ -205,7 +215,7 @@ fun Guide(
     }
     androidx.compose.runtime.DisposableEffect(Unit) {
         GuideBack.handler = { backStep() }
-        onDispose { GuideBack.handler = null }
+        onDispose { GuideBack.handler = null; GuidePrefs.saveCat(ctx) }
     }
     LaunchedEffect(GuidePrefs.zoom) { infoE?.let { shiftFor(it) } }
 

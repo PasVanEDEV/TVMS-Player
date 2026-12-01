@@ -2,6 +2,7 @@ package com.ipvio.stream
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class GuideCatLogicTest {
@@ -53,6 +54,37 @@ class GuideCatLogicTest {
     @Test
     fun rememberedCategoryThatIsGoneFallsBackToFirst() {
         assertEquals(0, GuideCatLogic.initialIndex(fromMenu, GuideCatLogic.groupKey("Removed"), explicitList = false) { true })
+    }
+
+    @Test
+    fun storedCategoryKeysAreRestoredAfterRestart() {
+        assertEquals(GuideCatLogic.ALL, GuideCatLogic.restore("all"))
+        assertEquals(GuideCatLogic.FAVS, GuideCatLogic.restore("fav"))
+        assertEquals("l:3", GuideCatLogic.restore("l:3"))
+        assertEquals(america, GuideCatLogic.restore(america))
+    }
+
+    @Test
+    fun restoredKeyReopensTheSameCategory() {
+        val k = GuideCatLogic.restore(GuideCatLogic.groupKey("TV America"))
+        assertEquals(2, GuideCatLogic.initialIndex(fromMenu, k, explicitList = false) { false })
+    }
+
+    @Test
+    fun currentListIsNotRestored() {
+        assertNull(GuideCatLogic.restore(GuideCatLogic.CURRENT))
+    }
+
+    @Test
+    fun invalidStoredValuesAreIgnored() {
+        assertNull(GuideCatLogic.restore(null))
+        assertNull(GuideCatLogic.restore(""))
+        assertNull(GuideCatLogic.restore("   "))
+        assertNull(GuideCatLogic.restore("something"))
+        assertNull(GuideCatLogic.restore("l:"))
+        assertNull(GuideCatLogic.restore("l:abc"))
+        assertNull(GuideCatLogic.restore("l:99999999999999"))
+        assertNull(GuideCatLogic.restore("g:" + "x".repeat(GuideCatLogic.MAX_KEY)))
     }
 
     @Test

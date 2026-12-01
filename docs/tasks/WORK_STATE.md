@@ -2,6 +2,12 @@ Last update: 2026-12-01 (TVMS Player 1.5.21). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-01: guide category kept after a restart (B-040 extension, unreleased)
+
+- Maintainer asked for it after the 1.5.21 test. New key `cat` in the existing per-profile prefs `ipvio_guide` (already in `Backup.NAMES` and `Profiles.SCOPED`, so backups carry it); written in the guide's `onDispose` only when it changed (not on every focus step), read in `GuidePrefs.init` through `GuideCatLogic.restore` (rejects unknown shapes, over-long values and "Current list"). No existing key changed.
+- Checked: 945 unit tests green, release build OK, behaviour check. Emulator (debug): "NL| FILMS" chosen, channel picked, app force-stopped and started: guide opens on "NL| FILMS". Not on the Streamer yet. Not pushed.
+- Seen in the emulator, not caused by this change: right after `dev.ps1` installed the build, the app showed "No channels yet" while the background playlist download ran; after a restart all was there (data files intact).
+
 ## 2026-12-01: TV guide remembers the chosen category (B-040, released in 1.5.21)
 
 - Cause: the guide (`PlayerGuide.kt`) started with category index 0 on every opening, and it is composed anew each time (picking a channel closes it; Back in the player and the menu entry open a new one). Index 0 is "All channels" (menu/start page) or "Current list" (after a pick).
