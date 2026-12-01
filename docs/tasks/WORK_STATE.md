@@ -1,13 +1,13 @@
-Last update: 2026-12-01 (TVMS Player 1.5.23). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-01 (TVMS Player 1.5.24). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
-## 2026-12-01: sprint 2, archive playback (B-043, unreleased, emulator only)
+## 2026-12-01: sprint 2, archive playback (B-043, released in 1.5.24)
 
 - Rule since today (maintainer): everything in the emulator first, release only after "go"; the Streamer is shared production.
 - Time bar and "Ends at" from the guide length; seek stops at the recorded part. End of the recorded part of a running show: ask the archive again at the position (`ArchivePlayLogic.onEnd`). Watchdog: archive asked again at the position, only after the first picture.
 - Found while testing: the archive `.m3u8` playlist sometimes took more than 30 s (provider; at other times 2-5 s): read time 45 s for that playlist only. The last piece of a running show's playlist (minute being recorded) answers 403: left out (`ArchiveHlsLogic.withoutLastPiece`).
-- Checked: 973 unit tests, Lint 7 known errors (none new), release build, release APK started in the emulator and removed again. Emulator (debug): running show played on past the recorded part for 5 min; past show time bar correct. Accidental reminders from key mistakes removed from the debug app. Not pushed, not released: waiting for the maintainer's go.
+- Checked: 973 unit tests, Lint 7 known errors (none new), release build, release APK started in the emulator and removed again. Emulator (debug): running show played on past the recorded part for 5 min; past show time bar correct. Accidental reminders from key mistakes removed from the debug app. Released **1.5.24** (versionCode 41) after the maintainer's go: 973 tests, APK version and digest checked, `update.json` and all four APK links answer, CI green. Next: the maintainer installs it on the Streamer through the in-app update.
 - Still open: picture size after archive start (not seen again); archive in DualView/MediaProbe (#22).
 
 ## 2026-12-01: archive of a running show stalled; fixed in 1.5.23 (B-042)
