@@ -2,6 +2,14 @@ Last update: 2026-12-01 (TVMS Player 1.5.21). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-01: research catch-up / start over / timeshift, sprint 1 done (B-041, unreleased)
+
+- Research (no code): archive (catchup) and live rewind already exist (`Catchup.kt`, `CatchupLogic.kt`, `PlayerArchive.kt`, `LiveTimeshift.kt`); the player has "From the beginning". The maintainer's Xtream account: 1086 channels with `tv_archive` (mostly 1-3 days), server zone Europe/Amsterdam, all live streams `.ts`. Archive playback from the guide works in the emulator.
+- Sprint 1 (maintainer's OK): OK on a running show with archive in the guide opens "Watch live" / "From the beginning" (`GuideOkLogic`, `OptionPopup`, existing labels). 953 unit tests green, release build OK, behaviour check 126/0. Emulator: choice shown, Back closes only the choice, "From the beginning" plays from 08:15 with "Archive", "Watch live" switches live. Not on the Streamer.
+- Sprint 2 (open): time bar of archive shows uses the server duration (seen "-26:29:51" and a 73 s total that kept playing); after archive playback started from the guide the emulator showed the picture at 1280x720 top left with the old frame behind it (check on the Streamer first).
+- Sprint 3 (open): the maintainer tries Settings > Live TV > "Rewind live TV" on the Streamer before anything is built.
+- Unreleased since 1.5.21: B-040 restart persistence (`f726054`) and B-041 (`15e5708`). Not pushed.
+
 ## 2026-12-01: guide category kept after a restart (B-040 extension, unreleased)
 
 - Maintainer asked for it after the 1.5.21 test. New key `cat` in the existing per-profile prefs `ipvio_guide` (already in `Backup.NAMES` and `Profiles.SCOPED`, so backups carry it); written in the guide's `onDispose` only when it changed (not on every focus step), read in `GuidePrefs.init` through `GuideCatLogic.restore` (rejects unknown shapes, over-long values and "Current list"). No existing key changed.
