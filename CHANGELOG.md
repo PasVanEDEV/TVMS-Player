@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.22 (versionCode 39)
 - TV guide: OK on a running show of a channel with archive now offers "Watch live" or "From the beginning" (the show from its start, from the provider's archive). Channels without archive switch to live at once, as before (B-041)
 - TV guide: the chosen category is now also kept after a restart of the app, per profile (B-040)
 
