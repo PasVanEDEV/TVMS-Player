@@ -2,6 +2,12 @@ Last update: 2026-11-30 (TVMS Player 1.5.20). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-01: TV guide remembers the chosen category (B-040, unreleased)
+
+- Cause: the guide (`PlayerGuide.kt`) started with category index 0 on every opening, and it is composed anew each time (picking a channel closes it; Back in the player and the menu entry open a new one). Index 0 is "All channels" (menu/start page) or "Current list" (after a pick).
+- Fix: `GuideCatLogic` keeps the last chosen category by a stable key (`all`, `fav`, `l:<id>`, `g:<group>`) for the app process; `guideCategories` gives each category its key; the guide opens on it (a Live TV category opened as "Current list" still wins when the remembered one lacks the playing channel). No stored data changed; not kept across a restart.
+- Checked: 941 unit tests green (`GuideCatLogicTest` new), release build OK, behaviour check 121/0. Emulator (debug, remote keys): "NL| FILMS" kept after pick + Back and after reopening from the menu; "All channels" kept. Not tested on the Streamer. Not pushed.
+
 ## Handoff 2026-11-30: new Windows workstation
 
 - The maintainer now works on a **Windows 11** PC with Claude Code inside Android Studio. Working copy:

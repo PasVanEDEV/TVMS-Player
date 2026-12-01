@@ -33,6 +33,7 @@ This file is the contract for what the app must keep doing. A feature is removed
 | Management buttons in the portal (B-039) | `RemoteAdmin.kt`, `PortalAdminLogic.kt`, `PortalPage.kt`, `DictPortalAdmin.kt` | yes | emulator (API) | API keys (write-only), storage, diagnostics, Trakt, update check, profiles, parental PIN, "Reset all", subtitle style |
 | Live TV switched off, guide left to the menu (B-037) | `GuideHomeLogic.kt`, `MainActivity.kt`, `PlayerScreen.kt`, `Sidebar.kt`, `HomeScreen.kt`, `SearchScreen.kt`, `Nav.kt` | yes | emulator | Live TV hidden in the menu: every way to it opens the TV guide. Guide as start page: Back/Left out of the guide to the menu, focus on the start page entry; Back there exits |
 | Playlist downloads wait for playback on one connection (B-038) | `PlaylistGateLogic.kt`, `PlaylistStore.kt`, `PlaylistDiagLogic.kt`, `MainActivity.kt`, `Updater.kt` | yes | emulator | Every download logs its reason; on a one-connection subscription automatic downloads wait for, or pause for, playback and continue afterwards |
+| TV guide remembers the chosen category (B-040) | `GuideCatLogic.kt`, `PlayerGuide.kt` | yes | emulator | The category chosen on the left of the guide is selected again when the guide reopens (after a pick and Back, or from the menu); lasts while the app runs |
 | Catch-up | `Catchup.kt`, `CatchupLogic.kt` | yes | unknown | Works only if the provider supplies it |
 | Live rewind with buffer | `LiveTimeshift.kt` | yes | unknown | |
 | Recording | `Recorder.kt` | yes | unknown | |

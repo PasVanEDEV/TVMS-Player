@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- TV guide: the category chosen on the left (for example a provider group) stays selected when the guide opens again: after picking a channel and pressing Back, and when the guide is opened again from the menu. Before, it fell back to "All channels" or "Current list" (B-040)
 
 ## 1.5.20 (versionCode 37)
 - Management portal: the TV's management buttons are now in Settings too (B-039): API keys (typed or pasted, checked; a stored key is never shown), storage (cache sizes, clear history), diagnostics report and "Reload playlist", Trakt "Sync now" and "Disconnect Trakt", "Check for updates now", profiles (switch, rename, delete, add, PIN), parental PIN (add, change, remove; needs the current PIN) and "Reset all" (asks twice); the subtitle style is a settings section. "More options" now also offers backup download and restore

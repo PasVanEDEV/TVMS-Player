@@ -140,7 +140,12 @@ fun Guide(
     var showSearch by remember { mutableStateOf(false) }
     // Categories on the left (as in the design): current list, all channels, favorites, own lists, provider groups
     val cats = remember(list, all, Library.favs.size, ChannelLists.lists.size) { guideCategories(list, all) }
-    var catIdx by remember { mutableIntStateOf(0) }
+    // B-040: open on the category chosen last time (the guide is composed anew on every opening)
+    var catIdx by remember {
+        mutableIntStateOf(GuideCatLogic.initialIndex(cats.map { it.key }, GuideCatLogic.remembered, cats.firstOrNull()?.key == GuideCatLogic.CURRENT) { i ->
+            cats[i].items.any { it.id == curId }
+        })
+    }
     val shown = cats.getOrNull(catIdx)?.items ?: list
     val catReq = remember { FocusRequester() }
     val idx = shown.indexOfFirst { it.id == curId }.coerceAtLeast(0)
@@ -291,7 +296,7 @@ fun Guide(
             ) {
                 itemsIndexed(cats) { ci, c ->
                     GuideCatRow(c, ci == catIdx, if (ci == catIdx) Modifier.focusRequester(catReq) else Modifier,
-                        onFocus = { inCats = true; inBlock = false; if (catIdx != ci) catIdx = ci }, onLeft = onClose) { runCatching { focus.requestFocus() } }
+                        onFocus = { inCats = true; inBlock = false; if (catIdx != ci) catIdx = ci; GuideCatLogic.remembered = c.key }, onLeft = onClose) { runCatching { focus.requestFocus() } }
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -397,24 +402,24 @@ private val BlockPast = Color(0xFF15181F)
 private val BlockLine = Color(0xFF2A2F3B)
 
 /** A category on the left in the TV guide. */
-class GuideCat(val name: String, val items: List<Item>, val icon: AIcon?)
+class GuideCat(val name: String, val items: List<Item>, val icon: AIcon?, val key: String)
 
 /** Categories for the TV guide: current list (if different from all), all channels, favorites, own lists, groups. */
 fun guideCategories(list: List<Item>, all: List<Item>): List<GuideCat> {
     val out = ArrayList<GuideCat>()
     val allIds = all.size
-    if (list.size != allIds && list.isNotEmpty()) out.add(GuideCat("Aktuelle Liste", list, AIcon.Play))
-    out.add(GuideCat("Alle Sender", all, AIcon.Grid))
+    if (list.size != allIds && list.isNotEmpty()) out.add(GuideCat("Aktuelle Liste", list, AIcon.Play, GuideCatLogic.CURRENT))
+    out.add(GuideCat("Alle Sender", all, AIcon.Grid, GuideCatLogic.ALL))
     val byId = all.associateBy { it.id }
     val favs = Library.favs.mapNotNull { byId[it] }
-    if (favs.isNotEmpty()) out.add(GuideCat("Favoriten", favs, AIcon.Star))
+    if (favs.isNotEmpty()) out.add(GuideCat("Favoriten", favs, AIcon.Star, GuideCatLogic.FAVS))
     for (l in ChannelLists.lists.toList()) {
         val items = l.ids.mapNotNull { byId[it] }
-        if (items.isNotEmpty()) out.add(GuideCat(l.name, items, AIcon.Lists))
+        if (items.isNotEmpty()) out.add(GuideCat(l.name, items, AIcon.Lists, GuideCatLogic.listKey(l.id)))
     }
     val groups = LinkedHashMap<String, ArrayList<Item>>()
     for (it in all) groups.getOrPut(it.group) { ArrayList() }.add(it)
-    if (groups.size > 1) for ((g, l) in groups) out.add(GuideCat(g, l, null))
+    if (groups.size > 1) for ((g, l) in groups) out.add(GuideCat(g, l, null, GuideCatLogic.groupKey(g)))
     return out
 }
 
