@@ -1,4 +1,4 @@
-Last update: 2026-12-01 (TVMS Player 1.5.21). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-01 (TVMS Player 1.5.22). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
@@ -8,7 +8,7 @@ The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not a
 - Sprint 1 (maintainer's OK): OK on a running show with archive in the guide opens "Watch live" / "From the beginning" (`GuideOkLogic`, `OptionPopup`, existing labels). 953 unit tests green, release build OK, behaviour check 126/0. Emulator: choice shown, Back closes only the choice, "From the beginning" plays from 08:15 with "Archive", "Watch live" switches live. Not on the Streamer.
 - Sprint 2 (open): time bar of archive shows uses the server duration (seen "-26:29:51" and a 73 s total that kept playing); after archive playback started from the guide the emulator showed the picture at 1280x720 top left with the old frame behind it (check on the Streamer first).
 - Sprint 3 (open): the maintainer tries Settings > Live TV > "Rewind live TV" on the Streamer before anything is built.
-- Unreleased since 1.5.21: B-040 restart persistence (`f726054`) and B-041 (`15e5708`). Not pushed.
+- Released: **1.5.22** (versionCode 39) with B-040 restart persistence and B-041, maintainer's OK. 953 tests green, APK version and digest checked, `update.json` and all four APK links answer, CI green. Next: the maintainer tests B-041 on the Streamer (in-app update).
 
 ## 2026-12-01: guide category kept after a restart (B-040 extension, unreleased)
 
