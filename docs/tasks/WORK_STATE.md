@@ -1,11 +1,11 @@
-Last update: 2026-12-01 (TVMS Player 1.5.24). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-01 (TVMS Player 1.5.25). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
-## 2026-12-01: QA audit and 1.5.25 prepared (not pushed, waiting for go)
+## 2026-12-01: QA audit and 1.5.25 released
 
 - QA audit (maintainer's request): portal lock holds under 60 parallel wrong codes (5 let through, rest 429); `node --check` OK; Lint 7 known errors. Found: guide Back/Left dead (fixed, `7a4958c`); archive digit key and tap seek used the server duration (fixed, `ArchivePlayLogic.digitTargetMs`); `ArchiveHlsDataSource` did not close the playlist source after a failed open, so every retry failed with IllegalStateException in DefaultDataSource (fixed). One ANR (input dispatch 5 s) while navigating categories with Gradle building in parallel; not reproduced twice; cause unknown. Open: seeking in a past `.ts` archive can stall (provider timestamps jump, e.g. 4938 s → 724 s halfway); Live TV can open on a category with 0 channels; English labels in the Dutch UI.
-- 1.5.25 (versionCode 42) prepared: 975 tests, release APK 1.5.25/42 with digest `14ff5250…3921`, started in the emulator (no crash) and removed again, notes `docs/release-notes/v1.5.25.md` checked. Emulator (debug): guide Back → category → menu with a category far down; archive digit 9 on a running show stopped at the recorded end and went live (within 2 min). Not on the Streamer. Committed locally, not pushed.
+- 1.5.25 (versionCode 42) prepared: 975 tests, release APK 1.5.25/42 with digest `14ff5250…3921`, started in the emulator (no crash) and removed again, notes `docs/release-notes/v1.5.25.md` checked. Emulator (debug): guide Back → category → menu with a category far down; archive digit 9 on a running show stopped at the recorded end and went live (within 2 min). Released after the maintainer's go: `update.json` and all four APK links answer, CI green. Not on the Streamer yet.
 
 ## 2026-12-01: guide Back did nothing (B-040 regression since 1.5.21, unreleased)
 
