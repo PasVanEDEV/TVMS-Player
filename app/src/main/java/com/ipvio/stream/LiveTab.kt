@@ -450,7 +450,7 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
                     val count = when {
                         n == FAV_CAT -> favs.size
                         n == "ALL" -> live.size
-                        n == "HOME" -> 0
+                        !LiveMenuLogic.hasCount(n) -> -1   // "Start" is an overview, not a list of channels: no "0"
                         n == "REC" -> recs.size
                         LiveGenre.isGenreKey(n) -> genres[n]?.size ?: 0
                         ml != null -> ChannelListLogic.resolve(ml, byIdLazy.value).size

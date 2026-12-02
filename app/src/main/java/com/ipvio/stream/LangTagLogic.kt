@@ -22,7 +22,15 @@ object LangTagLogic {
     const val NO_VOD = "~vod"
     /** #151: "Combine seasons" is on. Travels in the same set so a change makes the stored cache invalid. */
     const val MERGE_SEASONS = "~merge"
-    val PSEUDO = setOf(NO_LIVE, NO_VOD, MERGE_SEASONS)
+    /**
+     * B-044: version of the detection rules below. Travels in the same set, so a stored cache parsed with older rules
+     * no longer matches and the list is parsed once again from the stored file. Raise it when [detect] changes.
+     */
+    const val RULES = "~rules2"
+    val PSEUDO = setOf(NO_LIVE, NO_VOD, MERGE_SEASONS, RULES)
+
+    /** Hidden set plus the current detection-rules version (see [RULES]). */
+    fun withRules(hidden: Set<String>): Set<String> = hidden + RULES
 
     /** Is an entry of this language and kind left out? */
     fun hides(hidden: Set<String>, lang: String, kind: Kind): Boolean =

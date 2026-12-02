@@ -1,6 +1,7 @@
 package com.ipvio.stream
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -104,5 +105,11 @@ class LiveMenuLogicTest {
             val want = ph.findAll(c[0]).map { it.groupValues[1] }.toSet()
             for (x in c.drop(1)) assertEquals(line, want, ph.findAll(x).map { it.groupValues[1] }.toSet())
         }
+    }
+
+    @Test fun startRowHasNoChannelCount() {
+        assertFalse(LiveMenuLogic.hasCount("HOME"))
+        assertTrue(LiveMenuLogic.hasCount("ALL"))
+        assertTrue(LiveMenuLogic.hasCount("NL| FILMS"))
     }
 }

@@ -36,6 +36,9 @@ object LiveMenuLogic {
         return (if (fromPlayer) listOf("ALL", "HOME") else listOf("HOME", "ALL")).firstOrNull { it !in hidden }
     }
 
+    /** "Start" shows recently watched channels and genre rows, not a channel list: its row has no channel count. */
+    fun hasCount(key: String): Boolean = key != "HOME"
+
     /** First menu row that shows channels (a category, favourites, an own list), for when "Home" and "All channels" are hidden. */
     fun firstView(names: List<String>): String? = names.firstOrNull { it !in NOT_A_VIEW }
 }

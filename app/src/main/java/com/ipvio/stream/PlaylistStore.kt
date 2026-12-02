@@ -1174,7 +1174,7 @@ object PlaylistStore {
                 if (wantAsk || LoadLogic.estimate(scan.bytes, hidden) > budget) {
                     if (!ask) {
                         // #73 diagnostics: memory limit and language filter at the moment the list is refused (numbers only)
-                        Diag.report("Memory budget ${budget / 1_000_000} MB, heap ${Runtime.getRuntime().maxMemory() / 1_000_000} MB, ${hidden.size} languages hidden")
+                        Diag.report("Memory budget ${budget / 1_000_000} MB, heap ${Runtime.getRuntime().maxMemory() / 1_000_000} MB, ${(hidden - LangTagLogic.PSEUDO).size} languages hidden")
                         throw PlaylistError(MSG_TOO_BIG)
                     }
                     val now = scan.counts.keys - hidden

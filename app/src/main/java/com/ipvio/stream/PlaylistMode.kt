@@ -39,7 +39,8 @@ object PlaylistMode {
             VOD_ONLY -> hidden + LangTagLogic.NO_LIVE
             else -> hidden
         }
-        return if (AppSettings.mergeSeasons) h + LangTagLogic.MERGE_SEASONS else h   // #151
+        val m = if (AppSettings.mergeSeasons) h + LangTagLogic.MERGE_SEASONS else h   // #151
+        return LangTagLogic.withRules(m)   // B-044: a cache from older detection rules is parsed again once
     }
 
     /** The items of one playlist as its mode allows (same list object when nothing is removed). */

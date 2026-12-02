@@ -1,7 +1,8 @@
 # Changelog
 
 ## Unreleased
-- Language filter: Irish categories of providers that tag Ireland and Iran both as "IR" ("IR| IRELAND", "IR| SETANTA PPV", "IR| LOI PPV" …) were hidden as Persian, and "24/7 SCI-FI" as Finnish (the "FI" in "SCI-FI"). "IR" now needs a deciding word or Persian script, and a hyphenated word is not a language tag. Takes effect when the playlist is read again (B-044)
+- Language filter: Irish categories of providers that tag Ireland and Iran both as "IR" ("IR| IRELAND", "IR| SETANTA PPV", "IR| LOI PPV" …) were hidden as Persian, and "24/7 SCI-FI" as Finnish (the "FI" in "SCI-FI"). "IR" now needs a deciding word or Persian script, and a hyphenated word is not a language tag. A stored playlist is read again once at the first start after the update, so no refresh is needed (B-044)
+- Live TV: right after the app started it could say "No channels" (with a hint about the content mode) for a few seconds although the playlist has live channels; it now shows the loading screen until the channels are there. The "Start" row no longer shows "0" (B-045)
 
 ## 1.5.25 (versionCode 42)
 - Archive shows: the digit keys (0-9) and tapping the time bar use the show's length from the TV guide and stop at what is recorded; before, a wrong duration from the server could jump past the end (B-043)

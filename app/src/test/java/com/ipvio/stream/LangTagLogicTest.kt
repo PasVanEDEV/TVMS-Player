@@ -83,4 +83,14 @@ class LangTagLogicTest {
         assertEquals("fa", LangTagLogic.detect("IR|"))
         assertEquals(EpgMatchLogic.normName("RTE ONE HD"), EpgMatchLogic.normName("IR| RTE ONE HD"))
     }
+
+    @Test fun cacheFromOlderDetectionRulesNoLongerMatches() {
+        val stored = setOf("ar", "de", LangTagLogic.MERGE_SEASONS)   // hidden set written by a build before B-044
+        val now = LangTagLogic.withRules(setOf("ar", "de", LangTagLogic.MERGE_SEASONS))
+        assert(stored != now)
+        assertEquals(now, LangTagLogic.decode(LangTagLogic.encode(now)))
+        assert(LangTagLogic.RULES in LangTagLogic.PSEUDO)
+        assertEquals(setOf("ar", "de"), now - LangTagLogic.PSEUDO)
+        assert(!LangTagLogic.hides(now, LangTagLogic.UNKNOWN, Kind.LIVE))
+    }
 }
