@@ -103,16 +103,39 @@ object LangTagLogic {
     fun name(code: String): String = NAMES[code] ?: code.uppercase()
 
     private val SPLIT = Regex("""[^\p{L}0-9]+""")
+    /** Last word joined to a word before it by a hyphen ("24/7 SCI-FI"): part of that word, not a tag. */
+    private val HYPHEN_END = Regex("""\p{L}-\p{L}+[^\p{L}0-9]*$""")
+
+    /**
+     * Abbreviations that providers use for two countries, with the words that decide: "IR" is Iran and Ireland
+     * ("IR| IRAN", "IR| IRELAND", "IR| SETANTA PPV"). Without such a word, Persian script still means Persian;
+     * otherwise the language stays open (the entry is shown like an untagged one).
+     */
+    private val AMBIGUOUS = mapOf(
+        "IR" to mapOf(
+            "IRAN" to "fa", "PERSIAN" to "fa", "PERSIANA" to "fa", "FARSI" to "fa", "فارسی" to "fa", "AFGHAN" to "fa",
+            "IRELAND" to "en", "IRISH" to "en"
+        )
+    )
+    private val ARABIC_SCRIPT = Regex("""\p{IsArabic}""")
 
     /** Language from a text or null. Checks the first two words, the last word and known language words. */
     fun detect(text: String): String? {
         if (text.isBlank()) return null
         val t = text.uppercase().split(SPLIT).filter { it.isNotEmpty() }
         if (t.isEmpty()) return null
-        for (w in t.take(2)) CODES[w]?.let { return it }
-        if (t.size > 1) CODES[t.last()]?.let { return it }
+        for (w in t.take(2)) CODES[w]?.let { return resolve(w, it, t, text) }
+        if (t.size > 1 && !HYPHEN_END.containsMatchIn(text)) CODES[t.last()]?.let { return resolve(t.last(), it, t, text) }
         for (w in t) WORDS[w]?.let { return it }
         return null
+    }
+
+    /** An ambiguous abbreviation alone (a stripped prefix) keeps its language; in a name its own words decide. */
+    private fun resolve(code: String, lang: String, words: List<String>, text: String): String? {
+        val decide = AMBIGUOUS[code] ?: return lang
+        if (words.size == 1) return lang
+        words.firstNotNullOfOrNull { decide[it] }?.let { return it }
+        return if (ARABIC_SCRIPT.containsMatchIn(text)) lang else null
     }
 
     // Tag at the start ("DE | Title", "[DE] Title", "DE: Title", "DE - Title") or at the end ("Title [DE]", "Title (GER)")

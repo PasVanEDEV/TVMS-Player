@@ -54,4 +54,33 @@ class LangTagLogicTest {
         assertEquals("IT - Welcome to Derry", LangTagLogic.stripDashTag("IT - Welcome to Derry"))
         assertEquals("Spider-Man", LangTagLogic.stripDashTag("Spider-Man"))
     }
+
+    // Provider categories that were hidden as the wrong language (investigation 2026-12-02)
+    @Test fun hyphenatedWordIsNotALanguageTag() {
+        assertNull(LangTagLogic.detect("24/7 SCI-FI"))
+        assertNull(LangTagLogic.detect("SE - Lykke-Per"))
+        assertEquals("fi", LangTagLogic.detect("FINLAND HD & HEVC"))
+        assertEquals("fi", LangTagLogic.detect("Sport FI"))
+    }
+
+    @Test fun irIsIrelandOrIranDecidedByTheName() {
+        assertEquals("en", LangTagLogic.detect("IR| IRELAND"))
+        assertEquals("fa", LangTagLogic.detect("IR| IRAN"))
+        assertEquals("fa", LangTagLogic.detect("IR| IRAN MOVIES 24/7"))
+        assertEquals("fa", LangTagLogic.detect("|IR| PERSIAN MOVIES"))
+        assertEquals("fa", LangTagLogic.detect("IR| PERSIANA KOREA"))
+        assertEquals("fa", LangTagLogic.detect("|IR| ENGLISH & INT SERIES فارسی"))
+        assertEquals("fa", LangTagLogic.detect("|IR| TURKISH زیرنویس"))
+    }
+
+    @Test fun irWithoutDecidingWordStaysOpenSoTheCategoryIsShown() {
+        assertNull(LangTagLogic.detect("IR| SETANTA PPV"))
+        assertNull(LangTagLogic.detect("IR| LOI PPV"))
+        assertEquals(LangTagLogic.UNKNOWN, LangTagLogic.of("IR| NIFL PPV", "NIFL 1 | Glentoran vs Carrick", live = true))
+    }
+
+    @Test fun irAloneStillCountsAsTagForStripping() {
+        assertEquals("fa", LangTagLogic.detect("IR|"))
+        assertEquals(EpgMatchLogic.normName("RTE ONE HD"), EpgMatchLogic.normName("IR| RTE ONE HD"))
+    }
 }

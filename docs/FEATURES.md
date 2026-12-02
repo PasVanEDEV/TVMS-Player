@@ -55,7 +55,7 @@ This file is the contract for what the app must keep doing. A feature is removed
 | Home screen | `HomeScreen.kt`, `HomeParts.kt` | yes | unknown | Reported as lost after updates, see Known issues |
 | Favorites for channels, movies and series | `Store.kt` (`Library`), `CatFavs.kt` | yes | unknown | |
 | Manual order of favorites | `FavOrderLogic.kt`, `FavReorder.kt` | yes | no | T-014 and T-018 |
-| Hide categories, ignore groups, language filter | `HiddenCats.kt`, `IgnoredGroups.kt`, `LangFilter.kt` | yes | unknown | |
+| Hide categories, ignore groups, language filter | `HiddenCats.kt`, `IgnoredGroups.kt`, `LangFilter.kt`, `LangTagLogic.kt` | yes | emulator (language detection, 2 Dec 2026) | Language from the category tag; "IR" decides between Iran and Ireland by the name, hyphenated words are no tag (B-044) |
 | Private categories | `PrivateLogic.kt`, `PrivateCats.kt` | yes | no | T-028 |
 | Management portal in the browser (bulk hide, countries, drag order, account check, fixed code) | `PortalPage.kt`, `PortalLogic.kt`, `RemotePortal.kt`, `PhoneImport.kt`, `RemoteMore.kt` | yes | emulator | B-024 (TVMS). Setting in `tvms_portal` (not in backups) |
 | Hide and rename single live channels (TV and phone page) | `ChannelEdits.kt`, `IgnoredGroups.kt`, `LiveTab.kt`, `RemoteMore.kt` | yes | emulator | B-023 (TVMS). Hidden = ignore key `c:LIVE|id`; names in `ipvio_chnames` |
