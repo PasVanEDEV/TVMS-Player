@@ -1,6 +1,12 @@
-Last update: 2026-12-01 (TVMS Player 1.5.25). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-02 (TVMS Player 1.5.26). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-02: language filter, start-up "No channels", 1.5.26 released
+
+- B-044: "IR" is Ireland or Iran (needs a deciding word or Persian script), a hyphenated last word ("SCI-FI") is no tag; marker `~rules2` makes stored caches parse once again. B-045: Live TV no longer shows "No channels" from a stale empty home result at start-up; the "Home" row has no count.
+- 1.5.26 (versionCode 43): 155 test result files green, Lint 7 known errors, release APK digest `14ff5250…3921`, started in the emulator and removed again, notes `docs/release-notes/v1.5.26.md`. Released after the maintainer's go. Not on the Streamer yet; not tested on a real device.
+- Next: maintainer installs 1.5.26 on the Streamer via "Check for updates now".
 
 ## 2026-12-01: QA audit and 1.5.25 released
 

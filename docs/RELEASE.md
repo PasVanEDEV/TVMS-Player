@@ -50,7 +50,7 @@ Android refuses the update and every user has to uninstall the app and lose loca
 - Release key: `keystore.properties` in the project root (git-ignored) points to the key file outside the
   repository. Never commit either, and never print the passwords.
 - **Digest of the published releases:** `14ff52508dfb47fad5d5bace51740224327e26ff749af7e0b9aca8e5422d3921`
-  (checked for 1.5.25). `release.yml` refuses any other digest.
+  (checked for 1.5.26). `release.yml` refuses any other digest.
 - Check: `apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk` must print this value as
   `Signer #1 certificate SHA-256 digest`. If it differs, **stop** and decide with the maintainer.
 
