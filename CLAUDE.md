@@ -45,6 +45,9 @@ is used: `C:\Users\Pascal\StudioProjects\TVMS-Player`.
   Use `-s emulator-5554`, not `-e`, while a network device is connected.
 - `.\dev.ps1` is the Windows `dev.sh`: starts `GoogleTV_34` if needed, builds, installs, starts the debug app and
   forwards port 8765; `.\dev.ps1 stop` stops the emulator.
+- Emulator video with `-gpu host` (2026-12-02): after a channel switch the emulator window can flicker between the old
+  and the new channel, while the guest picture (`adb exec-out screencap`) and `dumpsys media.resource_manager` show one
+  stream and one video codec. A host GPU artefact, not an app bug: it is gone with `-gpu swiftshader_indirect`.
 - Windows emulator pitfalls: the portal answers only while the app is on screen (after `dev.ps1` the Google TV home
   screen was once in front: `adb shell am start -n com.pasvanedev.tvmsstreamer.test/com.ipvio.stream.MainActivity`).
   The debug app ("TVMS Player Dev", package suffix `.test`) offers the GitHub release as an update and refuses it
