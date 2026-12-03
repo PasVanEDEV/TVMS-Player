@@ -460,3 +460,11 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `val names = if (q["inv"] == "1") PortalLogic.allExcept(RemoteMore.areaCatNames(a), PortalLogic.bulk(q["g"])) else PortalLogic.bulk(q["g"])` in `app/src/main/java/com/ipvio/stream/RemotePortal.kt`
 - Test steps: large playlist, portal Categories, Live TV. "Select all": the counter at the bottom equals the number on the button. Untick two, "Hide": all others are hidden on the TV within seconds, the two stay. "Select all" again, "Show": all visible. Search "NL", "Select all": only the hits are ticked. Same for Movies and Series.
 - Status: logic tested (`PortalLogicTest`). Emulator: see the work state of the change. Not tested on a real device.
+
+### B-048 Portal channels: hidden categories are left out
+
+- Expected: on the portal's Channels page a Live TV category hidden under Categories is not in the category picker, and its channels are not in the search results, in "Without TV guide" or in the list of edited channels. The picker is read again each time the Channels page opens, so a category hidden a moment ago is gone. Showing the category again brings everything back; no stored data changes.
+- Marker: `if (g != null) l else PortalLogic.outsideHidden(l, { it.group }) { grp -> grp in hiddenCats || IgnoredGroups.has(IgnoredGroups.groupKey(Kind.LIVE, grp)) }` in `app/src/main/java/com/ipvio/stream/RemoteMore.kt`
+- Marker: `.filter(function(c){return !c.gen&&!c.h})` in `app/src/main/java/com/ipvio/stream/PortalPage.kt`
+- Test steps: hide a Live TV category under Categories, open Channels: it is not in the picker; search a channel name from it: no hit. Show the category again, open Channels: it and its channels are back.
+- Status: logic tested (`PortalLogicTest`). Emulator: see the work state of the change. Not tested on a real device.

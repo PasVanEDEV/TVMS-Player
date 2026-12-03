@@ -166,6 +166,15 @@ class PortalLogicTest {
         assertEquals("654321", pi.code)
     }
 
+    /** B-048: channels of hidden categories are left out; each category is asked once. */
+    @Test fun outsideHiddenDropsHiddenCategories() {
+        val asked = ArrayList<String>()
+        val items = listOf("NL" to 1, "DE" to 2, "NL" to 3, "UK" to 4)
+        val out = PortalLogic.outsideHidden(items, { it.first }) { asked.add(it); it == "DE" }
+        assertEquals(listOf(1, 3, 4), out.map { it.second })
+        assertEquals(listOf("NL", "DE", "UK"), asked)
+    }
+
     /** B-047: "all but these" keeps the order of the area and leaves the named ones out. */
     @Test fun allExceptLeavesTheNamedOnesOut() {
         assertEquals(listOf("A", "C"), PortalLogic.allExcept(listOf("A", "B", "C"), listOf("B", "X")))

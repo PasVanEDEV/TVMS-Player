@@ -67,8 +67,14 @@ internal object RemoteMore {
             IgnoredGroups.init(c); ChannelNames.init(c); ChannelLinks.init(c)
             val hidden = IgnoredGroups.hiddenIds(Kind.LIVE)
             val names = ChannelNames.map
-            val live = base().filter { it.kind == Kind.LIVE }
-            val g = q["g"]; val text = q["q"].orEmpty().trim().lowercase().take(60)
+            val g = q["g"]
+            // B-048: channels of a hidden Live TV category are left out (search, without TV guide, edited channels)
+            HiddenCats.init(c)
+            val hiddenCats = HiddenCats.list.toHashSet()
+            val live = base().filter { it.kind == Kind.LIVE }.let { l ->
+                if (g != null) l else PortalLogic.outsideHidden(l, { it.group }) { grp -> grp in hiddenCats || IgnoredGroups.has(IgnoredGroups.groupKey(Kind.LIVE, grp)) }
+            }
+            val text = q["q"].orEmpty().trim().lowercase().take(60)
             // B-027: f=ng = only channels without a TV guide
             val noGuide = q["f"] == "ng"
             val picked = when {

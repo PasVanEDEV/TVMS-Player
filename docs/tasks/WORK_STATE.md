@@ -2,6 +2,11 @@ Last update: 2026-12-03 (TVMS Player 1.5.26). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-03: portal channels leave out hidden categories (B-048, unreleased)
+
+- Maintainer tested B-046 and B-047 in the emulator: works. Asked: categories hidden under Categories must not show on the Channels page. Done: `vchans` leaves out channels of hidden Live TV categories (search, "Without TV guide", edited channels; a category asked for by name still answers), the picker skips hidden categories and is read again on every visit. Movies and series are not on the Channels page.
+- Checked: 997 unit tests green, release build OK, `node --check` OK, behaviour check 156/0. Emulator (debug, API with curl): "NL┃ NPO 1 HD" found by search, its category hidden → 0 hits, shown again → 1 hit. The emulator's Live TV had 740 of 749 categories hidden by the maintainer's own test; left as found. Not checked: the page in a browser (maintainer), Lint, a real device.
+
 ## 2026-12-03: portal categories select all / deselect all, fast hide (B-047, unreleased)
 
 - Maintainer: a clear option to select and deselect all categories (Live TV, Movies, Series) and hide the selection fast with thousands of categories. Done: "Select all (N)" (all in view, respects the search) and "Deselect all" above the list; when most of the area is chosen the page sends the others with `inv=1` to `vhidem` (one request, one change on the TV) instead of chunks of 6.5 KB with a TV-side change per chunk. "Hide the rest" uses the same path.

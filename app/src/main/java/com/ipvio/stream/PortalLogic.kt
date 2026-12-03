@@ -17,6 +17,12 @@ object PortalLogic {
 
     fun isFixedCode(s: String?): Boolean = s != null && s.length == FIXED_CODE_LENGTH && s.all { it in '0'..'9' } && s[0] != '0'
 
+    /** B-048: the [items] whose category ([group]) is not hidden; [hidden] is asked once per category. */
+    fun <T> outsideHidden(items: List<T>, group: (T) -> String, hidden: (String) -> Boolean): List<T> {
+        val memo = HashMap<String, Boolean>()
+        return items.filter { !memo.getOrPut(group(it)) { hidden(group(it)) } }
+    }
+
     /** B-047: the names of [all] that are not in [except], in the order of [all] ("all but these"). */
     fun allExcept(all: List<String>, except: List<String>): List<String> {
         val skip = except.toHashSet()

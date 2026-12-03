@@ -452,7 +452,7 @@ function route(){var v=location.hash.slice(1);if(views.indexOf(v)<0)v='playlists
  document.querySelectorAll('#nav a[data-v]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-v')===v)});
  sel={};selKind='';bulk();
  E('remoteLink').href='/r?code='+encodeURIComponent(code);E('moreLink').href='/add';
- ({playlists:function(){loadPl();plPoll()},categories:loadCats,channels:loadChans,favourites:loadFavs,settings:loadSets,portal:loadPortal})[v]()}
+ ({playlists:function(){loadPl();plPoll()},categories:loadCats,channels:function(){if(E('chCat').options.length)loadChCats();loadChans()},favourites:loadFavs,settings:loadSets,portal:loadPortal})[v]()}
 window.addEventListener('hashchange',route);
 function seg(id,cb){E(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;E(id).querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});cb(b)})}
 // ---------- Playlists
@@ -559,7 +559,7 @@ dragList(E('catList'),function(row,d){var g=row.getAttribute('data-g');
 // ---------- Channels
 var chans=[],favIds={};
 function loadChCats(){api('vcats',{a:'live'}).then(function(r){var cur=E('chCat').value;
- E('chCat').innerHTML='<option value="">'+esc(L.chEdited)+'</option><option value="__ng">'+esc(L.noGuideF)+'</option>'+(r.c||[]).filter(function(c){return !c.gen}).map(function(c){return '<option'+(c.g===cur?' selected':'')+'>'+esc(c.g)+'</option>'}).join('')}).catch(fail)}
+ E('chCat').innerHTML='<option value="">'+esc(L.chEdited)+'</option><option value="__ng">'+esc(L.noGuideF)+'</option>'+(r.c||[]).filter(function(c){return !c.gen&&!c.h}).map(function(c){return '<option'+(c.g===cur?' selected':'')+'>'+esc(c.g)+'</option>'}).join('')}).catch(fail)}
 var chTimer;E('chQ').oninput=function(){clearTimeout(chTimer);chTimer=setTimeout(loadChans,300)};
 E('chCat').onchange=function(){E('chQ').value='';loadChans()};
 var openEd=null;
