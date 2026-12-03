@@ -1,6 +1,10 @@
-Last update: 2026-12-03 (TVMS Player 1.5.27). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-03 (TVMS Player 1.5.28). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-03: released 1.5.28 (B-052, B-053)
+
+- On the maintainer's "go": 1013 unit tests, Lint 7 known errors, APK 1.5.28/45 with digest `14ff5250…3921`, started in the emulator and removed again, notes `docs/release-notes/v1.5.28.md`. Next: maintainer installs it on the Streamer and checks the language question; if "too large" still appears, read "Last memory stop" in the portal's Diagnostics.
 
 ## 2026-12-03: diagnostics keep the last memory stop; content mode labels translated (B-053, unreleased)
 
