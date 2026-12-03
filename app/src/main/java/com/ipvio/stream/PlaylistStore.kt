@@ -749,7 +749,12 @@ object PlaylistStore {
             if (askable && askRequested) throw AskAgain()
             if (Mem.heapTight(0.85)) {
                 System.gc()
-                if (Mem.heapTight(0.85)) throw ParseStop("Speicher")
+                if (Mem.heapTight(0.85)) {
+                    // Diagnostics for "too big" reports from devices (numbers only, no addresses or names)
+                    val rt = Runtime.getRuntime()
+                    Diag.report(LoadLogic.memoryNote(rt.maxMemory(), rt.totalMemory() - rt.freeMemory(), budget(), LangFilter.hidden.size, rawChannels.size))
+                    throw ParseStop("Speicher")
+                }
             }
         }
     }

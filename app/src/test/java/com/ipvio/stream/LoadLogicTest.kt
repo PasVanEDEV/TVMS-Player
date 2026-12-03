@@ -209,4 +209,11 @@ http://h/x
         assertTrue(LoadLogic.missingCategories(api, setOf("action", "drama")))
         assertFalse(LoadLogic.missingCategories(api, setOf("action", "drama", "comedy", "horror")))
     }
+
+    @Test fun memoryNoteHasNumbersOnly() {
+        assertEquals(
+            "Parse stopped for memory: heap 576 MB, used 490 MB, list budget 354 MB, 3 languages hidden, 120000 titles in memory",
+            LoadLogic.memoryNote(576_000_000, 490_000_000, 354_000_000, 3, 120_000)
+        )
+    }
 }

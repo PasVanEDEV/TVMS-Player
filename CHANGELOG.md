@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.27 (versionCode 44)
+- Diagnostics: when a playlist is too big for the device's memory, the log names the memory limit, the use, the list budget and the number of hidden languages (numbers only), so "too big" reports can be traced
 - Portal: "Use", "Remove" and "Reload playlist" did nothing while the TV was loading a playlist, but the portal still said it worked. It now says "The TV is loading a playlist. Try again in a moment." (also on the old phone page) (B-050)
 - Menu: the "Phone search" entry was cut off in longer translations ("Zoeken met je"); it now uses two lines (B-051)
 - Menu: after "Reset all" (and on a new install) "TV guide" was missing from the menu on the left although it is the default start page. It is now shown by default; a menu you arranged yourself keeps its choice (B-049)

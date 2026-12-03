@@ -1,6 +1,12 @@
-Last update: 2026-12-03 (TVMS Player 1.5.26). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-03 (TVMS Player 1.5.27). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-03: "too big for memory" on the Streamer; 1.5.27 released for the TV test
+
+- Maintainer: after clearing the app on the Streamer, adding the playlist with 3-4 languages ends in "The selected content is too large for this device's memory". Cause not found yet: the Streamer portal did not answer and the provider host did not answer from the PC (all ports), so no reproduction. Code facts: list budget = 40 % of the heap / 0.65; the language question lets an over-budget choice through ("very large"), parsing stops at 85 % heap use. Suspects: content mode lost with the cleared data (before maybe "Live TV only"), or memory kept after a failed attempt. Added: a diagnostics line with heap, use, budget, hidden languages and titles when parsing stops (`LoadLogic.memoryNote`).
+- Released **1.5.27** (versionCode 44) on the maintainer's explicit request to test on the TV: 1003 unit tests, Lint 7 known errors, APK 1.5.27/44 with digest `14ff5250…3921`, started in the emulator and removed again, notes `docs/release-notes/v1.5.27.md` (states the open memory issue).
+- Next: maintainer installs 1.5.27 on the Streamer, tries again; if "too big" stays, copy Settings > Diagnostics report (or open the portal) so the memory line can be read. Then fix (language question refuses an over-budget choice and offers "Live TV only", and/or free memory after a failed attempt).
 
 ## 2026-12-03: QA round before 1.5.27; busy answer and menu label (B-050, B-051, unreleased)
 

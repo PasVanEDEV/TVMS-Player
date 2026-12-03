@@ -50,6 +50,11 @@ object LoadLogic {
     /** How many bytes of playlist fit in memory (memory share [SHARE] divided by [FACTOR]). */
     fun budget(maxHeap: Long): Long = (maxHeap * SHARE / FACTOR).toLong()
 
+    /** Diagnostics line when parsing stops for memory: heap limit and use, list budget (MB), hidden languages, titles kept. */
+    fun memoryNote(maxHeap: Long, used: Long, budget: Long, hiddenLangs: Int, keptTitles: Int): String =
+        "Parse stopped for memory: heap ${maxHeap / 1_000_000} MB, used ${used / 1_000_000} MB, list budget ${budget / 1_000_000} MB, " +
+            "$hiddenLangs languages hidden, $keptTitles titles in memory"
+
     /**
      * Amount of data of the shown languages in bytes of the list (compared with [budget], which is already converted).
      */
