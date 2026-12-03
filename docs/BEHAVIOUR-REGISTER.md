@@ -468,3 +468,11 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `.filter(function(c){return !c.gen&&!c.h})` in `app/src/main/java/com/ipvio/stream/PortalPage.kt`
 - Test steps: hide a Live TV category under Categories, open Channels: it is not in the picker; search a channel name from it: no hit. Show the category again, open Channels: it and its channels are back.
 - Status: logic tested (`PortalLogicTest`). Emulator: see the work state of the change. Not tested on a real device.
+
+### B-049 TV guide in the menu after a reset
+
+- Expected: on a new install and after "Reset all" (or the reset of the Menu page) the menu on the left shows "TV guide", because it is the default start page (B-034) and leaving the guide goes to its menu entry (B-037). Search stays hidden by default. Before, the defaults hid the TV guide, and the one-time round-14 step hid it again after "Reset all" because the reset also removed its version mark. That step now runs only for a menu stored before it. A menu the user arranged keeps its stored choice.
+- Marker: `const val DEFAULT_HIDDEN = "4"` in `app/src/main/java/com/ipvio/stream/MenuLogic.kt`
+- Marker: `if (MenuLogic.hideGuideOnUpgrade(p.getInt("menu_ver", 1), storedHidden)) {` in `app/src/main/java/com/ipvio/stream/Store.kt`
+- Test steps: Settings > "Reset all" (or the portal's "Reset all"): after the restart the menu shows "TV guide", the guide opens as start page, Back from the guide puts the focus on "TV guide" in the menu. Hide "TV guide" under Settings > Menu and restart: it stays hidden.
+- Status: logic tested (`MenuDefaultTest`). Emulator: see the work state of the change. Not tested on a real device.

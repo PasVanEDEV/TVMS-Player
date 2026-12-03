@@ -23,11 +23,17 @@ object MenuLogic {
     /** As in the draft: Home, Live TV, movies, series, EPG, favorites, "Meine Liste", (search), settings. */
     val DEFAULT_ORDER = listOf(0, 3, 1, 2, SPORT, EPG, FAVS, MYLIST, VERLAUF, SEARCH, DOWNLOADS, 5)
     /**
-     * Search sits at the top in the header, not in the sidebar: hidden by default.
-     * EPG (round 14, user's wish): also hidden – the TV guide is reachable via Live TV.
-     * Both can be shown again under Settings > Menu.
+     * Search sits at the top in the header, not in the sidebar: hidden by default. It can be shown under Settings > Menu.
+     * TVMS B-049: the TV guide is shown by default, because it is the default start page (B-034) and leaving it goes to
+     * its menu entry (B-037). Before, "4,6" hid it, so after a reset the start page had no menu entry.
      */
-    const val DEFAULT_HIDDEN = "4,6"
+    const val DEFAULT_HIDDEN = "4"
+
+    /**
+     * Round 14 hid the TV guide once in menus stored before it ("menu_ver" < 2). B-049: only for such an old stored menu;
+     * a new or reset menu (no stored "menu_hidden") keeps [DEFAULT_HIDDEN].
+     */
+    fun hideGuideOnUpgrade(storedVersion: Int, hasStoredHidden: Boolean): Boolean = storedVersion < 2 && hasStoredHidden
 
     fun parseOrder(raw: String?): List<Int> {
         val order = (raw ?: DEFAULT_ORDER.joinToString(",")).split(",").mapNotNull { it.trim().toIntOrNull() }

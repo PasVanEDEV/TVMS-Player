@@ -135,11 +135,17 @@ object AppSettings {
         clockOpacity = p.getInt("clock_opacity", 70).coerceIn(20, 100)
         clockSize = p.getInt("clock_size", 1).coerceIn(0, 2)
         menuOrder.clear(); menuOrder.addAll(MenuLogic.parseOrder(p.getString("menu_order", null)))
+        val storedHidden = p.contains("menu_hidden")
         menuHidden.clear(); menuHidden.addAll(MenuLogic.parseHidden(p.getString("menu_hidden", MenuLogic.DEFAULT_HIDDEN)))
-        // One-time (round 14): remove "EPG" from the sidebar (it only opened the TV guide, which exists in Live TV)
+        // One-time (round 14): remove "EPG" from the sidebar of a menu stored before it. B-049: not for a new or reset
+        // menu, where the TV guide (the default start page) stays visible.
         if (p.getInt("menu_ver", 1) < 2) {
-            if (MenuLogic.EPG !in menuHidden) menuHidden.add(MenuLogic.EPG)
-            p.edit().putInt("menu_ver", 2).putString("menu_hidden", menuHidden.joinToString(",")).apply()
+            val e = p.edit().putInt("menu_ver", 2)
+            if (MenuLogic.hideGuideOnUpgrade(p.getInt("menu_ver", 1), storedHidden)) {
+                if (MenuLogic.EPG !in menuHidden) menuHidden.add(MenuLogic.EPG)
+                e.putString("menu_hidden", menuHidden.joinToString(","))
+            }
+            e.apply()
         }
         searchHistory.clear()
         searchHistory.addAll((p.getString("search_hist", "") ?: "").split("\n").filter { it.isNotBlank() })

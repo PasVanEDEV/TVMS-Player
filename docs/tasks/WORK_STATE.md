@@ -2,6 +2,11 @@ Last update: 2026-12-03 (TVMS Player 1.5.26). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-03: TV guide missing from the menu after a reset (B-049, unreleased)
+
+- Maintainer did a reset on the Streamer: the TV guide was gone from the menu although it is the start page. Cause: `MenuLogic.DEFAULT_HIDDEN` was "4,6" (TV guide hidden since round 14) while the TV guide is the default start page since B-034; and "Reset all" also clears `menu_ver`, so the round-14 step hid the guide again. Fix: default "4" (Search only); the round-14 step runs only when an old `menu_hidden` is stored (`MenuLogic.hideGuideOnUpgrade`). Stored menus are unchanged.
+- Checked: unit tests green (`MenuDefaultTest` new), release build OK, behaviour check 158/0. Emulator (debug): the menu part of a reset simulated (prefs backed up, `menu_hidden`, `menu_order`, `menu_ver` removed): the guide opened as start page, Left twice → menu with "TV-gids" shown and focused; prefs backup restored afterwards. Not run: "Reset all" itself in the emulator (it would wipe the maintainer's test state), a real device.
+
 ## 2026-12-03: portal channels leave out hidden categories (B-048, unreleased)
 
 - Maintainer tested B-046 and B-047 in the emulator: works. Asked: categories hidden under Categories must not show on the Channels page. Done: `vchans` leaves out channels of hidden Live TV categories (search, "Without TV guide", edited channels; a category asked for by name still answers), the picker skips hidden categories and is read again on every visit. Movies and series are not on the Channels page.
