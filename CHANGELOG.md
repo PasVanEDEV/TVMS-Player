@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Diagnostics: the report (TV and portal) shows "Last memory stop" with the memory numbers, also after the app was closed, and the Java heap and list budget next to "Memory"; the content mode labels ("Live TV only" etc.) are translated in Dutch, Croatian and Serbian, and Portuguese no longer shows Spanish (B-053)
 - Large playlists: the language question no longer lets through a selection that cannot fit ("Too large for this device. Choose fewer languages or "Live TV only"."); "Live TV only" loads the chosen languages without movies and series; on a new install or after "Reset all" the question comes first instead of the message "The selected content is too large for this device's memory"; after such a stop the app frees its caches so a smaller choice works at once (B-052)
 
 ## 1.5.27 (versionCode 44)

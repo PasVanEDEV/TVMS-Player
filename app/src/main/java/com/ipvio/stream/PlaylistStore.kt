@@ -239,6 +239,8 @@ object PlaylistStore {
     @Volatile private var job: Job? = null
     /** Last parse was too big: show the language selection on the next load with a UI. */
     @Volatile private var askNext = false
+    /** B-053: memory line of the last stop while parsing, stored after the load ([freeAfterTooBig]). */
+    @Volatile private var lastMemNote: String? = null
     @Volatile private var call: Call? = null
 
     private val client = Net.withTimeouts(20, 120).newBuilder().addInterceptor(TlsFallback.interceptor()).build()
@@ -764,7 +766,9 @@ object PlaylistStore {
                 if (Mem.heapTight(0.85)) {
                     // Diagnostics for "too big" reports from devices (numbers only, no addresses or names)
                     val rt = Runtime.getRuntime()
-                    Diag.report(LoadLogic.memoryNote(rt.maxMemory(), rt.totalMemory() - rt.freeMemory(), budget(), LangFilter.hidden.size, rawChannels.size))
+                    val note = LoadLogic.memoryNote(rt.maxMemory(), rt.totalMemory() - rt.freeMemory(), budget(), LangFilter.hidden.size, rawChannels.size)
+                    Diag.report(note)
+                    lastMemNote = note   // B-053: stored by freeAfterTooBig (no context here)
                     throw ParseStop("Speicher")
                 }
             }
@@ -1195,7 +1199,9 @@ object PlaylistStore {
                 if (wantAsk || LoadLogic.estimate(scan.bytes, hidden) > budget) {
                     if (!ask) {
                         // #73 diagnostics: memory limit and language filter at the moment the list is refused (numbers only)
-                        Diag.report("Memory budget ${budget / 1_000_000} MB, heap ${Runtime.getRuntime().maxMemory() / 1_000_000} MB, ${(hidden - LangTagLogic.PSEUDO).size} languages hidden")
+                        val note = "Memory budget ${budget / 1_000_000} MB, heap ${Runtime.getRuntime().maxMemory() / 1_000_000} MB, ${(hidden - LangTagLogic.PSEUDO).size} languages hidden"
+                        Diag.report(note)
+                        CrashLog.saveMemStop(c, note)   // B-053
                         throw PlaylistError(MSG_TOO_BIG)
                     }
                     val now = scan.counts.keys - hidden
@@ -1899,6 +1905,8 @@ object PlaylistStore {
      * caches), so a smaller selection right after it does not fail too. [Mem.trim] runs on the main thread like onTrimMemory.
      */
     private suspend fun freeAfterTooBig(c: Context) {
+        lastMemNote?.let { CrashLog.saveMemStop(c, it) }   // B-053: survives an app restart
+        lastMemNote = null
         pre = null
         runCatching { withContext(Dispatchers.Main) { Mem.trim(c) } }
         System.gc()

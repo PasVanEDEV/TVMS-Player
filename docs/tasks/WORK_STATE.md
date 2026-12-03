@@ -2,6 +2,11 @@ Last update: 2026-12-03 (TVMS Player 1.5.27). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-03: diagnostics keep the last memory stop; content mode labels translated (B-053, unreleased)
+
+- Maintainer chose proposals 1 and 2. (1) "Nur Live TV" and the two other content mode labels had no Dutch, Croatian or Serbian text and Spanish in the Portuguese column: own columns in `DictContentMode.kt` (loaded after `DictPt6`, so they win). (2) The portal already had Diagnostics with "Copy report", but the memory line lived only in memory and was lost when the app was closed: now stored in `ipvio_crash` (`mem_stop`, `mem_stop_at`) and shown as "Last memory stop"; the "Memory" row shows heap and list budget.
+- Checked: 1013 unit tests green, debug build, emulator via the portal API (Dutch): "Opslag: … · heap 603 MB · list budget 371 MB", "Laatste geheugenstop: geen", a test entry in the preferences shown after an app restart and removed again. Not checked: the Dutch label on screen, a real device.
+
 ## 2026-12-03: language question refuses far-too-big selections, "Live TV only" (B-052, unreleased)
 
 - Cause found in the code: on the first load (new install, "Reset all") English + Dutch + untagged was parsed without asking; a large provider list stopped with "too big". The question afterwards let any selection through (yellow "very large"). Fix: verdict FITS / LARGE / TOO_BIG (`LoadLogic.fit`, limit 1.5 x budget); TOO_BIG refuses "Download" and hides "Load everything"; new "Live TV only" button (scan now counts live bytes per language, `PlaylistScan.liveBytes`) sets the content mode; the default selection that is far too big opens the question first; after a stop for memory `freeAfterTooBig` empties caches (`Mem.trim` on the main thread) and the read-ahead.

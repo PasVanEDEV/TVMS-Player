@@ -310,7 +310,8 @@ internal fun diagReportLines(ctx: Context): List<Pair<String, String>> {
         "Ladezustand" to (if (PlaylistStore.loading) "lädt …" else PlaylistStore.error ?: "bereit"),
         "Programm (EPG)" to "${Xmltv.status} · ${Xmltv.channelCount} Sender",
         "Metadaten" to (if (MetaRepo.enabled()) (if (Classifier.running) "lädt ${Classifier.progress}/${Classifier.total}" else "aktiv") else "kein TMDB-Schlüssel"),
-        "Speicher" to (Mem.totalMb(ctx).toString() + " MB · " + listOf("wenig", "mittel", "viel")[Mem.tier(ctx)]),
+        "Speicher" to (Mem.totalMb(ctx).toString() + " MB · " + listOf("wenig", "mittel", "viel")[Mem.tier(ctx)]) +
+            " · heap " + Runtime.getRuntime().maxMemory() / 1_000_000 + " MB · list budget " + PlaylistStore.budget() / 1_000_000 + " MB",
         "Letzter Fehler" to err,
         "Fehler seit Start" to Diag.errorCount.toString(),
         "Log" to Diag.history.joinToString("\n") { DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(it.first)) + "  " + it.second },
@@ -320,6 +321,8 @@ internal fun diagReportLines(ctx: Context): List<Pair<String, String>> {
                     DiagLogic.awakeEntry(it.second, Lang.tr("an"), Lang.tr("aus"))
             },
         "Weiterschauen" to (ResumeLog.also { it.init(ctx) }.lines.take(12).joinToString("\n") { ResumeLog.display(it) }.ifBlank { "noch nichts gemerkt" }),
+        // B-053: kept across restarts, so a "too large" report can still be read after the app was closed
+        "Letzter Speicher-Stopp" to (CrashLog.lastMemStop(ctx)?.let { it.first + "  (" + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it.second)) + ")" } ?: "keiner"),
         "Letzter Absturz" to (CrashLog.last(ctx)?.let { it.first + "  (" + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it.second)) + ")" } ?: "keiner")
     )
 }

@@ -120,4 +120,19 @@ object CrashLog {
         val s = sp.getString("last", null) ?: return null
         return s to sp.getLong("at", 0L)
     }
+
+    /**
+     * B-053: the last playlist load stopped for memory (numbers only, see [LoadLogic.memoryNote]). Kept across app restarts,
+     * so the diagnostics report (TV and portal) still shows it after the app was closed.
+     */
+    fun saveMemStop(ctx: Context, note: String) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("mem_stop", note.take(300)).putLong("mem_stop_at", System.currentTimeMillis()).apply()
+    }
+
+    fun lastMemStop(ctx: Context): Pair<String, Long>? {
+        val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val s = sp.getString("mem_stop", null) ?: return null
+        return s to sp.getLong("mem_stop_at", 0L)
+    }
 }

@@ -502,3 +502,12 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `if (tooBig) freeAfterTooBig(c)` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
 - Test steps: a playlist far above the device budget (emulator: synthetic 657 MB M3U, heap 576 MB) on a fresh install: the question appears instead of "too large"; with English + Dutch: red text, "Download" refused, no "Load everything"; only Dutch: green; English + Dutch with "Live TV only": loads live channels only.
 - Status: logic tested (`LoadLogicTest`, `DictMemoryFitTest`). Emulator (release build, synthetic playlist): question, refusal, green verdict and "Live TV only" checked. Not tested: the cache cleanup after a stop for memory, a real device.
+
+### B-053 Diagnostics keep the last stop for memory; content mode labels translated
+
+- Expected: the diagnostics report (TV: Settings > Diagnostics; portal: Settings > Diagnostics, "Copy report") shows "Last memory stop" with the memory numbers and the time of the last playlist load that stopped for memory, also after the app was closed and started again ("none" when there was none). The "Memory" row also shows the Java heap limit and the list budget in MB. The content mode labels ("Live TV + movies & series", "Live TV only", "Movies & series only"), also the "Live TV only" button of the language question, are shown in Dutch, Croatian and Serbian, and in Portuguese instead of Spanish. Stored in the existing `ipvio_crash` preferences (keys `mem_stop`, `mem_stop_at`); numbers only, no addresses or names.
+- Marker: `fun saveMemStop(ctx: Context, note: String) {` in `app/src/main/java/com/ipvio/stream/Mem.kt`
+- Marker: `"Letzter Speicher-Stopp" to (CrashLog.lastMemStop(ctx)` in `app/src/main/java/com/ipvio/stream/SettingsPlayerPages.kt`
+- Marker: `Nur Live TV¦Alleen live-tv` in `app/src/main/java/com/ipvio/stream/DictContentMode.kt`
+- Test steps: open the portal's Diagnostics: "Memory" shows heap and list budget, "Last memory stop: none". After a load that stopped for memory, close and start the app: the row shows the numbers and the time. Language Dutch: the language question's button reads "Alleen live-tv".
+- Status: translations tested (`DictContentModeTest`, `DictMemoryFitTest`). Emulator (debug, portal API): heap and budget row, "none", and a stored stop shown after an app restart (test entry written into the preferences and removed again). Not tested: a real stop for memory writing the row, a real device.
