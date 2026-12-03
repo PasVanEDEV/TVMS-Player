@@ -2,6 +2,11 @@ Last update: 2026-12-03 (TVMS Player 1.5.26). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-03: portal categories select all / deselect all, fast hide (B-047, unreleased)
+
+- Maintainer: a clear option to select and deselect all categories (Live TV, Movies, Series) and hide the selection fast with thousands of categories. Done: "Select all (N)" (all in view, respects the search) and "Deselect all" above the list; when most of the area is chosen the page sends the others with `inv=1` to `vhidem` (one request, one change on the TV) instead of chunks of 6.5 KB with a TV-side change per chunk. "Hide the rest" uses the same path.
+- Checked: 996 unit tests green, release build OK, `node --check` OK, behaviour check 154/0. Emulator (debug, API with curl): Movies, 511 categories: `inv=1` hide all but two → 509 hidden, 2 visible, about 0.1 s; show all → 0 hidden (the state before the test). A first try failed only because the test script mangled the "┃" in the names (Windows console encoding). Not checked: the buttons in a browser (maintainer), Lint, a real device.
+
 ## 2026-12-03: portal playlist add no longer dropped (B-046, unreleased)
 
 - Maintainer: adding more playlists through the portal did not work. Cause: `PlaylistStore.addAsync` did nothing while another load held `loadLock` (e.g. the background refresh of the large list after start), while the portal still said "loading". Fix: a queue (max 5, no duplicates) loaded one after another (`drainAdds`, own job per playlist so "Cancel" on the TV does not stop the queue); new API action `plstate` (hosts only, error text cleaned of logins); the portal shows waiting, loading and "Added"/"Not added" with the reason.

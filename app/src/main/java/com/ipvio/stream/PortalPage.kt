@@ -126,6 +126,7 @@ object PortalPage {
         "selected" to ("ausgewählt" to "selected"),
         "selAll" to ("Alle auswählen" to "Select all"),
         "clear" to ("Leeren" to "Clear"),
+        "selNone" to ("Alle abwählen" to "Deselect all"),
         "favLead" to ("Ziehe deine Lieblingssender in die Reihenfolge, die du auf dem Fernseher sehen willst." to "Drag your favourite channels into the order you want on the TV."),
         "noFav" to ("Noch keine Favoriten. Markiere Sender mit dem Stern unter „Sender“." to "No favourites yet. Mark channels with the star under \"Channels\"."),
         "always" to ("Erreichbar, solange die App offen ist" to "Reachable while the app is open"),
@@ -392,7 +393,8 @@ details.card[open]>summary{margin-bottom:8px}
 <div class="toolbar"><div class="seg" id="catArea"><button class="on" data-a="live" data-t="live"></button><button data-a="movie" data-t="movies"></button><button data-a="series" data-t="series"></button></div>
 <input type="search" id="catQ" data-ph="catSearch"></div>
 <div class="quick" id="quick"><span data-t="onlyThese"></span><span id="chips"></span><button class="btn primary small" id="keepBtn" data-t="hideRest"></button></div>
-<div class="stats" id="catStats"></div><div class="list" id="catList"></div>
+<div class="stats" id="catStats"></div>
+<div class="actions" id="catSel"><button class="btn small" id="catAll"></button><button class="btn ghost small" id="catNone" data-t="selNone"></button></div><div class="list" id="catList"></div>
 </section>
 <section id="v-channels" hidden>
 <h1 data-t="nCh"></h1><p class="lead" data-t="chLead"></p>
@@ -506,13 +508,23 @@ E('bulkHide').onclick=function(){bulkSet(true)};E('bulkShow').onclick=function()
 function chunks(list){var out=[],cur=[],len=0;list.forEach(function(x){var l=encodeURIComponent(x).length+3;if(len+l>6500&&cur.length){out.push(cur);cur=[];len=0}cur.push(x);len+=l});if(cur.length)out.push(cur);return out}
 function sendBulk(action,key,list,h,extra){return chunks(list).reduce(function(p,part){return p.then(function(){var o={h:h?1:0};o[key]=part.join('\n');for(var k in extra||{})o[k]=extra[k];return api(action,o,true)})},Promise.resolve())}
 function bulkSet(h){var keys=Object.keys(sel),n=keys.length;if(!n)return;
- var p=selKind==='cat'?sendBulk('vhidem','g',keys,h,{a:area}):sendBulk('vchhidem','id',keys,h);
+ var p=selKind==='cat'?catBulk(keys,h):sendBulk('vchhidem','id',keys,h);
  p.then(function(){toast(n+' · '+(h?L.hidden:L.shown));sel={};bulk();if(selKind==='cat')loadCats();else loadChans()}).catch(fail)}
 // ---------- Categories
 var area='live',cats=[],keep={};
 try{keep=JSON.parse(localStorage.getItem('tvms_keep')||'{}')}catch(e){}
 seg('catArea',function(b){area=b.getAttribute('data-a');sel={};bulk();loadCats()});
 E('catQ').oninput=drawCats;
+// B-047: select or deselect all categories in view (all of the area, or the search hits)
+E('catAll').onclick=function(){selKind='cat';shownCats().forEach(function(c){sel[c.g]=1});bulk();drawCats()};
+E('catNone').onclick=function(){sel={};bulk();drawCats()};
+// B-047: hide/show many categories fast. When most of the area is meant, send the few others with inv=1 (one request,
+// one change on the TV) instead of thousands of names in many pieces.
+function catBulk(keys,h){var on={};keys.forEach(function(k){on[k]=1});
+ var rest=cats.filter(function(c){return !on[c.g]}).map(function(c){return c.g});
+ var len=rest.reduce(function(n,g){return n+encodeURIComponent(g).length+3},0);
+ if(keys.length>rest.length&&len<=6500)return api('vhidem',{a:area,h:h?1:0,inv:1,g:rest.join('\n')},true);
+ return sendBulk('vhidem','g',keys,h,{a:area})}
 function loadCats(){api('vcats',{a:area}).then(function(r){cats=r.c||[];drawCats()}).catch(fail)}
 function shownCats(){var q=E('catQ').value.toLowerCase();return cats.filter(function(c){return !q||(c.l||c.g).toLowerCase().indexOf(q)>=0})}
 function prefixes(){var m={};cats.forEach(function(c){if(c.p)m[c.p]=(m[c.p]||0)+1});return Object.keys(m).filter(function(p){return m[p]>0}).sort()}
@@ -520,6 +532,7 @@ function drawCats(){
  var ps=prefixes();E('quick').hidden=ps.length<2;
  E('chips').innerHTML=ps.map(function(p){return '<button class="chip'+(keep[p]?' on':'')+'" data-p="'+esc(p)+'">'+esc(p)+'</button>'}).join(' ');
  var vis=0,hid=0,items=0;cats.forEach(function(c){if(c.gen)return;if(c.h)hid++;else{vis++;items+=c.n||0}});
+ E('catAll').textContent=L.selAll+' ('+num(shownCats().length)+')';
  E('catStats').innerHTML='<span><b>'+vis+'</b> '+esc(L.visible)+'</span><span><b>'+hid+'</b> '+esc(L.hiddenN)+'</span><span><b>'+num(items)+'</b> '+esc(area==='live'?L.chOnTv:L.tOnTv)+'</span>';
  var l=shownCats();
  E('catList').innerHTML=l.length?l.map(function(c){var on=!!sel[c.g];return '<div class="item'+(c.h?' off':'')+(on?' sel':'')+'" data-g="'+esc(c.g)+'"'+(c.gen||E('catQ').value?'':' draggable="true"')+'>'+
@@ -529,7 +542,7 @@ function drawCats(){
 E('chips').onclick=function(e){var b=e.target.closest('[data-p]');if(!b)return;var p=b.getAttribute('data-p');if(keep[p])delete keep[p];else keep[p]=1;try{localStorage.setItem('tvms_keep',JSON.stringify(keep))}catch(x){}drawCats()};
 E('keepBtn').onclick=function(){if(!Object.keys(keep).length){toast(L.pickFirst,true);return}
  var hide=[],show=[];cats.forEach(function(c){if(c.gen)return;var k=c.p&&keep[c.p];if(k&&c.h)show.push(c.g);if(!k&&!c.h)hide.push(c.g)});
- var p=Promise.resolve();if(hide.length)p=p.then(function(){return sendBulk('vhidem','g',hide,true,{a:area})});if(show.length)p=p.then(function(){return sendBulk('vhidem','g',show,false,{a:area})});
+ var p=Promise.resolve();if(hide.length)p=p.then(function(){return catBulk(hide,true)});if(show.length)p=p.then(function(){return catBulk(show,false)});
  p.then(function(){toast(hide.length+' · '+L.hidden);loadCats()}).catch(fail)};
 E('catList').addEventListener('click',function(e){var it=e.target.closest('.item');if(!it)return;var g=it.getAttribute('data-g');
  if(e.target.matches('[data-a=t]')){var c=cats.filter(function(x){return x.g===g})[0];api('vhide',{a:area,g:g,h:c.h?0:1}).then(function(){toast(c.h?L.shown:L.hidden);c.h=!c.h;drawCats()}).catch(fail)}

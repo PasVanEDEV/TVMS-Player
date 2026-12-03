@@ -17,6 +17,12 @@ object PortalLogic {
 
     fun isFixedCode(s: String?): Boolean = s != null && s.length == FIXED_CODE_LENGTH && s.all { it in '0'..'9' } && s[0] != '0'
 
+    /** B-047: the names of [all] that are not in [except], in the order of [all] ("all but these"). */
+    fun allExcept(all: List<String>, except: List<String>): List<String> {
+        val skip = except.toHashSet()
+        return all.filter { it !in skip }.distinct()
+    }
+
     /** Names or ids of a bulk request: one per line, trimmed, without blanks and repeats, at most [BULK_MAX]. */
     fun bulk(s: String?): List<String> =
         s.orEmpty().split('\n').map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(BULK_MAX)

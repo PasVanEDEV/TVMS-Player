@@ -11,9 +11,11 @@ internal object RemotePortal {
     val ACTIONS = setOf("vhidem", "vchhidem", "favmove", "pltest", "plinfo", "portal", "portalset", "guides", "chguide", "chlogo", "sets", "setv", "setguide", "orders", "ordermove", "ordershow")
 
     fun handle(name: String, q: Map<String, String>, c: Context, post: (() -> Unit) -> Unit, onMain: (() -> Boolean) -> Boolean): String? { return when (name) {
-        // Hide or show many categories at once: a = area, h = 1/0, g = names, one per line
+        // Hide or show many categories at once: a = area, h = 1/0, g = names, one per line.
+        // B-047: inv = 1 means every category of the area except the names in g (one request for "all but a few").
         "vhidem" -> {
-            val a = q["a"].orEmpty(); val h = q["h"] == "1"; val names = PortalLogic.bulk(q["g"])
+            val a = q["a"].orEmpty(); val h = q["h"] == "1"
+            val names = if (q["inv"] == "1") PortalLogic.allExcept(RemoteMore.areaCatNames(a), PortalLogic.bulk(q["g"])) else PortalLogic.bulk(q["g"])
             if (names.isEmpty()) null
             else when (a) {
                 CatOrder.LIVE -> { onMain { RemoteMore.liveCatHidden(c, names, h); true }; "{\"ok\":true,\"n\":" + names.size + "}" }

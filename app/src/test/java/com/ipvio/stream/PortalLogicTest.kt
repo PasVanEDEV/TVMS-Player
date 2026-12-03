@@ -165,4 +165,11 @@ class PortalLogicTest {
         pi.code = "654321"
         assertEquals("654321", pi.code)
     }
+
+    /** B-047: "all but these" keeps the order of the area and leaves the named ones out. */
+    @Test fun allExceptLeavesTheNamedOnesOut() {
+        assertEquals(listOf("A", "C"), PortalLogic.allExcept(listOf("A", "B", "C"), listOf("B", "X")))
+        assertEquals(listOf("A", "B"), PortalLogic.allExcept(listOf("A", "B", "A"), emptyList()))
+        assertEquals(emptyList<String>(), PortalLogic.allExcept(listOf("A"), listOf("A")))
+    }
 }

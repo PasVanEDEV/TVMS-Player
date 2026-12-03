@@ -451,3 +451,12 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `function plPoll(){` in `app/src/main/java/com/ipvio/stream/PortalPage.kt`
 - Test steps: large playlist, restart the app so the background refresh runs. Open the portal, add a second playlist (Xtream or M3U): the portal shows "Waiting until …", then "Loading on the TV: …", then "Added: …", and the playlist appears under "Your playlists". Add one with a wrong password: "Not added: …" with the reason, no login in the text.
 - Status: logic tested (`PortalAddLogicTest`, `DictPortalAddTest`). Emulator: see the work state of the change. Not tested on a real device.
+
+### B-047 Portal categories: select or deselect all, fast hide
+
+- Expected: on the portal's Categories page (Live TV, Movies, Series) the buttons "Select all (N)" and "Deselect all" sit above the list. "Select all" ticks every category in view (the whole area, or only the search hits); the bar at the bottom then hides or shows them. When most of the area is chosen, the portal sends only the categories that are not chosen with `inv=1`, so hiding thousands of categories is one request and one change on the TV instead of many pieces. "Hide the rest" (only these countries) uses the same path.
+- Marker: `E('catAll').onclick=function(){` in `app/src/main/java/com/ipvio/stream/PortalPage.kt`
+- Marker: `function catBulk(keys,h){` in `app/src/main/java/com/ipvio/stream/PortalPage.kt`
+- Marker: `val names = if (q["inv"] == "1") PortalLogic.allExcept(RemoteMore.areaCatNames(a), PortalLogic.bulk(q["g"])) else PortalLogic.bulk(q["g"])` in `app/src/main/java/com/ipvio/stream/RemotePortal.kt`
+- Test steps: large playlist, portal Categories, Live TV. "Select all": the counter at the bottom equals the number on the button. Untick two, "Hide": all others are hidden on the TV within seconds, the two stay. "Select all" again, "Show": all visible. Search "NL", "Select all": only the hits are ticked. Same for Movies and Series.
+- Status: logic tested (`PortalLogicTest`). Emulator: see the work state of the change. Not tested on a real device.

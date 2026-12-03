@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Portal categories: "Select all (N)" and "Deselect all" above the list of Live TV, Movies and Series (all categories, or the search hits). Hiding or showing most of a large area is now one request instead of many pieces, so thousands of categories change at once (B-047)
 - Portal: a playlist added while the TV was loading another one (for example the background refresh of a large list after start) was dropped without a message. It now waits and loads as soon as the running load ends; several playlists load one after another. The Playlists page shows "Loading on the TV", "Waiting until the current load is finished" and at the end "Added" or "Not added" with the reason (B-046)
 
 ## 1.5.26 (versionCode 43)

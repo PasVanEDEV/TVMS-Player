@@ -197,6 +197,13 @@ internal object RemoteMore {
         }
     }
 
+    /** B-047: every category name the portal lists for [area] ("vcats"): for Live TV the genre keys too; empty for an unknown area. */
+    fun areaCatNames(area: String): List<String> = when (area) {
+        CatOrder.LIVE -> LiveGenre.ALL.map { it.key } + providerNames(area)
+        CatOrder.MOVIE, CatOrder.SERIES -> providerNames(area)
+        else -> emptyList()
+    }
+
     /** Provider categories of the area in provider order (the same base list the category pages on the TV move in). */
     private fun providerNames(area: String): List<String> {
         val kind = kindOf(area)
