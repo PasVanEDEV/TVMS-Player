@@ -37,6 +37,13 @@ class PortalAddLogicTest {
         assertEquals(300, PortalAddLogic.clean("x".repeat(500)).length)
     }
 
+    @Test fun busyRefusesUseRemoveAndReload() {
+        assertTrue(PortalAddLogic.refuse(loading = true))
+        assertFalse(PortalAddLogic.refuse(loading = false))
+        assertFalse(PortalAddLogic.refuse(loading = true, useOnActive = true))
+        assertEquals("{\"ok\":false,\"busy\":true}", PortalAddLogic.BUSY)
+    }
+
     @Test fun stateJsonIdle() {
         assertEquals("{\"busy\":false,\"run\":\"\",\"q\":[],\"last\":null}", PortalAddLogic.stateJson(false, null, emptyList(), null))
     }

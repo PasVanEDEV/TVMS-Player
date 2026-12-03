@@ -93,6 +93,7 @@ internal object RemoteAdmin {
             "diag" -> "{\"t\":" + RemoteLogic.q(mainText { phoneDiagReport(c) } ?: "") + "}"
             "reload" -> {
                 val u = PlaylistStore.savedUrl(c) ?: return "{\"ok\":false}"
+                if (PortalAddLogic.refuse(PlaylistStore.busy)) return PortalAddLogic.BUSY   // B-050
                 val app = c.applicationContext
                 scope.launch { PlaylistStore.load(app, u, false) }
                 OK

@@ -316,8 +316,9 @@ private fun PhoneSearchItem(expanded: Boolean, modifier: Modifier, horizontal: B
         AppIcon(AIcon.Phone, ink, size = dpx(26))
         if (expanded) {
             Spacer(Modifier.width(dpx(18)))
+            // B-051: two lines, so longer translations ("Zoeken met je telefoon") are not cut off mid-word
             Text("Handy-Suche", color = if (f) DS.FocusInk else Color.White, fontSize = spx(19),
-                fontWeight = if (f) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                fontWeight = if (f) FontWeight.Bold else FontWeight.Medium, maxLines = 2, lineHeight = spx(22))
         }
     }
 }

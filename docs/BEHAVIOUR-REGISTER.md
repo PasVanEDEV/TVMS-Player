@@ -476,3 +476,19 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `if (MenuLogic.hideGuideOnUpgrade(p.getInt("menu_ver", 1), storedHidden)) {` in `app/src/main/java/com/ipvio/stream/Store.kt`
 - Test steps: Settings > "Reset all" (or the portal's "Reset all"): after the restart the menu shows "TV guide", the guide opens as start page, Back from the guide puts the focus on "TV guide" in the menu. Hide "TV guide" under Settings > Menu and restart: it stays hidden.
 - Status: logic tested (`MenuDefaultTest`). Emulator: see the work state of the change. Not tested on a real device.
+
+### B-050 Portal: "Use", "Remove" and "Reload" say when the TV is busy
+
+- Expected: while the TV loads a playlist (also the background refresh after start), "Use" and "Remove" on the portal's Playlists page and "Reload playlist" under Diagnostics do nothing on the TV, as before, but the portal now says "The TV is loading a playlist. Try again in a moment." instead of "Saved" or "The playlist is loading on the TV". The old phone page (`/r`, "Make main list", "Delete") shows the same message. "Use" on the list that already is the main list is never refused.
+- Marker: `fun refuse(loading: Boolean, useOnActive: Boolean = false): Boolean = loading && !useOnActive` in `app/src/main/java/com/ipvio/stream/PortalAddLogic.kt`
+- Marker: `if(r.busy){toast(L.stBusyTry,true);return}` in `app/src/main/java/com/ipvio/stream/PortalPage.kt`
+- Marker: `if (PortalAddLogic.refuse(PlaylistStore.busy)) return PortalAddLogic.BUSY` in `app/src/main/java/com/ipvio/stream/RemoteAdmin.kt`
+- Test steps: start a reload from the portal (Diagnostics > "Reload playlist"), then at once "Use" on another playlist and "Remove" on one: both show the busy message and change nothing. After the load: "Use" works.
+- Status: logic tested (`PortalAddLogicTest`). Emulator: see the work state of the change. Not tested on a real device.
+
+### B-051 Menu: "Phone search" label on two lines
+
+- Expected: the "Phone search" entry at the bottom of the menu on the left shows its label on up to two lines, so longer translations are complete ("Zoeken met je telefoon" in Dutch was cut to "Zoeken met je").
+- Marker: `fontWeight = if (f) FontWeight.Bold else FontWeight.Medium, maxLines = 2, lineHeight = spx(22))` in `app/src/main/java/com/ipvio/stream/Sidebar.kt`
+- Test steps: language Dutch, open the menu: the bottom entry reads "Zoeken met je telefoon" in full.
+- Status: device-only (layout), no unit test. Emulator: see the work state of the change. Not tested on a real device.

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Portal: "Use", "Remove" and "Reload playlist" did nothing while the TV was loading a playlist, but the portal still said it worked. It now says "The TV is loading a playlist. Try again in a moment." (also on the old phone page) (B-050)
+- Menu: the "Phone search" entry was cut off in longer translations ("Zoeken met je"); it now uses two lines (B-051)
 - Menu: after "Reset all" (and on a new install) "TV guide" was missing from the menu on the left although it is the default start page. It is now shown by default; a menu you arranged yourself keeps its choice (B-049)
 - Portal channels: Live TV categories hidden under Categories no longer appear on the Channels page (category picker, search, "Without TV guide", edited channels) (B-048)
 - Portal categories: "Select all (N)" and "Deselect all" above the list of Live TV, Movies and Series (all categories, or the search hits). Hiding or showing most of a large area is now one request instead of many pieces, so thousands of categories change at once (B-047)

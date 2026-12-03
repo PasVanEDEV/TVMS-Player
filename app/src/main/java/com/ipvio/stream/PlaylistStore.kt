@@ -1441,6 +1441,12 @@ object PlaylistStore {
         switchScope.launch { try { drainAdds(app) } finally { draining = false } }
     }
 
+    /**
+     * B-050: a playlist load holds the lock (also the silent background refresh). Switching, removing and reloading do
+     * nothing then, so the portal answers "busy" instead of pretending it worked.
+     */
+    val busy: Boolean get() = loadLock.isLocked
+
     /** B-046: playlists from the portal that wait for the running load, oldest first. */
     @Volatile var addQueue: List<String> = emptyList(); private set
     /** B-046: the portal playlist being loaded now (null = none). */

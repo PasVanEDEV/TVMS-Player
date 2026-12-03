@@ -2,6 +2,13 @@ Last update: 2026-12-03 (TVMS Player 1.5.26). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-03: QA round before 1.5.27; busy answer and menu label (B-050, B-051, unreleased)
+
+- QA round (maintainer's request): today's code reviewed, 1001 tests, Lint 7 known errors (no new), English and protected checks clean, `FEATURES.md` rows for B-046 to B-049 added, emulator walk (guide, menu, Live TV, Movies, Series): no crash or ANR. Playback not tested: the provider host did not answer from the PC either (all ports), so not an app fault.
+- Fixed after the maintainer's OK: B-050 "Use", "Remove" and "Reload playlist" answer `{"ok":false,"busy":true}` while a load holds the lock, the portal and `/r` say so (before: silently nothing, "Saved"); B-051 "Phone search" label on two lines ("Zoeken met je telefoon" was cut).
+- Checked: 1002 unit tests, release build, `node --check` on the portal and `/r` scripts, behaviour check 162/0. Emulator (debug): during a reload a second reload answered busy, "Use" on the active list stayed OK; menu label complete, also focused. "Remove" while busy not run live (it would delete the only playlist if the timing were off); covered by the same check and a unit test.
+- Open proposals (not built): status bar in the portal, per-playlist outcome, undo after bulk hide, category filters, profiles in the portal, bulk favourites, EPG overview; on the TV: "loading guide" notice, zap list, clear provider error instead of endless retries, Live TV opening on the last category.
+
 ## 2026-12-03: TV guide missing from the menu after a reset (B-049, unreleased)
 
 - Maintainer did a reset on the Streamer: the TV guide was gone from the menu although it is the start page. Cause: `MenuLogic.DEFAULT_HIDDEN` was "4,6" (TV guide hidden since round 14) while the TV guide is the default start page since B-034; and "Reset all" also clears `menu_ver`, so the round-14 step hid the guide again. Fix: default "4" (Search only); the round-14 step runs only when an old `menu_hidden` is stored (`MenuLogic.hideGuideOnUpgrade`). Stored menus are unchanged.

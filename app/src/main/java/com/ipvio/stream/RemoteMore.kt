@@ -37,6 +37,7 @@ internal object RemoteMore {
         "plmain" -> {
             val i = q["i"]?.toIntOrNull() ?: -1
             if (i !in PlaylistStore.lists.indices) null
+            else if (PortalAddLogic.refuse(PlaylistStore.busy, useOnActive = i == PlaylistStore.active)) PortalAddLogic.BUSY   // B-050
             else { if (i != PlaylistStore.active) post { PlaylistStore.switchAsync(c, i) }; OK }
         }
         "plren" -> {
@@ -46,7 +47,9 @@ internal object RemoteMore {
         }
         "pldel" -> {
             val i = q["i"]?.toIntOrNull() ?: -1
-            if (i !in PlaylistStore.lists.indices) null else { post { PlaylistStore.removeAsync(c, i) }; OK }
+            if (i !in PlaylistStore.lists.indices) null
+            else if (PortalAddLogic.refuse(PlaylistStore.busy)) PortalAddLogic.BUSY   // B-050
+            else { post { PlaylistStore.removeAsync(c, i) }; OK }
         }
         // ───── Categories: Live TV, movies, series (issues 18, 20)
         "vcats" -> cats(q["a"].orEmpty(), c)

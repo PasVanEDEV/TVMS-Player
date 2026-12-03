@@ -71,6 +71,7 @@ object PortalPage {
         "stWait" to ("Wartet, bis die laufende Ladung fertig ist: {0}" to "Waiting until the current load is finished: {0}"),
         "stRun" to ("Wird auf dem Fernseher geladen: {0}" to "Loading on the TV: {0}"),
         "stBusy" to ("Der Fernseher lädt gerade eine Playlist." to "The TV is loading a playlist."),
+        "stBusyTry" to ("Der Fernseher lädt gerade eine Playlist. Versuche es gleich noch einmal." to "The TV is loading a playlist. Try again in a moment."),
         "stOk" to ("Hinzugefügt: {0}" to "Added: {0}"),
         "stBad" to ("Nicht hinzugefügt: {0}" to "Not added: {0}"),
         "noXtream" to ("Kein Xtream-Login: keine Kontodaten." to "Not an Xtream login: no account details."),
@@ -493,10 +494,10 @@ function loadPl(){api('pls').then(function(l){
   '<button class="lnk" data-a="info">'+esc(L.check)+'</button><button class="lnk" data-a="ren">'+esc(L.rename)+'</button><button class="lnk" data-a="del">'+esc(L.remove)+'</button><div class="acc" style="flex-basis:100%"></div></div>'}).join(''):'<div class="empty">—</div>'
 }).catch(fail)}
 E('plList').onclick=function(e){var b=e.target.closest('[data-a]');if(!b)return;var row=b.closest('.pl'),i=row.getAttribute('data-i'),a=b.getAttribute('data-a');
- if(a==='use')api('plmain',{i:i}).then(function(){toast(L.loading);setTimeout(loadPl,1500)}).catch(fail);
+ if(a==='use')api('plmain',{i:i}).then(function(r){if(r.busy){toast(L.stBusyTry,true);return}toast(L.loading);setTimeout(loadPl,1500)}).catch(fail);
  if(a==='info'){b.disabled=true;api('plinfo',{i:i}).then(function(r){row.querySelector('.acc').innerHTML=accHtml(r)}).catch(fail).then(function(){b.disabled=false})}
  if(a==='ren'){var n=prompt(L.newName,row.querySelector('b').textContent);if(n&&n.trim())api('plren',{i:i,n:n.trim()}).then(function(){toast(L.saved);setTimeout(loadPl,400)}).catch(fail)}
- if(a==='del'&&confirm(L.askRemove))api('pldel',{i:i}).then(function(){toast(L.saved);setTimeout(loadPl,800)}).catch(fail)};
+ if(a==='del'&&confirm(L.askRemove))api('pldel',{i:i}).then(function(r){if(r.busy){toast(L.stBusyTry,true);return}toast(L.saved);setTimeout(loadPl,800)}).catch(fail)};
 // ---------- Selection + bulk bar (categories and channels)
 var sel={},selKind='';
 function selCount(){return Object.keys(sel).length}
@@ -695,7 +696,7 @@ E('setBody').addEventListener('click',function(e){var b=e.target,id=b.id;
  else if(id==='kDel'){if(confirm(L.keysDelQ))api('keysdel',{},true).then(function(r){keyPills(r.keys);document.querySelectorAll('[data-kst]').forEach(function(s){s.textContent=''});toast(L.saved)}).catch(fail)}
  else if(b.getAttribute('data-clr')){if(confirm(L.delQ))api('storeclr',{k:b.getAttribute('data-clr')},true).then(function(){toast(L.saved);loadStore()}).catch(fail)}
  else if(id==='dgCopy'){var t=E('dgText');t.focus();t.select();try{document.execCommand('copy')}catch(x){}try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t.value)}catch(x){}toast(L.copied)}
- else if(id==='dgReload')api('reload').then(function(r){toast(r.ok?L.loading:L.err,!r.ok)}).catch(fail);
+ else if(id==='dgReload')api('reload').then(function(r){toast(r.busy?L.stBusyTry:r.ok?L.loading:L.err,!r.ok)}).catch(fail);
  else if(id==='tkSync'){b.disabled=true;api('traktsync').then(function(){toast(L.please);setTimeout(loadSets,4000)}).catch(fail)}
  else if(id==='tkOff'){if(confirm(L.traktOffQ))api('traktoff').then(function(){toast(L.saved);setTimeout(loadSets,800)}).catch(fail)}
  else if(id==='upCheck'){b.disabled=true;E('upSt').textContent=L.please;api('updcheck',{li:LI}).then(function(r){E('upSt').textContent=r.st+(r['new']?' · '+L.updNew:'')}).catch(fail).then(function(){b.disabled=false})}
