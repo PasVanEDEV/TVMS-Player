@@ -37,6 +37,10 @@ This file is the contract for what the app must keep doing. A feature is removed
 | "From the beginning" in the TV guide (B-041) | `GuideOkLogic.kt`, `PlayerGuide.kt` | yes | emulator | OK on a running show of a channel with archive: "Watch live" or "From the beginning" |
 | Archive of a running show without stalling (B-042) | `ArchiveHlsLogic.kt`, `ArchiveHlsDataSource.kt`, `CatchupLogic.kt`, `PlayerScreen.kt` | yes | emulator | Running show from the Xtream archive as HLS with discontinuity tags; gaps in the provider's archive are skipped |
 | Archive time bar and playing on (B-043) | `ArchivePlayLogic.kt`, `ArchiveHlsLogic.kt`, `PlayerScreen.kt` | yes | emulator | Guide length in the time bar; a running show plays on past the recorded part; the minute being recorded is left out |
+| Portal: playlist added during a load waits, outcome shown (B-046) | `PlaylistStore.kt`, `PortalAddLogic.kt`, `RemoteMore.kt`, `PortalPage.kt` | yes | emulator (API) | Queue of at most 5; "Loading on the TV", "Waiting until the current load is finished", "Added" / "Not added" with the reason |
+| Portal: select all / deselect all categories, fast hide (B-047) | `PortalPage.kt`, `RemotePortal.kt`, `PortalLogic.kt` | yes | emulator (API) | Live TV, Movies, Series; most of an area in one request (`inv=1`) |
+| Portal: hidden categories left out of Channels (B-048) | `RemoteMore.kt`, `PortalLogic.kt`, `PortalPage.kt` | yes | emulator (API) | Picker, search, "Without TV guide", edited channels |
+| TV guide in the menu after a reset (B-049) | `MenuLogic.kt`, `Store.kt` | yes | emulator | Default menu hides only Search; a menu you arranged keeps its choice |
 | Catch-up | `Catchup.kt`, `CatchupLogic.kt` | yes | emulator (Xtream, 2026-12-01) | Works only if the provider supplies it. Since 1.5.24 the time bar uses the length from the TV guide (B-043). Known: seeking in a show that has already ended can stall with providers whose archive files have broken timestamps |
 | Live rewind with buffer | `LiveTimeshift.kt` | yes | unknown | |
 | Recording | `Recorder.kt` | yes | unknown | |
