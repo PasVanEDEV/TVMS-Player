@@ -11,7 +11,7 @@ class PortalSettingsAllTest {
     companion object {
         private val BLOCKS by lazy { listOf(DictW, DictA, DictB, DictC, DictD, DictE, DictF, DictG, DictH, DictI, DictJ, DictK, DictL, DictM, DictN, DictO, DictP,
             DictEn1, DictEn2, DictEn3, DictEn4, DictPm, DictT051, DictT055, DictSport, DictT031, DictPhone, DictT070, DictT071, DictT078,
-            DictT079, DictTrailer, DictT080, DictT081, DictTvms, DictPortal, DictAccount, DictGuideLink, DictLiveMenu, DictAudio, DictPortalAdmin) }
+            DictT079, DictTrailer, DictT080, DictT081, DictTvms, DictPortal, DictAccount, DictGuideLink, DictLiveMenu, DictAudio, DictPortalAdmin, DictPortalAdd) }
         /** Every translation key of the main dictionaries. */
         private val KEYS by lazy { BLOCKS.flatMap { b -> b.lines().filter { '¦' in it }.map { it.substringBefore('¦').trim() } }.toSet() }
 

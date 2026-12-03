@@ -441,3 +441,13 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `fun hasCount(key: String): Boolean = key != "HOME"` in `app/src/main/java/com/ipvio/stream/LiveMenuLogic.kt`
 - Test steps: large playlist, start page TV guide. Start the app, close the guide with Back as soon as it shows and open Live TV: the skeleton shows until the channels are there, never "No channels". The "Start" row has no number.
 - Status: logic tested (`HomeDataLogicTest`, `LiveMenuLogicTest`). Tested in the emulator (debug build, 2 Dec 2026): before the fix reproduced twice, after the fix skeleton then channels. Not tested on a real device.
+
+### B-046 Portal: a playlist added while another load runs waits, and the portal shows the outcome
+
+- Expected: "Add" on the portal's Playlists page while the TV loads a playlist (for example the background refresh of a large list after start) no longer drops the new playlist. It waits in a queue (at most 5, no duplicates) and is loaded as soon as the running load ends; several playlists load one after another. "Cancel" on the TV stops only the playlist being loaded, not the rest of the queue. Under the add form the portal shows "Loading on the TV: <server>", "Waiting until the current load is finished: <server>", and at the end "Added: <server>" or "Not added: <server>" with the reason. Only the server name is shown, never the user name or password; error texts are cleaned of logins.
+- Marker: `addQueue = PortalAddLogic.enqueue(addQueue, url)` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Marker: `private suspend fun drainAdds(app: Context) {` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Marker: `"plstate" -> PortalAddLogic.stateJson(` in `app/src/main/java/com/ipvio/stream/RemoteMore.kt`
+- Marker: `function plPoll(){` in `app/src/main/java/com/ipvio/stream/PortalPage.kt`
+- Test steps: large playlist, restart the app so the background refresh runs. Open the portal, add a second playlist (Xtream or M3U): the portal shows "Waiting until …", then "Loading on the TV: …", then "Added: …", and the playlist appears under "Your playlists". Add one with a wrong password: "Not added: …" with the reason, no login in the text.
+- Status: logic tested (`PortalAddLogicTest`, `DictPortalAddTest`). Emulator: see the work state of the change. Not tested on a real device.

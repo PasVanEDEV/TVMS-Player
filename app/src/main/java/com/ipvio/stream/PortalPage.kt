@@ -68,6 +68,11 @@ object PortalPage {
         "httpErr" to ("Server antwortet mit Fehler" to "Server answers with error"),
         "denied" to ("Zugang abgelehnt. Benutzername, Passwort oder Abo prüfen. Läuft dein Abo auf einem anderen Gerät, schließe es dort." to "Access refused. Check username, password or subscription. If your subscription is playing on another device, close it there."),
         "loading" to ("Playlist wird auf dem Fernseher geladen" to "The playlist is loading on the TV"),
+        "stWait" to ("Wartet, bis die laufende Ladung fertig ist: {0}" to "Waiting until the current load is finished: {0}"),
+        "stRun" to ("Wird auf dem Fernseher geladen: {0}" to "Loading on the TV: {0}"),
+        "stBusy" to ("Der Fernseher lädt gerade eine Playlist." to "The TV is loading a playlist."),
+        "stOk" to ("Hinzugefügt: {0}" to "Added: {0}"),
+        "stBad" to ("Nicht hinzugefügt: {0}" to "Not added: {0}"),
         "noXtream" to ("Kein Xtream-Login: keine Kontodaten." to "Not an Xtream login: no account details."),
         "askRemove" to ("Diese Playlist vom Fernseher entfernen?" to "Remove this playlist from the TV?"),
         "newName" to ("Neuer Name" to "New name"),
@@ -379,7 +384,7 @@ details.card[open]>summary{margin-bottom:8px}
 <div class="two"><div><label for="usr" data-t="user"></label><input id="usr" type="text" autocomplete="off"></div><div><label for="pw" data-t="pass"></label><input id="pw" type="password" autocomplete="off"></div></div></div>
 <div id="fU" hidden><label for="url" data-t="m3u"></label><input id="url" type="url" placeholder="http://…/get.php?…" autocomplete="off"></div>
 <div class="actions"><button class="btn primary" id="plAddBtn" data-t="add"></button><button class="btn ghost" id="plTestBtn" data-t="test"></button></div>
-<p class="hint" id="testHint" data-t="testHint"></p><div id="testRes"></div></div>
+<p class="hint" id="testHint" data-t="testHint"></p><div id="testRes"></div><div id="plState"></div></div>
 <div class="card"><h2 data-t="plMine"></h2><div id="plList"></div><div class="actions"><a class="btn ghost small" href="/add" id="moreLink" data-t="more" style="text-decoration:none"></a></div></div></div>
 </section>
 <section id="v-categories" hidden>
@@ -445,7 +450,7 @@ function route(){var v=location.hash.slice(1);if(views.indexOf(v)<0)v='playlists
  document.querySelectorAll('#nav a[data-v]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-v')===v)});
  sel={};selKind='';bulk();
  E('remoteLink').href='/r?code='+encodeURIComponent(code);E('moreLink').href='/add';
- ({playlists:loadPl,categories:loadCats,channels:loadChans,favourites:loadFavs,settings:loadSets,portal:loadPortal})[v]()}
+ ({playlists:function(){loadPl();plPoll()},categories:loadCats,channels:loadChans,favourites:loadFavs,settings:loadSets,portal:loadPortal})[v]()}
 window.addEventListener('hashchange',route);
 function seg(id,cb){E(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;E(id).querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});cb(b)})}
 // ---------- Playlists
@@ -466,7 +471,16 @@ E('plAddBtn').onclick=function(){var body='code='+encodeURIComponent(code);
  else{var x=E('url').value.trim();if(!/^https?:\/\//i.test(x)){toast(L.fillUrl,true);return}body+='&url='+encodeURIComponent(x)}
  fetch('/send',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body}).then(function(r){
   if(r.status==403||r.status==429){gate(r.status==429?L.locked:L.badCode);return}
-  if(!r.ok)throw r.status;toast(L.loading);E('pw').value='';setTimeout(loadPl,1500)}).catch(fail)};
+  if(!r.ok)throw r.status;toast(L.loading);E('pw').value='';plWatch=true;clearTimeout(plTimer);plTimer=setTimeout(plPoll,1200)}).catch(fail)};
+// B-046: queue, running load and outcome of playlists sent from here (polled while something runs)
+var plWatch=false,plTimer;
+function plPoll(){clearTimeout(plTimer);api('plstate').then(function(s){
+ var busy=s.busy||s.run||s.q.length,h='';
+ if(s.run)h+='<div class="result"><b>'+esc(L.stRun.replace('{0}',s.run))+'</b></div>';
+ else if(s.busy&&s.q.length)h+='<div class="result"><b>'+esc(L.stBusy)+'</b></div>';
+ s.q.forEach(function(q){h+='<div class="result">'+esc(L.stWait.replace('{0}',q))+'</div>'});
+ if(!busy&&plWatch&&s.last){h='<div class="result '+(s.last.ok?'ok':'bad')+'"><b>'+esc((s.last.ok?L.stOk:L.stBad).replace('{0}',s.last.h))+'</b>'+esc(s.last.err)+'</div>';plWatch=false;loadPl()}
+ E('plState').innerHTML=h;if(busy)plTimer=setTimeout(plPoll,2000)}).catch(function(){})}
 function endPill(e){if(!e)return '';var d=Math.ceil((e-Date.now()/1000)/86400);
  if(d<=0)return '<span class="pill bad">'+esc(L.ended)+'</span>';
  if(d<=7)return '<span class="pill warn">'+esc(L.endsIn.replace('{0}',d))+'</span>';

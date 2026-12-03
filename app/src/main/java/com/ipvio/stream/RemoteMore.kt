@@ -29,6 +29,11 @@ internal object RemoteMore {
                     ",\"e\":" + (AccountWatch.stored(c, pl.url)?.expires ?: 0L) + "}"
             })
         }
+        // B-046: state of playlists added from the portal (queue, running load, last outcome); hosts only, no logins
+        "plstate" -> PortalAddLogic.stateJson(
+            PlaylistStore.loading, PlaylistStore.addRunning?.let { PlaylistStore.hostOf(it) },
+            PlaylistStore.addQueue.map { PlaylistStore.hostOf(it) }, PlaylistStore.addResult
+        )
         "plmain" -> {
             val i = q["i"]?.toIntOrNull() ?: -1
             if (i !in PlaylistStore.lists.indices) null

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Portal: a playlist added while the TV was loading another one (for example the background refresh of a large list after start) was dropped without a message. It now waits and loads as soon as the running load ends; several playlists load one after another. The Playlists page shows "Loading on the TV", "Waiting until the current load is finished" and at the end "Added" or "Not added" with the reason (B-046)
 
 ## 1.5.26 (versionCode 43)
 - Language filter: Irish categories of providers that tag Ireland and Iran both as "IR" ("IR| IRELAND", "IR| SETANTA PPV", "IR| LOI PPV" …) were hidden as Persian, and "24/7 SCI-FI" as Finnish (the "FI" in "SCI-FI"). "IR" now needs a deciding word or Persian script, and a hyphenated word is not a language tag. A stored playlist is read again once at the first start after the update, so no refresh is needed (B-044)

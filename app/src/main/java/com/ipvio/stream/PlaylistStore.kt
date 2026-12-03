@@ -13,8 +13,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
@@ -1431,7 +1433,38 @@ object PlaylistStore {
     /** Add a playlist sent from the phone settings (issue 18): loaded and adopted like "Add playlist" on the TV. */
     fun addAsync(c: Context, url: String) {
         val app = c.applicationContext
-        switchScope.launch { if (!loadLock.isLocked) load(app, url, true) }
+        // B-046: a playlist sent while another load runs (e.g. the background refresh of a large list) waits in a queue
+        // instead of being dropped; the portal shows the queue and the result ("plstate").
+        addQueue = PortalAddLogic.enqueue(addQueue, url)
+        if (draining) return
+        draining = true
+        switchScope.launch { try { drainAdds(app) } finally { draining = false } }
+    }
+
+    /** B-046: playlists from the portal that wait for the running load, oldest first. */
+    @Volatile var addQueue: List<String> = emptyList(); private set
+    /** B-046: the portal playlist being loaded now (null = none). */
+    @Volatile var addRunning: String? = null; private set
+    /** B-046: outcome of the last portal playlist (null = none since the app started). */
+    @Volatile var addResult: PortalAddLogic.Result? = null; private set
+    /** Only touched on the main thread ([switchScope] runs there). */
+    private var draining = false
+
+    private suspend fun drainAdds(app: Context) {
+        while (true) {
+            val next = addQueue.firstOrNull() ?: return
+            // Own job per playlist: "Cancel" on the TV cancels the load's job and must not stop the rest of the queue
+            val run = switchScope.async {
+                if (!loadLock.tryLock()) return@async null
+                addQueue = addQueue - next
+                addRunning = next
+                loadHeld(app, next, true)
+            }
+            val ok = try { run.await() } catch (e: CancellationException) { currentCoroutineContext().ensureActive(); false }
+            if (ok == null) { delay(2_000); continue }
+            addRunning = null
+            addResult = PortalAddLogic.Result(hostOf(next), ok, if (ok) "" else PortalAddLogic.clean(error?.let { Lang.tr(it) }.orEmpty()))
+        }
     }
 
     /** Delete a playlist from the phone settings, like "Delete" in Settings > Playlists: the next one is loaded if it was the main list. */
@@ -1718,6 +1751,15 @@ object PlaylistStore {
         reason: String = PlaylistGateLogic.USER
     ): Boolean {
         if (!loadLock.tryLock()) return rawChannels.isNotEmpty()
+        return loadHeld(c, url, save, skipNetworkWhenCached, ask, resumed, startup, reason)
+    }
+
+    /** [load] once [loadLock] is held by the caller; releases it at the end. */
+    private suspend fun loadHeld(
+        c: Context, url: String, save: Boolean, skipNetworkWhenCached: Boolean = false,
+        ask: Boolean = true, resumed: Boolean = false, startup: Boolean = false,
+        reason: String = PlaylistGateLogic.USER
+    ): Boolean {
         try {
             dlReason = reason   // B-038
             return loadInner(c, url, save, skipNetworkWhenCached, ask, resumed, startup)

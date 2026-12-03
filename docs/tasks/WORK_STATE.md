@@ -1,6 +1,12 @@
-Last update: 2026-12-02 (TVMS Player 1.5.26). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-03 (TVMS Player 1.5.26). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-03: portal playlist add no longer dropped (B-046, unreleased)
+
+- Maintainer: adding more playlists through the portal did not work. Cause: `PlaylistStore.addAsync` did nothing while another load held `loadLock` (e.g. the background refresh of the large list after start), while the portal still said "loading". Fix: a queue (max 5, no duplicates) loaded one after another (`drainAdds`, own job per playlist so "Cancel" on the TV does not stop the queue); new API action `plstate` (hosts only, error text cleaned of logins); the portal shows waiting, loading and "Added"/"Not added" with the reason.
+- Checked: 995 unit tests green (`PortalAddLogicTest`, `DictPortalAddTest` new), release and debug build OK, `node --check` on the portal script OK, behaviour check 151/0. Emulator (debug, API with curl): during a portal "reload" two playlists sent; both waited ~30 s, then a small public M3U was added and a broken link reported "Geen verbinding met de server."; afterwards the main list was set back and the test playlist removed. Not checked: the portal page itself in a browser (maintainer), Lint, a real device.
+- Open: the portal shows only the last outcome when several playlists were queued; "Use" and "Remove" are still ignored while a load runs.
 
 ## 2026-12-02: language filter, start-up "No channels", 1.5.26 released
 
