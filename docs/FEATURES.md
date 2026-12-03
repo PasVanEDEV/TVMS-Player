@@ -43,6 +43,7 @@ This file is the contract for what the app must keep doing. A feature is removed
 | TV guide in the menu after a reset (B-049) | `MenuLogic.kt`, `Store.kt` | yes | emulator | Default menu hides only Search; a menu you arranged keeps its choice |
 | Portal: "busy" answer for Use, Remove, Reload during a load (B-050) | `PortalAddLogic.kt`, `RemoteMore.kt`, `RemoteAdmin.kt`, `PortalPage.kt`, `RemoteLogic.kt` | yes | emulator (API) | "The TV is loading a playlist. Try again in a moment." |
 | Menu: "Phone search" label on two lines (B-051) | `Sidebar.kt` | yes | emulator | Longer translations are complete |
+| Language question refuses far-too-big selections, "Live TV only" (B-052) | `LoadLogic.kt`, `LoadingOverlay.kt`, `PlaylistStore.kt` | yes | emulator | Fixes "too large for this device's memory" after a reset |
 | Catch-up | `Catchup.kt`, `CatchupLogic.kt` | yes | emulator (Xtream, 2026-12-01) | Works only if the provider supplies it. Since 1.5.24 the time bar uses the length from the TV guide (B-043). Known: seeking in a show that has already ended can stall with providers whose archive files have broken timestamps |
 | Live rewind with buffer | `LiveTimeshift.kt` | yes | unknown | |
 | Recording | `Recorder.kt` | yes | unknown | |

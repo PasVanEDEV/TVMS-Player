@@ -234,13 +234,16 @@ private fun LangIntro(ask: PlaylistStore.LangAsk, onSelect: () -> Unit) {
             "Wähle die Sprachen, die du sprichst – dann zeigt dir die App nur Filme, Serien und Sender in diesen Sprachen. Das Laden geht deutlich schneller und braucht weniger Speicher. Ändern kannst du das jederzeit unter Einstellungen > Sprachen.",
             color = DS.TextSoft, fontSize = 17.sp, lineHeight = 25.sp
         )
+        // B-052: "Load everything" only when the whole playlist can fit; otherwise it ends in "too big" for sure
+        val allTooBig = ask.fit(ask.counts.keys) == LoadLogic.Fit.TOO_BIG
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
             FocusButton("Sprachen auswählen", Modifier.focusRequester(first), primary = true) { onSelect() }
-            FocusButton("Alles laden") { ask.chooseAll() }
+            if (!allTooBig) FocusButton("Alles laden") { ask.chooseAll() }
         }
         Text(
-            "„Alles laden“ lädt alle " + nf.format(ask.titles) + " Titel. Das kann einige Minuten dauern.",
-            color = Muted, fontSize = 14.sp
+            if (allTooBig) "Alles zusammen ist zu groß für dieses Gerät. Wähle die Sprachen, die du sprichst."
+            else "„Alles laden“ lädt alle " + nf.format(ask.titles) + " Titel. Das kann einige Minuten dauern.",
+            color = if (allTooBig) DS.Gold else Muted, fontSize = 14.sp
         )
         Text(
             if (backHint) "Noch einmal Zurück drücken zum Abbrechen" else "",
@@ -257,7 +260,9 @@ private fun LangSelect(ask: PlaylistStore.LangAsk, onBack: () -> Unit) {
         ask.counts.entries.sortedWith(compareBy<Map.Entry<String, Int>>({ it.key == LangTagLogic.UNKNOWN }, { -it.value })).map { it.key to it.value }
     }
     var shown by remember(ask) { mutableStateOf(ask.preselect) }
-    val fits = ask.fits(shown)
+    // B-052: a selection far above the memory budget is refused (it would end in "too big"); "Live TV only" is the way out
+    val fit = ask.fit(shown)
+    val allTooBig = remember(ask) { ask.fit(ask.counts.keys) == LoadLogic.Fit.TOO_BIG }
     val go = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(150); runCatching { go.requestFocus() } }
     BackHandler { onBack() }
@@ -271,16 +276,27 @@ private fun LangSelect(ask: PlaylistStore.LangAsk, onBack: () -> Unit) {
             color = Muted, fontSize = 15.sp, lineHeight = 21.sp
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            FocusButton("Laden", Modifier.focusRequester(go), primary = true) { if (shown.isNotEmpty()) ask.choose(shown) }
-            FocusButton("Alles laden") { ask.chooseAll() }
+            FocusButton("Laden", Modifier.focusRequester(go), primary = true) {
+                if (shown.isNotEmpty() && fit != LoadLogic.Fit.TOO_BIG) ask.choose(shown)
+            }
+            if (ask.offerLiveOnly) FocusButton("Nur Live TV") {
+                if (shown.isNotEmpty() && ask.fit(shown, live = true) != LoadLogic.Fit.TOO_BIG) ask.chooseLiveOnly(shown)
+            }
+            if (!allTooBig) FocusButton("Alles laden") { ask.chooseAll() }
             Column {
                 Text(
                     if (shown.isEmpty()) "Bitte mindestens eine Sprache wählen." else "Gewählt: " + nf.format(ask.titlesOf(shown)) + " Titel",
                     color = if (shown.isEmpty()) DS.Danger else Color.White, fontSize = 15.sp
                 )
                 if (shown.isNotEmpty()) Text(
-                    if (fits) "Passt in den Speicher dieses Geräts." else "Sehr groß für dieses Gerät – das Laden kann lange dauern.",
-                    color = if (fits) Accent2 else DS.Gold, fontSize = 13.sp
+                    when (fit) {
+                        LoadLogic.Fit.FITS -> "Passt in den Speicher dieses Geräts."
+                        LoadLogic.Fit.LARGE -> "Sehr groß für dieses Gerät – das Laden kann lange dauern."
+                        LoadLogic.Fit.TOO_BIG -> if (ask.offerLiveOnly) "Zu groß für dieses Gerät. Wähle weniger Sprachen oder „Nur Live TV“."
+                            else "Zu groß für dieses Gerät. Wähle weniger Sprachen."
+                    },
+                    color = when (fit) { LoadLogic.Fit.FITS -> Accent2; LoadLogic.Fit.LARGE -> DS.Gold; LoadLogic.Fit.TOO_BIG -> DS.Danger },
+                    fontSize = 13.sp
                 )
             }
         }

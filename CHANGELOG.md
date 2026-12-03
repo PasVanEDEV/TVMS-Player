@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Large playlists: the language question no longer lets through a selection that cannot fit ("Too large for this device. Choose fewer languages or "Live TV only"."); "Live TV only" loads the chosen languages without movies and series; on a new install or after "Reset all" the question comes first instead of the message "The selected content is too large for this device's memory"; after such a stop the app frees its caches so a smaller choice works at once (B-052)
 
 ## 1.5.27 (versionCode 44)
 - Diagnostics: when a playlist is too big for the device's memory, the log names the memory limit, the use, the list budget and the number of hidden languages (numbers only), so "too big" reports can be traced

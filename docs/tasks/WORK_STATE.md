@@ -2,6 +2,11 @@ Last update: 2026-12-03 (TVMS Player 1.5.27). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-03: language question refuses far-too-big selections, "Live TV only" (B-052, unreleased)
+
+- Cause found in the code: on the first load (new install, "Reset all") English + Dutch + untagged was parsed without asking; a large provider list stopped with "too big". The question afterwards let any selection through (yellow "very large"). Fix: verdict FITS / LARGE / TOO_BIG (`LoadLogic.fit`, limit 1.5 x budget); TOO_BIG refuses "Download" and hides "Load everything"; new "Live TV only" button (scan now counts live bytes per language, `PlaylistScan.liveBytes`) sets the content mode; the default selection that is far too big opens the question first; after a stop for memory `freeAfterTooBig` empties caches (`Mem.trim` on the main thread) and the read-ahead.
+- Checked: 1011+ unit tests green (`LoadLogicTest`, `DictMemoryFitTest` new), behaviour check, release build. Emulator with the release app (fresh install, removed afterwards) and a synthetic 657 MB M3U served from the PC (no provider): question instead of the message, red text and refused "Download" for EN+NL, green for NL, "Live TV only" EN+NL loaded 35,000 channels (Java heap 27 MB), TV guide start page. Not checked: cache cleanup after a stop, Lint, Dutch screen texts, a real device.
+
 ## 2026-12-03: "too big for memory" on the Streamer; 1.5.27 released for the TV test
 
 - Maintainer: after clearing the app on the Streamer, adding the playlist with 3-4 languages ends in "The selected content is too large for this device's memory". Cause not found yet: the Streamer portal did not answer and the provider host did not answer from the PC (all ports), so no reproduction. Code facts: list budget = 40 % of the heap / 0.65; the language question lets an over-budget choice through ("very large"), parsing stops at 85 % heap use. Suspects: content mode lost with the cleared data (before maybe "Live TV only"), or memory kept after a failed attempt. Added: a diagnostics line with heap, use, budget, hidden languages and titles when parsing stops (`LoadLogic.memoryNote`).

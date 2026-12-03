@@ -171,7 +171,8 @@ class ParseReport(
 )
 
 /** Result of the quick scan pass (without creating titles): titles and amount of data per language. */
-class PlaylistScan(val counts: Map<String, Int>, val bytes: Map<String, Long>, val entries: Int)
+/** [liveBytes]: the part of [bytes] that belongs to live channels, per language (B-052: estimate for "Live TV only"). */
+class PlaylistScan(val counts: Map<String, Int>, val bytes: Map<String, Long>, val entries: Int, val liveBytes: Map<String, Long> = emptyMap())
 
 /** Thrown when parsing should be aborted (memory tight, user cancels). */
 class ParseStop(msg: String) : RuntimeException(msg)
@@ -335,7 +336,7 @@ object M3uParser {
             val langOf = LangOf(StringPool())
             var n = 0
             entries(lines, check) { e -> n++; classify(e, st, langOf) }
-            PlaylistScan(st.counts(), st.bytes, n)
+            PlaylistScan(st.counts(), st.bytes, n, st.liveBytes)
         }
 
     /** An entry of the list: the #EXTINF line is only split further on demand (logo, tvg-id). */
@@ -345,9 +346,11 @@ object M3uParser {
     private class Stats {
         val titles = HashMap<String, Int>()
         val bytes = HashMap<String, Long>()
+        val liveBytes = HashMap<String, Long>()
         val series = HashSet<String>()
-        fun add(lang: String, size: Int, seriesKey: String?) {
+        fun add(lang: String, size: Int, seriesKey: String?, live: Boolean = false) {
             bytes[lang] = (bytes[lang] ?: 0L) + size
+            if (live) liveBytes[lang] = (liveBytes[lang] ?: 0L) + size
             if (seriesKey == null || series.add(lang + "\u0001" + seriesKey)) titles[lang] = (titles[lang] ?: 0) + 1
         }
         fun counts(): Map<String, Int> = titles
@@ -421,7 +424,7 @@ object M3uParser {
         val kind = if (liveUrl) Kind.LIVE else if (m != null || isSeriesUrl) Kind.SERIES else if (isMovie) Kind.MOVIE else Kind.LIVE
         val lang = langOf.of(e.group, e.name, kind == Kind.LIVE)
         val countKey = if (kind == Kind.SERIES) (m?.groupValues?.get(1) ?: e.name).trim().lowercase() else null
-        st.add(lang, e.info.length + e.url.length + 2, countKey)
+        st.add(lang, e.info.length + e.url.length + 2, countKey, kind == Kind.LIVE)
         return Kinded(kind, lang, m)
     }
 

@@ -256,14 +256,26 @@ object PlaylistStore {
     const val MSG_INCOMPLETE = "Die Playlist kam nur unvollständig an. Bitte später erneut versuchen."
 
     /** Question for very large playlists: which languages should be loaded? */
-    class LangAsk(val counts: Map<String, Int>, val bytes: Map<String, Long>, val preselect: Set<String>, val budget: Long) {
+    class LangAsk(
+        val counts: Map<String, Int>, val bytes: Map<String, Long>, val preselect: Set<String>, val budget: Long,
+        val liveBytes: Map<String, Long> = emptyMap(), val liveOnlyNow: Boolean = false
+    ) {
         internal val answer = CompletableDeferred<Set<String>?>()
+        /** B-052: the user chose "Live TV only" in the question (the content mode of the playlist is set then). */
+        @Volatile var liveOnly = liveOnlyNow
+            private set
         val titles: Int get() = counts.values.sum()
         fun titlesOf(shown: Set<String>): Int = counts.entries.sumOf { if (it.key in shown) it.value else 0 }
-        fun estimate(shown: Set<String>): Long = LoadLogic.estimate(bytes, counts.keys - shown)
-        fun fits(shown: Set<String>): Boolean = estimate(shown) <= budget
+        fun estimate(shown: Set<String>, live: Boolean = liveOnlyNow): Long =
+            LoadLogic.estimateFor(bytes, liveBytes, counts.keys - shown, live)
+        /** B-052: FITS, LARGE (may load) or TOO_BIG (refused) for [shown], with or without movies and series. */
+        fun fit(shown: Set<String>, live: Boolean = liveOnlyNow): LoadLogic.Fit = LoadLogic.fit(estimate(shown, live), budget)
+        /** B-052: offer "Live TV only" (the playlist has movies or series and the mode is not Live TV only yet). */
+        val offerLiveOnly: Boolean get() = !liveOnlyNow && LoadLogic.offerLiveOnly(bytes, liveBytes)
         /** Chosen (shown) languages, null = cancel. */
         fun choose(shown: Set<String>?) { answer.complete(shown) }
+        /** B-052: load [shown] as live channels only. */
+        fun chooseLiveOnly(shown: Set<String>) { liveOnly = true; answer.complete(shown) }
         /** Skip: load the whole playlist. */
         fun chooseAll() { answer.complete(counts.keys) }
     }
@@ -1175,7 +1187,9 @@ object PlaylistStore {
                 if (def.isNotEmpty()) { LangFilter.set(c, def); hidden = PlaylistMode.withMode(c, url, def) }
                 LangFilter.markDefaultApplied(c)
             }
-            if (wantAsk || (unchosen && LangFilter.hidden.isEmpty() && size > budget)) {
+            // B-052: the default selection (first load, e.g. after "Reset all") far above the budget: ask instead of failing
+            val defaultTooBig = ask && first != null && LoadLogic.fit(LoadLogic.estimate(first.bytes, hidden), budget) == LoadLogic.Fit.TOO_BIG
+            if (wantAsk || defaultTooBig || (unchosen && LangFilter.hidden.isEmpty() && size > budget)) {
                 phase = "Playlist wird geprüft …"
                 val scan = first ?: readFile(src, gz, cs, null) { r -> M3uParser.scanStream(r, guard()) }
                 if (wantAsk || LoadLogic.estimate(scan.bytes, hidden) > budget) {
@@ -1186,7 +1200,11 @@ object PlaylistStore {
                     }
                     val now = scan.counts.keys - hidden
                     val pre = if (LangFilter.hidden.isNotEmpty() && now.isNotEmpty()) now else LoadLogic.defaultPreselect(scan.counts, systemLang())
-                    val shown = askLanguages(scan.counts, scan.bytes, budget, pre) ?: throw PlaylistError(MSG_CANCEL)
+                    val liveNow = PlaylistMode.get(c, url) == PlaylistMode.LIVE_ONLY
+                    val (shown, liveOnly) = askLanguages(LangAsk(scan.counts, scan.bytes, pre, budget, scan.liveBytes, liveNow))
+                        ?: throw PlaylistError(MSG_CANCEL)
+                    // B-052: "Live TV only" chosen in the question becomes the content mode of this playlist
+                    if (liveOnly && !liveNow) PlaylistMode.set(c, url, PlaylistMode.LIVE_ONLY)
                     LangFilter.set(c, scan.counts.keys - shown)
                     hidden = PlaylistMode.withMode(c, url, scan.counts.keys - shown)
                     loadStarted = System.currentTimeMillis()
@@ -1198,12 +1216,12 @@ object PlaylistStore {
         return Built(parsed, hidden)
     }
 
-    private suspend fun askLanguages(counts: Map<String, Int>, bytes: Map<String, Long>, budget: Long, preselect: Set<String>): Set<String>? {
-        val a = LangAsk(counts, bytes, preselect, budget)
+    /** Shows the language question; answer = shown languages and whether "Live TV only" was chosen, null = cancel. */
+    private suspend fun askLanguages(a: LangAsk): Pair<Set<String>, Boolean>? {
         langAsk = a
         phase = "Sprachen auswählen"
         try {
-            return a.answer.await()
+            return a.answer.await()?.let { it to a.liveOnly }
         } finally {
             langAsk = null
         }
@@ -1806,6 +1824,7 @@ object PlaylistStore {
         }
         if (askNext && ask) forceAsk = true
         var usedCache = false
+        var tooBig = false   // B-052: this load stopped for memory
         if (rawChannels.isEmpty()) {
             val r = withContext(Dispatchers.IO) { fromLocal(c, u, allowGz = skipNetworkWhenCached, ask = ask) }
             usedCache = r == Local.OK
@@ -1856,21 +1875,33 @@ object PlaylistStore {
             } catch (e: Exception) {
                 if (cancelled()) { if (save) failPending(c, MSG_CANCEL); throw CancellationException("abgebrochen") }
                 val msg = if (e is ParseStop) MSG_TOO_BIG else PlaylistLogic.friendlyError(e)
-                if (e is ParseStop) askNext = true
+                if (e is ParseStop) { askNext = true; tooBig = true }
                 PlaylistDiag.log("load failed", e.javaClass.simpleName)
                 if (rawChannels.isEmpty() || save) error = msg else refreshError = msg
                 if (save) failPending(c, msg)
                 usedCache
             } catch (e: OutOfMemoryError) {
                 askNext = true
+                tooBig = true
                 if (save) failPending(c, MSG_TOO_BIG)
                 PlaylistDiag.log("load failed", "OutOfMemoryError")
                 if (rawChannels.isEmpty() || save) error = MSG_TOO_BIG else refreshError = MSG_TOO_BIG
                 usedCache
             }
         }
+        if (tooBig) freeAfterTooBig(c)
         loading = false
         return ok
+    }
+
+    /**
+     * B-052: after a load stopped for memory, let go of everything that can be rebuilt (read-ahead, image, guide and screen
+     * caches), so a smaller selection right after it does not fail too. [Mem.trim] runs on the main thread like onTrimMemory.
+     */
+    private suspend fun freeAfterTooBig(c: Context) {
+        pre = null
+        runCatching { withContext(Dispatchers.Main) { Mem.trim(c) } }
+        System.gc()
     }
 
     /** T-067: load report for Settings > Diagnostics (where the provider's entries went). Never fails the load. */

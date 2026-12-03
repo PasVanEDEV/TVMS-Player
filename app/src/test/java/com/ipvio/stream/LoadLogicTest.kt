@@ -216,4 +216,45 @@ http://h/x
             LoadLogic.memoryNote(576_000_000, 490_000_000, 354_000_000, 3, 120_000)
         )
     }
+
+    // B-052: the language question refuses a selection far above the budget and offers "Live TV only"
+    @Test fun fitVerdictHasThreeSteps() {
+        assertEquals(LoadLogic.Fit.FITS, LoadLogic.fit(100, 100))
+        assertEquals(LoadLogic.Fit.LARGE, LoadLogic.fit(150, 100))
+        assertEquals(LoadLogic.Fit.TOO_BIG, LoadLogic.fit(151, 100))
+    }
+
+    @Test fun scanCountsLiveBytesPerLanguage() {
+        val s = M3uParser.scanStream(StringReader(m3u))
+        assertEquals(setOf("de", "tr"), s.liveBytes.keys)                 // Das Erste and TRT 1 are the only live channels
+        assertTrue(s.liveBytes.getValue("de") < s.bytes.getValue("de"))    // German movies and series are not in it
+        assertEquals(s.bytes.getValue("tr"), s.liveBytes.getValue("tr"))
+    }
+
+    @Test fun liveOnlyEstimateLeavesOutMoviesAndSeries() {
+        val bytes = mapOf("de" to 1000L, "en" to 800L)
+        val live = mapOf("de" to 50L, "en" to 40L)
+        assertEquals(1800, LoadLogic.estimateFor(bytes, live, emptySet(), liveOnly = false))
+        assertEquals(90, LoadLogic.estimateFor(bytes, live, emptySet(), liveOnly = true))
+        assertEquals(50, LoadLogic.estimateFor(bytes, live, setOf("en"), liveOnly = true))
+        assertEquals(1000, LoadLogic.estimateFor(bytes, emptyMap(), setOf("en"), liveOnly = true))   // old scan: no live data
+    }
+
+    @Test fun liveOnlyOfferedOnlyWithMoviesOrSeries() {
+        assertTrue(LoadLogic.offerLiveOnly(mapOf("de" to 1000L), mapOf("de" to 50L)))
+        assertFalse(LoadLogic.offerLiveOnly(mapOf("de" to 50L), mapOf("de" to 50L)))   // live channels only
+        assertFalse(LoadLogic.offerLiveOnly(mapOf("de" to 1000L), emptyMap()))
+    }
+
+    @Test fun langAskRefusesTooBigButNotLiveOnly() {
+        val a = PlaylistStore.LangAsk(mapOf("de" to 10, "en" to 5), mapOf("de" to 1000L, "en" to 800L), setOf("de"), 500, mapOf("de" to 50L, "en" to 40L))
+        assertEquals(LoadLogic.Fit.TOO_BIG, a.fit(setOf("de", "en")))
+        assertEquals(LoadLogic.Fit.FITS, a.fit(setOf("de", "en"), live = true))
+        assertTrue(a.offerLiveOnly)
+        a.chooseLiveOnly(setOf("de"))
+        assertTrue(a.liveOnly)
+        val already = PlaylistStore.LangAsk(mapOf("de" to 10), mapOf("de" to 1000L), setOf("de"), 500, mapOf("de" to 50L), liveOnlyNow = true)
+        assertFalse(already.offerLiveOnly)
+        assertEquals(LoadLogic.Fit.FITS, already.fit(setOf("de")))   // the playlist is already Live TV only
+    }
 }

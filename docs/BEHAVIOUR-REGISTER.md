@@ -492,3 +492,13 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `fontWeight = if (f) FontWeight.Bold else FontWeight.Medium, maxLines = 2, lineHeight = spx(22))` in `app/src/main/java/com/ipvio/stream/Sidebar.kt`
 - Test steps: language Dutch, open the menu: the bottom entry reads "Zoeken met je telefoon" in full.
 - Status: device-only (layout), no unit test. Emulator: see the work state of the change. Not tested on a real device.
+
+### B-052 Language question refuses a selection that is far too big; "Live TV only" as a way out
+
+- Expected: in the language question for large playlists ("Choose languages") a selection above 1.5 times the memory budget shows "Too large for this device. Choose fewer languages or "Live TV only"." in red, and "Download" does nothing. Between the budget and that limit the yellow "Very large for this device" stays and loading is allowed. "Load everything" is shown only when the whole playlist is below the limit (otherwise the first step says "Everything together is too large for this device. Choose the languages you speak."). "Live TV only" (shown when the playlist has movies or series and is not already Live TV only) loads the chosen languages without movies and series and sets the playlist's content mode to "Live TV only". On the first load (new install, "Reset all") the default English + Dutch selection is no longer loaded straight away when it is far too big: the question comes first. After a load stopped for memory the app empties its image, guide and screen caches, so a smaller choice right after it can succeed.
+- Marker: `const val HARD = 1.5` in `app/src/main/java/com/ipvio/stream/LoadLogic.kt`
+- Marker: `if (shown.isNotEmpty() && fit != LoadLogic.Fit.TOO_BIG) ask.choose(shown)` in `app/src/main/java/com/ipvio/stream/LoadingOverlay.kt`
+- Marker: `if (liveOnly && !liveNow) PlaylistMode.set(c, url, PlaylistMode.LIVE_ONLY)` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Marker: `if (tooBig) freeAfterTooBig(c)` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Test steps: a playlist far above the device budget (emulator: synthetic 657 MB M3U, heap 576 MB) on a fresh install: the question appears instead of "too large"; with English + Dutch: red text, "Download" refused, no "Load everything"; only Dutch: green; English + Dutch with "Live TV only": loads live channels only.
+- Status: logic tested (`LoadLogicTest`, `DictMemoryFitTest`). Emulator (release build, synthetic playlist): question, refusal, green verdict and "Live TV only" checked. Not tested: the cache cleanup after a stop for memory, a real device.

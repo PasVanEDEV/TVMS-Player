@@ -50,6 +50,32 @@ object LoadLogic {
     /** How many bytes of playlist fit in memory (memory share [SHARE] divided by [FACTOR]). */
     fun budget(maxHeap: Long): Long = (maxHeap * SHARE / FACTOR).toLong()
 
+    /**
+     * B-052: above this multiple of [budget] a selection is refused in the language question. Between [budget] and this
+     * limit it may still load (the budget keeps a reserve; parsing stops only at 85 % of the heap), above it it fails for sure
+     * ("too big for the memory of this device" on the Google TV Streamer with 3-4 languages).
+     */
+    const val HARD = 1.5
+
+    /** B-052: verdict of the language question on a selection. */
+    enum class Fit { FITS, LARGE, TOO_BIG }
+
+    fun fit(estimate: Long, budget: Long): Fit = when {
+        estimate <= budget -> Fit.FITS
+        estimate <= (budget * HARD).toLong() -> Fit.LARGE
+        else -> Fit.TOO_BIG
+    }
+
+    /**
+     * B-052: estimate of a selection; with [liveOnly] only the live channels count ([liveBytes], when the scan has them).
+     */
+    fun estimateFor(bytes: Map<String, Long>, liveBytes: Map<String, Long>, hidden: Set<String>, liveOnly: Boolean): Long =
+        estimate(if (liveOnly && liveBytes.isNotEmpty()) liveBytes else bytes, hidden)
+
+    /** B-052: "Live TV only" is worth offering when the playlist has movies or series besides live channels. */
+    fun offerLiveOnly(bytes: Map<String, Long>, liveBytes: Map<String, Long>): Boolean =
+        liveBytes.isNotEmpty() && bytes.values.sum() > liveBytes.values.sum()
+
     /** Diagnostics line when parsing stops for memory: heap limit and use, list budget (MB), hidden languages, titles kept. */
     fun memoryNote(maxHeap: Long, used: Long, budget: Long, hiddenLangs: Int, keptTitles: Int): String =
         "Parse stopped for memory: heap ${maxHeap / 1_000_000} MB, used ${used / 1_000_000} MB, list budget ${budget / 1_000_000} MB, " +
