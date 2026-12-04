@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.29 (versionCode 46)
 - Diagnostics: "Playlist load times" lists the time of each loading step (download, checks, language count, language question, reading, saving), also for a failed load, and "Playlist download interrupted" says why a download started again (error kind and MB received); numbers only, to find out where loading a large playlist spends its time
 
 ## 1.5.28 (versionCode 45)

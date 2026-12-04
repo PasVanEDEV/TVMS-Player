@@ -1,6 +1,10 @@
-Last update: 2026-12-04 (TVMS Player 1.5.28). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-04 (TVMS Player 1.5.29). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-04: released 1.5.29 (load timings)
+
+- On the maintainer's "go": 1016 unit tests, Lint 7 known errors, APK 1.5.29/46 with digest `14ff5250…3921`, started in the emulator and removed again, notes `docs/release-notes/v1.5.29.md`. Next: maintainer loads the playlist once on the Streamer and sends "Playlist load times" (and "Playlist download interrupted" if present) from the portal's Diagnostics.
 
 ## 2026-12-04: faster loading, step 0: timings per load step (unreleased)
 
