@@ -881,6 +881,47 @@ object PlaylistStore {
         return Built(parsed, hidden)
     }
 
+    /**
+     * B-054: parses the list while it downloads, on its own thread, following the growing download file ([GrowingFile]).
+     * Writes the compressed copy ([gzTmp]) at the same time, like [build]. It never touches the progress shown on screen.
+     * Its result is only used when [ParseAheadLogic.reject] finds nothing against it.
+     */
+    private class ParseAhead(val grow: GrowingFile, part: File, val hidden: Set<String>, private val gzTmp: File, private val check: () -> Unit, private val stop: () -> Boolean) {
+        val input = FollowInput(grow, part, stop)
+        @Volatile var parsed: ParsedPlaylist? = null
+        @Volatile var failure: String? = null
+        private val thread = Thread({ run() }, "parse-ahead")
+
+        fun start() = thread.start()
+        val running: Boolean get() = thread.isAlive
+        fun join(ms: Long = 0) = thread.join(ms)
+
+        private fun run() {
+            var w: Writer? = null
+            try {
+                while (grow.state == GrowingFile.WAITING && !stop()) Thread.sleep(50)
+                val reader = InputStreamReader(BufferedInputStream(input, 1 shl 16), grow.charset)
+                w = OutputStreamWriter(FastGzip(FileOutputStream(gzTmp)), Charsets.UTF_8)
+                val p = M3uParser.parseStream(TeeReader(reader, w), hidden, check)
+                w.close()
+                w = null
+                parsed = p
+            } catch (e: AskAgain) {
+                failure = "languages"
+            } catch (e: ParseStop) {
+                failure = "memory"
+            } catch (e: OutOfMemoryError) {
+                failure = "memory"
+            } catch (e: Throwable) {
+                failure = if (grow.state == GrowingFile.FAILED || stop()) "download failed" else "error"
+            } finally {
+                runCatching { w?.close() }
+                if (parsed == null) gzTmp.delete()
+                runCatching { input.close() }
+            }
+        }
+    }
+
     /** Shows the language question; answer = shown languages and whether "Live TV only" was chosen, null = cancel. */
     private suspend fun askLanguages(a: LangAsk): Pair<Set<String>, Boolean>? {
         langAsk = a
@@ -1469,6 +1510,36 @@ object PlaylistStore {
         }
     }
 
+    /** B-054: the parse during the download of the running load, or null. */
+    @Volatile private var ahead: ParseAhead? = null
+
+    /**
+     * B-054: after the download, waits for the parse during the download (showing its progress) and returns its result
+     * if [ParseAheadLogic.reject] finds nothing against it; null = parse after the download as before.
+     */
+    private fun takeAhead(c: Context, u: String, src: File): Built? {
+        val a = ahead ?: return null
+        if (a.grow.state == GrowingFile.DONE && a.running) {
+            phase = "Titel werden eingelesen …"
+            totalBytes = src.length()
+            times.measure("parse after download") {
+                while (a.running) {
+                    bytesRead = a.input.position
+                    if (cancelled()) throw CancellationException("abgebrochen")
+                    a.join(200)
+                }
+            }
+        }
+        a.join()
+        ahead = null
+        val why = ParseAheadLogic.reject(a.grow.state, a.grow.sessions, a.parsed != null, a.failure, a.input.position, src.length(),
+            PlaylistMode.withMode(c, u, LangFilter.hidden) == a.hidden, askRequested)
+        PlaylistDiag.log("parse ahead", ParseAheadLogic.message(why))
+        val p = a.parsed ?: return null
+        a.parsed = null
+        return if (why == null) Built(p, a.hidden) else null
+    }
+
     private suspend fun loadInner(c: Context, url: String, save: Boolean, skipNetworkWhenCached: Boolean, ask: Boolean, resumed: Boolean, startup: Boolean = false): Boolean {
         ensure(c)
         val u = PlaylistLogic.normalizeUrl(url) ?: run { error = "Bitte eine gültige Adresse eingeben (beginnt mit http:// oder https://)."; return false }
@@ -1512,11 +1583,19 @@ object PlaylistStore {
                 times.clear()
                 val t0 = System.currentTimeMillis()
                 timesFrom = t0
-                val (src, cs) = PlaylistDownload.downloadWithRetry(c, u)
+                val gzTmp = tmp(gzFile(c, u))
+                // B-054: parse while downloading, when the languages to load are known before the download
+                if (ParseAheadLogic.start(ParseAheadLogic.ENABLED, u.startsWith("file://"), StalkerLogic.parse(u) != null, forceAsk, askRequested,
+                        LangFilter.hidden.isEmpty(), LangFilter.allChosen, LangFilter.defaultApplied)) {
+                    val g = GrowingFile()
+                    val j = job
+                    ahead = ParseAhead(g, partFile(c, u), PlaylistMode.withMode(c, u, LangFilter.hidden), gzTmp, guard(), { j != null && !j.isActive }).also { it.start() }
+                    PlaylistDownload.ahead = g
+                }
+                val (src, cs) = try { PlaylistDownload.downloadWithRetry(c, u) } finally { PlaylistDownload.ahead = null; ahead?.grow?.close() }
                 // the checks inside the download step are counted on their own
                 times.add("download", System.currentTimeMillis() - t0 - times.get("categories") - times.get("vod check"))
-                val gzTmp = tmp(gzFile(c, u))
-                val b = build(c, u, src, false, cs, ask, gzTmp, forceAsk)
+                val b = takeAhead(c, u, src) ?: build(c, u, src, false, cs, ask, gzTmp, forceAsk)
                 val parsed = b.parsed
                 PlaylistDiag.log("parsed", PlaylistDiag.summary(parsed.items) + " languages=${parsed.counts.size} hidden=${b.hidden.sorted()}")
                 if (parsed.counts.isEmpty()) throw PlaylistError("Keine Sender in der Playlist gefunden.")
@@ -1563,6 +1642,10 @@ object PlaylistStore {
                 PlaylistDiag.log("load failed", "OutOfMemoryError")
                 if (rawChannels.isEmpty() || save) error = MSG_TOO_BIG else refreshError = MSG_TOO_BIG
                 usedCache
+            } finally {
+                // B-054: a parse during the download that is still running is stopped (the download is over)
+                ahead?.let { it.grow.fail(); it.join(10_000) }
+                ahead = null
             }
         }
         if (tooBig) freeAfterTooBig(c)

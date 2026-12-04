@@ -43,6 +43,12 @@ import okhttp3.Request
  * state of [PlaylistStore], which the loading screen observes.
  */
 internal object PlaylistDownload {
+    /**
+     * B-054: the file of the current load that is parsed while it downloads, or null. The list and API downloads report
+     * to it when writing begins, how far it is on disk, and whether it completed or failed.
+     */
+    @Volatile var ahead: GrowingFile? = null
+
     /** Downloads the list into a file, with up to two retries on connection loss (resumed if the server allows it). */
     internal suspend fun downloadWithRetry(c: Context, u: String): Pair<File, Charset> {
         var last: IOException? = null
@@ -230,17 +236,22 @@ internal object PlaylistDownload {
         var tempN = 0L
         fun show() { val v = listN + tempN; if (v > bytesRead) bytesRead = v }
         api.onTempBytes = { k -> synchronized(lock) { tempN += k; show() } }
-        val counter = CountingOut(FileOutputStream(part)) { k -> synchronized(lock) { listN = k; show() } }
+        val grow = ahead
+        // CountingOut sits directly on the file, so the bytes it counts are on disk (B-054)
+        val counter = CountingOut(FileOutputStream(part)) { k -> synchronized(lock) { listN = k; show() }; grow?.grow(k) }
+        grow?.begin(0L, Charsets.UTF_8)
         try {
             val n = OutputStreamWriter(BufferedOutputStream(counter, 1 shl 16), Charsets.UTF_8).use { w -> api.write(acct, w) }
             PlaylistDiag.log("download(api)", "entries=$n bytes=${part.length()}")
             if (n == 0) throw PlaylistError("Keine Sender in der Playlist gefunden.")
         } catch (e: Throwable) {
+            grow?.fail()
             part.delete()
             throw e
         }
         info.writeText(LoadLogic.PartInfo(key(u), null, null, "UTF-8").encode())
-        if (!part.renameTo(raw)) throw IOException("Datei konnte nicht umbenannt werden")
+        if (!part.renameTo(raw)) { grow?.fail(); throw IOException("Datei konnte nicht umbenannt werden") }
+        grow?.done(raw.length())
         return raw to Charsets.UTF_8
     }
 
@@ -297,6 +308,7 @@ internal object PlaylistDownload {
         bytesRead = offset; totalBytes = -1L; downloadDone = false
         val cl = client.newCall(rb.build())
         call = cl
+        val grow = ahead
         try {
             cl.execute().use { r ->
                 var append = false
@@ -321,6 +333,7 @@ internal object PlaylistDownload {
                 info.writeText(LoadLogic.PartInfo(key(u), r.header("ETag"), r.header("Last-Modified"), cs.name()).encode())
                 phase = if (append) "Download wird fortgesetzt …" else "Playlist wird heruntergeladen …"
                 FileOutputStream(part, append).use { fo ->
+                    grow?.begin(if (append) offset else 0L, cs)
                     val out = BufferedOutputStream(fo, 1 shl 16)
                     val buf = ByteArray(1 shl 16)
                     val ins = body.byteStream()
@@ -333,10 +346,12 @@ internal object PlaylistDownload {
                         n += k
                         if (n - last >= 262_144) {
                             last = n; bytesRead = n
+                            if (grow != null) { out.flush(); grow.grow(n) }   // B-054: on disk for the parse during the download
                             checkStop()
                         }
                     }
                     out.flush()
+                    grow?.grow(n)
                     bytesRead = n
                 }
                 if (total > 0 && part.length() < total) throw IncompleteDownload()
@@ -344,19 +359,24 @@ internal object PlaylistDownload {
                 // Compression on the wire (OkHttp asks for gzip and unpacks it; the header stays on the network response)
                 lastEncoding = r.networkResponse?.header("Content-Encoding") ?: "none"
             }
+        } catch (e: Throwable) {
+            grow?.fail()
+            throw e
         } finally {
             call = null
         }
-        if (part.length() == 0L) throw PlaylistError("Der Server hat keine Daten geliefert.")
+        if (part.length() == 0L) { grow?.fail(); throw PlaylistError("Der Server hat keine Daten geliefert.") }
         // Without a size the end of a cut-off download looks normal: check the end of the file
         val cut = lastUnsized && LoadLogic.tailLooksCut(tailOf(part))
         PlaylistDiag.log("download", "bytes=${part.length()} sized=${!lastUnsized} tailCut=$cut encoding=$lastEncoding")
         if (cut) {
+            grow?.fail()
             part.delete(); info.delete()   // start from the beginning on the next attempt
             throw IncompleteDownload()
         }
         raw.delete()
-        if (!part.renameTo(raw)) throw IOException("Datei konnte nicht umbenannt werden")
+        if (!part.renameTo(raw)) { grow?.fail(); throw IOException("Datei konnte nicht umbenannt werden") }
+        grow?.done(raw.length())
         return raw to charsetOf(LoadLogic.PartInfo.decode(runCatching { info.readText() }.getOrNull())?.charset)
     }
 

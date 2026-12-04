@@ -14,6 +14,8 @@ object PlaylistDiagLogic {
         // Faster loading, step 0: time per load step, to see which pass over the list costs most
         "timing" -> "Playlist load times: $msg"
         "download retry" -> "Playlist download interrupted ($msg)"
+        // B-054: whether the list parsed during the download was used, or why not
+        "parse ahead" -> "Playlist parsed during download ($msg)"
         // B-038: an automatic download waits for, or stopped for, playback on a one-connection subscription
         "download waits" -> "Playlist download waits until playback stops ($msg)"
         "download paused" -> "Playlist download paused for playback, continues afterwards ($msg)"

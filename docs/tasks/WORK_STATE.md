@@ -2,6 +2,13 @@ Last update: 2026-12-04 (TVMS Player 1.5.30). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-04: step C done (B-054 parse during the download, unreleased)
+
+- On the maintainer's OK of the plan: `GrowingFile`/`FollowInput` (`FollowInput.kt`), `ParseAheadLogic.kt`, reporting in `PlaylistDownload.downloadList`/`downloadApi` (begin, grow after a flush every 256 KB, done, fail), `ParseAhead` thread + `takeAhead` in `PlaylistStore.loadInner`, diagnostics line "Playlist parsed during download (…)". 1033 unit tests (17 new), Lint 0, behaviour check 172/0.
+- Emulator (debug, local range server at 2.5 MB/s): 640,000-entry list on add: used, parse after download 0.1 s. 250,000 entries (DE/FR hidden): reload used 21-22 s vs 28.8 s with `ENABLED = false` (download 20 s both, peak Java heap 126-157 MB vs 118-157 MB); interruption → "discarded: second download" and complete load; stored download → "discarded: no download"; cancel → reader thread gone.
+- Findings during the test: (1) reloading a 640,000-title list with no language hidden stops for memory (the shown list fills the heap; a test-list artefact, also without B-054); after it the next load asks the languages again (existing). (2) ANR in the Live TV tab with 125,000 live channels (`LiveBundleLogic` lock, TECH-DEBT). (3) Someone used the emulator meanwhile (tabs, "Add playlist", the language question answered with DE/FR hidden). (4) **The maintainer's main playlist is no longer in the emulator's debug app** (files `pl_809329264.*` and the list entry gone between 18:53 and 18:58 emulator time; a dialog opened at 18:57:47 just before "Add playlist"; no removal line from the app; my only `pldel` was for index 1 when the list held [main, test] and later answered `{}`). Only the test list (125,000 channels) remains; asked the maintainer. The Streamer is not affected.
+- Next: the maintainer's answer about the emulator playlist; then a release (B + C + Lint) after "go".
+
 ## 2026-12-04: step B done (PlaylistStore download part split off, unreleased)
 
 - On the maintainer's OK of the plan: lines 780-1136 of `PlaylistStore.kt` moved into `PlaylistDownload.kt` (`internal object`). A script confirmed every original line is in one of the two files; changed only: visibility (`private` → `internal` for the members the download uses, `internal set` on `phase`/`bytesRead`/`totalBytes`/`downloadDone`), the 4 callers (`PlaylistDownload.downloadWithRetry`) and `PlaylistDownload.apiKey` in `reloadFromScratch`. `xtreamApi` stays in the store. B-038 marker now points to `PlaylistDownload.kt`.
