@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- README: user guide for the TV app and the management portal (first start and language question, remote, Live TV and TV guide, movies and series, organising, backup and updates, portal sections, phone remote, own API keys, troubleshooting); the links to "Your own API keys" in the docs work again
 
 ## 1.5.30 (versionCode 47)
 - Diagnostics: "Playlist download done" says when the provider sent the list compressed ("compressed: gzip"), to see whether a slow download can get faster
