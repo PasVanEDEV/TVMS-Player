@@ -501,7 +501,7 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `if (liveOnly && !liveNow) PlaylistMode.set(c, url, PlaylistMode.LIVE_ONLY)` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
 - Marker: `if (tooBig) freeAfterTooBig(c)` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
 - Test steps: a playlist far above the device budget (emulator: synthetic 657 MB M3U, heap 576 MB) on a fresh install: the question appears instead of "too large"; with English + Dutch: red text, "Download" refused, no "Load everything"; only Dutch: green; English + Dutch with "Live TV only": loads live channels only.
-- Status: logic tested (`LoadLogicTest`, `DictMemoryFitTest`). Emulator (release build, synthetic playlist): question, refusal, green verdict and "Live TV only" checked. Not tested: the cache cleanup after a stop for memory, a real device.
+- Status: logic tested (`LoadLogicTest`, `DictMemoryFitTest`). Emulator (release build, synthetic playlist): question, refusal, green verdict and "Live TV only" checked. Google TV Streamer (1.5.28, 2026-12-04): the maintainer's playlist loads again. Not tested: the cache cleanup after a stop for memory.
 
 ### B-053 Diagnostics keep the last stop for memory; content mode labels translated
 

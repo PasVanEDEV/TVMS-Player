@@ -1,6 +1,10 @@
-Last update: 2026-12-03 (TVMS Player 1.5.28). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-04 (TVMS Player 1.5.28). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-04: 1.5.28 on the Streamer
+
+- Maintainer installed 1.5.28 on the Google TV Streamer through the in-app update: the playlist loads again. Open: proposal 3 (one read pass instead of scan + parse on the first load, core change, needs a plan) and the other proposals of the QA round.
 
 ## 2026-12-03: released 1.5.28 (B-052, B-053)
 
