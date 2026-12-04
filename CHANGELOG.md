@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- README: how to manage a TV in another network through Tailscale (fixed portal code, limits, no open router port)
 - README: user guide for the TV app and the management portal (first start and language question, remote, Live TV and TV guide, movies and series, organising, backup and updates, portal sections, phone remote, own API keys, troubleshooting); the links to "Your own API keys" in the docs work again
 
 ## 1.5.30 (versionCode 47)

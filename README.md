@@ -206,6 +206,33 @@ The page "Remote" (or the QR code on the TV) is made for a phone:
 
 Nothing is streamed to the phone. Details: [docs/PHONE.md](docs/PHONE.md).
 
+### Manage a TV in another network
+
+The portal is made for your own Wi-Fi. To manage TVMS Player on a TV somewhere else (for example at a family member's
+home), connect your laptop and that TV with [Tailscale](https://tailscale.com), a free private network between your own
+devices. The portal listens on every network connection of the TV, so it is also reachable over Tailscale.
+
+1. Install Tailscale on your laptop and create a free account.
+2. On the other TV, install the **Tailscale** app from the Play Store, sign in with your account and let it connect
+   when the TV starts.
+3. Once, on site: open the portal on that TV and switch on **"Reachable while the app is open"**, so the portal keeps
+   one fixed 6-digit code.
+4. Look up the TV's Tailscale address (it starts with `100.`) in the Tailscale app or admin page.
+5. From anywhere, open `http://100.x.y.z:8765/` on your laptop and enter the fixed code. If the TV uses another port
+   (8765–8775), it is shown on the portal card on the TV.
+
+Limits:
+- The portal only answers while TVMS Player is open on that TV's screen.
+- Android allows one VPN at a time: do not use the WireGuard VPN of TVMS Player on that TV.
+- The portal card on the TV shows the Wi-Fi address, not the Tailscale address.
+- Installing an update and the Trakt sign-in still need the TV itself.
+- Ask the owner of the TV first: Tailscale makes that TV reachable from your devices.
+
+> **Do not open a port on the router for the portal.** The portal uses plain HTTP and is protected only by its code;
+> on the internet anyone could try to reach your playlist logins and settings. Tailscale keeps the portal private.
+
+This setup has not been tested on a real TV yet.
+
 ## Your own API keys (optional)
 
 The app ships **without any API keys**. You can add your own free keys under **Settings > API keys** or in the portal
