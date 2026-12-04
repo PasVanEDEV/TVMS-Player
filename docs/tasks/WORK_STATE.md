@@ -2,6 +2,13 @@ Last update: 2026-12-04 (TVMS Player 1.5.28). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-04: faster loading, step 0: timings per load step (unreleased)
+
+- Plan agreed with the maintainer: step 0 measure, step 1 one check pass instead of `missesCategories` + `vodViaApi` (`LoadLogic.vodGroups`) + `scanStream`, optional step 2 the check pass during the download. Step 0 done: `PlaylistDiagLogic.LoadTimes`, Diagnostics line "Playlist load times: …" (also "(failed)"), and "Playlist download interrupted (Kind after N MB)" for retries.
+- Emulator (release, fresh install, fake Xtream server on the PC with a 657 MB get.php, 4.1 M titles, choice NL = 815,000 titles): vod check 5.3 s, download 177.2 s (about half lost to a first attempt that ended in a ProtocolException after the full 657 MB), scan 7.3 s, question 36.3 s (waiting for the user), parse 25.6 s, save 1.4 s, show 0.1 s. Java heap afterwards 372 MB. On the PC's x86 the extra passes are about 13 s of 46 s of processing; on the Streamer's ARM CPU they are probably slower (not measured).
+- Open observation: in the emulator nearly every app download from the Python test server ended with `ProtocolException` after the full size and was retried (once 3 times, load failed). `toybox nc` in the emulator received the full body plus headers in 59 s, so the server and network deliver it; cause not found (emulator networking with HTTP/1.0 close, or the app's client). The new retry line will show whether it happens on the Streamer with the real provider.
+- Next: maintainer installs the next release, loads once, copies "Playlist load times" from the portal's Diagnostics; then decide on step 1.
+
 ## 2026-12-04: 1.5.28 on the Streamer
 
 - Maintainer installed 1.5.28 on the Google TV Streamer through the in-app update: the playlist loads again. Open: proposal 3 (one read pass instead of scan + parse on the first load, core change, needs a plan) and the other proposals of the QA round.

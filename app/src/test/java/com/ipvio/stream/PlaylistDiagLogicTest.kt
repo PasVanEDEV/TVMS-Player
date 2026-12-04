@@ -27,4 +27,30 @@ class PlaylistDiagLogicTest {
         assertEquals("Stream started while the playlist loads", PlaylistDiagLogic.streamLine(false, true))
         assertEquals("Stream started (live) while the playlist loads", PlaylistDiagLogic.streamLine(true, true))
     }
+
+    // Faster loading, step 0: time per load step in Diagnostics
+    @Test fun loadTimesSumPerStepInOrder() {
+        val t = PlaylistDiagLogic.LoadTimes()
+        var clock = 0L
+        t.measure("download", { clock }) { clock += 61_000 }
+        t.measure("scan", { clock }) { clock += 38_250 }
+        t.measure("parse", { clock }) { clock += 95_000 }
+        t.add("scan", 1_000)
+        assertEquals(39_250, t.get("scan"))
+        assertEquals("download 61.0 s, scan 39.3 s, parse 95.0 s, total 195.3 s", t.line(195_300))
+        t.clear()
+        assertEquals("total 0.0 s", t.line(0))
+    }
+
+    @Test fun loadTimesCountAFailedStepToo() {
+        val t = PlaylistDiagLogic.LoadTimes()
+        var clock = 0L
+        runCatching { t.measure("parse", { clock }) { clock += 5_000; error("stop") } }
+        assertEquals(5_000, t.get("parse"))
+    }
+
+    @Test fun timingStepGoesToDiagnostics() {
+        assertEquals("Playlist load times: download 1.0 s, total 1.0 s", PlaylistDiagLogic.diagLine("timing", "download 1.0 s, total 1.0 s"))
+        assertEquals("Playlist download interrupted (ProtocolException after 640 MB)", PlaylistDiagLogic.diagLine("download retry", "ProtocolException after 640 MB"))
+    }
 }

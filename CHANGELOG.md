@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Diagnostics: "Playlist load times" lists the time of each loading step (download, checks, language count, language question, reading, saving), also for a failed load, and "Playlist download interrupted" says why a download started again (error kind and MB received); numbers only, to find out where loading a large playlist spends its time
 
 ## 1.5.28 (versionCode 45)
 - Diagnostics: the report (TV and portal) shows "Last memory stop" with the memory numbers, also after the app was closed, and the Java heap and list budget next to "Memory"; the content mode labels ("Live TV only" etc.) are translated in Dutch, Croatian and Serbian, and Portuguese no longer shows Spanish (B-053)

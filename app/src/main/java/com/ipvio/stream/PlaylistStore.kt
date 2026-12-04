@@ -239,6 +239,9 @@ object PlaylistStore {
     @Volatile private var job: Job? = null
     /** Last parse was too big: show the language selection on the next load with a UI. */
     @Volatile private var askNext = false
+    /** Step 0 of faster loading: time per step of the current network load ("Playlist load times" in Diagnostics). */
+    private val times = PlaylistDiagLogic.LoadTimes()
+    @Volatile private var timesFrom = 0L
     /** B-053: memory line of the last stop while parsing, stored after the load ([freeAfterTooBig]). */
     @Volatile private var lastMemNote: String? = null
     @Volatile private var call: Call? = null
@@ -791,6 +794,8 @@ object PlaylistStore {
                 continue
             } catch (e: IOException) {
                 if (cancelled()) throw CancellationException("abgebrochen")
+                // Why a download starts again (error kind and MB received only: the message can hold the address)
+                PlaylistDiag.log("download retry", e.javaClass.simpleName + " after " + bytesRead / 1_000_000 + " MB" + if (PlaylistLogic.retryable(e)) "" else ", no retry")
                 if (!PlaylistLogic.retryable(e)) throw e
                 last = e
                 if (attempt < 2) { phase = "Verbindung unterbrochen – neuer Versuch …"; delay(3000) }
@@ -841,7 +846,7 @@ object PlaylistStore {
         }
         val head = runCatching { got.first.inputStream().use { s -> val b = ByteArray(512); val k = s.read(b); if (k > 0) String(b, 0, k, got.second) else "" } }.getOrDefault("")
         if (XtreamLogic.looksLikeM3u(head)) {
-            if (!lastUnsized || !missesCategories(acct, got.first, got.second)) return vodViaApi(c, u, acct, got)
+            if (!lastUnsized || !times.measure("categories") { missesCategories(acct, got.first, got.second) }) return vodViaApi(c, u, acct, got)
             // Most of the provider's live categories are missing: the list arrived only in part
             got.first.delete(); infoFile(c, u).delete()
             return apiInstead(c, u, acct, PlaylistError(MSG_INCOMPLETE))
@@ -859,7 +864,7 @@ object PlaylistStore {
      */
     private fun vodViaApi(c: Context, u: String, acct: XtreamLogic.Acct, got: Pair<File, Charset>): Pair<File, Charset> {
         val host = hostOf(u)
-        val groups = runCatching { got.first.bufferedReader(got.second).useLines { LoadLogic.vodGroups(it) } }.getOrNull() ?: return got
+        val groups = times.measure("vod check") { runCatching { got.first.bufferedReader(got.second).useLines { LoadLogic.vodGroups(it) } }.getOrNull() } ?: return got
         checkStop()
         val api = XtreamApi(client, uaFor(c, u))
         if (groups.movies.isNotEmpty() || groups.series.isNotEmpty()) {
@@ -1185,7 +1190,7 @@ object PlaylistStore {
             var first: PlaylistScan? = null
             if (applyDefault) {
                 phase = "Playlist wird geprüft …"
-                val s = readFile(src, gz, cs, null) { r -> M3uParser.scanStream(r, guard()) }
+                val s = times.measure("scan") { readFile(src, gz, cs, null) { r -> M3uParser.scanStream(r, guard()) } }
                 first = s
                 val def = LoadLogic.defaultHidden(s.counts)
                 if (def.isNotEmpty()) { LangFilter.set(c, def); hidden = PlaylistMode.withMode(c, url, def) }
@@ -1195,7 +1200,7 @@ object PlaylistStore {
             val defaultTooBig = ask && first != null && LoadLogic.fit(LoadLogic.estimate(first.bytes, hidden), budget) == LoadLogic.Fit.TOO_BIG
             if (wantAsk || defaultTooBig || (unchosen && LangFilter.hidden.isEmpty() && size > budget)) {
                 phase = "Playlist wird geprüft …"
-                val scan = first ?: readFile(src, gz, cs, null) { r -> M3uParser.scanStream(r, guard()) }
+                val scan = first ?: times.measure("scan") { readFile(src, gz, cs, null) { r -> M3uParser.scanStream(r, guard()) } }
                 if (wantAsk || LoadLogic.estimate(scan.bytes, hidden) > budget) {
                     if (!ask) {
                         // #73 diagnostics: memory limit and language filter at the moment the list is refused (numbers only)
@@ -1207,7 +1212,7 @@ object PlaylistStore {
                     val now = scan.counts.keys - hidden
                     val pre = if (LangFilter.hidden.isNotEmpty() && now.isNotEmpty()) now else LoadLogic.defaultPreselect(scan.counts, systemLang())
                     val liveNow = PlaylistMode.get(c, url) == PlaylistMode.LIVE_ONLY
-                    val (shown, liveOnly) = askLanguages(LangAsk(scan.counts, scan.bytes, pre, budget, scan.liveBytes, liveNow))
+                    val (shown, liveOnly) = times.measure("question") { askLanguages(LangAsk(scan.counts, scan.bytes, pre, budget, scan.liveBytes, liveNow)) }
                         ?: throw PlaylistError(MSG_CANCEL)
                     // B-052: "Live TV only" chosen in the question becomes the content mode of this playlist
                     if (liveOnly && !liveNow) PlaylistMode.set(c, url, PlaylistMode.LIVE_ONLY)
@@ -1218,7 +1223,7 @@ object PlaylistStore {
             }
         }
         phase = "Titel werden eingelesen …"
-        val parsed = readFile(src, gz, cs, teeTo) { r -> M3uParser.parseStream(r, hidden, guard()) }
+        val parsed = times.measure("parse") { readFile(src, gz, cs, teeTo) { r -> M3uParser.parseStream(r, hidden, guard()) } }
         return Built(parsed, hidden)
     }
 
@@ -1850,7 +1855,12 @@ object PlaylistStore {
         if (loadStarted == 0L) loadStarted = System.currentTimeMillis()
         val ok = withContext(Dispatchers.IO) {
             try {
+                times.clear()
+                val t0 = System.currentTimeMillis()
+                timesFrom = t0
                 val (src, cs) = downloadWithRetry(c, u)
+                // the checks inside the download step are counted on their own
+                times.add("download", System.currentTimeMillis() - t0 - times.get("categories") - times.get("vod check"))
                 val gzTmp = tmp(gzFile(c, u))
                 val b = build(c, u, src, false, cs, ask, gzTmp, forceAsk)
                 val parsed = b.parsed
@@ -1859,16 +1869,21 @@ object PlaylistStore {
                 downloadDone = true
                 val urls = epgFor(u, parsed.epgUrls)
                 phase = "Kategorien werden sortiert …"
-                val order = fetchOrder(u)
+                val order = times.measure("order") { fetchOrder(u) }
                 phase = "Playlist wird gespeichert …"
-                writeCache(c, u, parsed.items, urls, order, parsed.counts, parsed.bytes, b.hidden)
-                saveTypeCounts(c, u, parsed.items)
-                Catchup.saveParsed(c, u, parsed.catchup)
-                commitGz(c, u, gzTmp)
+                times.measure("save") {
+                    writeCache(c, u, parsed.items, urls, order, parsed.counts, parsed.bytes, b.hidden)
+                    saveTypeCounts(c, u, parsed.items)
+                    Catchup.saveParsed(c, u, parsed.catchup)
+                    commitGz(c, u, gzTmp)
+                }
                 val list = parsed.items
-                if (sig(list) != before || !usedCache || b.hidden != shownHidden) show(c, u, list, urls, order, parsed.counts, parsed.bytes, b.hidden)
-                else { primaryEpg = urls; primaryOrder = order; langCounts = parsed.counts; langBytes = parsed.bytes; restartCatchup(c) }
+                times.measure("show") {
+                    if (sig(list) != before || !usedCache || b.hidden != shownHidden) show(c, u, list, urls, order, parsed.counts, parsed.bytes, b.hidden)
+                    else { primaryEpg = urls; primaryOrder = order; langCounts = parsed.counts; langBytes = parsed.bytes; restartCatchup(c) }
+                }
                 reportLoad(u, parsed, b.hidden)
+                PlaylistDiag.log("timing", times.line(System.currentTimeMillis() - t0))
                 // Renew further shown playlists from the server as well
                 loadExtras(c, network = true)
                 if (save) finishSave(c, u)
@@ -1883,6 +1898,7 @@ object PlaylistStore {
                 val msg = if (e is ParseStop) MSG_TOO_BIG else PlaylistLogic.friendlyError(e)
                 if (e is ParseStop) { askNext = true; tooBig = true }
                 PlaylistDiag.log("load failed", e.javaClass.simpleName)
+                PlaylistDiag.log("timing", times.line(System.currentTimeMillis() - timesFrom) + " (failed)")
                 if (rawChannels.isEmpty() || save) error = msg else refreshError = msg
                 if (save) failPending(c, msg)
                 usedCache
