@@ -2,6 +2,13 @@ Last update: 2026-12-04 (TVMS Player 1.5.30). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-04: step B done (PlaylistStore download part split off, unreleased)
+
+- On the maintainer's OK of the plan: lines 780-1136 of `PlaylistStore.kt` moved into `PlaylistDownload.kt` (`internal object`). A script confirmed every original line is in one of the two files; changed only: visibility (`private` → `internal` for the members the download uses, `internal set` on `phase`/`bytesRead`/`totalBytes`/`downloadDone`), the 4 callers (`PlaylistDownload.downloadWithRetry`) and `PlaylistDownload.apiKey` in `reloadFromScratch`. `xtreamApi` stays in the store. B-038 marker now points to `PlaylistDownload.kt`.
+- Checked: 1016 unit tests, Lint 0, behaviour check 169/0. Emulator (debug, local range server through `adb reverse`): a 7.6 MB M3U added through the portal, server stopped after 3 MB → "Playlist download interrupted (ProtocolException after 3 MB)", the retry resumed with `Range` from byte 3,407,872, 60,000 channels loaded. Then the main list was made active again and the test list removed (one playlist, 657 channels, as before). Not tested: the uploaded-file route (the portal has no upload; code unchanged), the pause during playback (B-038), and the provider API route.
+- Note: on start the debug app resumed the last channel and got HTTP 451 from the provider (existing behaviour, one request).
+- Next: C (read while downloading), plan first.
+
 ## 2026-12-04: step A done (Lint clean-up, release script, unreleased)
 
 - Lint (release) 0 errors: `Header.kt` clock reads the locale from `LocalConfiguration`; `RememberInComposition` (2) and `RestrictedApi` (3) suppressed with a reason. No behaviour change, so no new unit test; clock checked on screen in the emulator.

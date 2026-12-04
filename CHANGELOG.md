@@ -7,6 +7,8 @@
 ### Internal
 - Android Lint (release) reports 0 errors: the clock reads the language through the screen configuration; three false
   positives are suppressed with a reason.
+- The playlist download code moved out of the playlist store into its own file, unchanged (preparation for reading the
+  list while it downloads).
 - `release.ps1`: local Windows release script (prepare, publish, dry run) with the checks of `docs/RELEASE.md`.
 
 ## 1.5.30 (versionCode 47)

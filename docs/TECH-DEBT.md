@@ -120,6 +120,11 @@ Open (needs a decision, not done):
 | OkHttp 4.12 → 5.x, Compose BOM 2026.11, Gradle 9.9 | dependency upgrades need approval |
 | Full reload of all languages of a 443 MB list stops with "memory" in the emulator | the English/Dutch default (1.5.5) avoids it; a streaming parser for the API path would be the real fix |
 
+## Split of PlaylistStore, part 1 (2026-12-04)
+
+`PlaylistStore.kt` 2,111 → 1,755 lines: download, retry and resume, the API fallback and the cut-off checks moved
+unchanged into `PlaylistDownload.kt` (399 lines). Cost: about 17 store members went from `private` to `internal`.
+
 ## Lint clean-up 2026-12-04
 
 Android Lint (release): 0 errors (was 7). `NonObservableLocale` (2, `Header.kt` clock): the locale is now read from
