@@ -2,6 +2,10 @@ Last update: 2026-12-04 (TVMS Player 1.5.29). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-04: load times on the Streamer
+
+- Maintainer (1.5.29, Google TV Streamer, full reload): "Playlist load times: download 180 s, parse 40 s", about 4 minutes in total (line as reported by the maintainer, other steps not given). The download is about three quarters; the extra passes of step 1 are not in the reported line and can save little. Step 1 is on hold; next options: compression of the download, reading while downloading, and checking that daily use (start with the stored list) never waits for this.
+
 ## 2026-12-04: released 1.5.29 (load timings)
 
 - On the maintainer's "go": 1016 unit tests, Lint 7 known errors, APK 1.5.29/46 with digest `14ff5250…3921`, started in the emulator and removed again, notes `docs/release-notes/v1.5.29.md`. Next: maintainer loads the playlist once on the Streamer and sends "Playlist load times" (and "Playlist download interrupted" if present) from the portal's Diagnostics.
