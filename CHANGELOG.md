@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.30 (versionCode 47)
 - Diagnostics: "Playlist download done" says when the provider sent the list compressed ("compressed: gzip"), to see whether a slow download can get faster
 
 ## 1.5.29 (versionCode 46)

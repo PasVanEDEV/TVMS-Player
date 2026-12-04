@@ -1,6 +1,11 @@
-Last update: 2026-12-04 (TVMS Player 1.5.29). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-04 (TVMS Player 1.5.30). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-04: released 1.5.30 (compression in the diagnostics)
+
+- On the maintainer's "go": 1016 unit tests, Lint 7 known errors, APK 1.5.30/47 with digest `14ff5250…3921`, started in the emulator and removed again, notes `docs/release-notes/v1.5.30.md`.
+- Recommended order after this (agreed list, not started): 1) read the Streamer's lines (download done + compression, load times, download interrupted, route get.php or API); 2) fix the end-of-download `ProtocolException` if it happens there; 3) release script and Lint clean-up (ByteOrderMark escapes, reasoned suppressions); 4) split the download part out of `PlaylistStore` (U-4d); 5) read while downloading. Also noted: clear provider errors (451/512), memory guard after parsing, 16 KB alignment of the WireGuard library, Media3/FFmpeg version gap, native review of drafted translations, CI Java 21 vs 25.
 
 ## 2026-12-04: compression of the playlist download (unreleased)
 
