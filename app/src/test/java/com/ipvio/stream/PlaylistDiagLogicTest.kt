@@ -51,6 +51,8 @@ class PlaylistDiagLogicTest {
 
     @Test fun timingStepGoesToDiagnostics() {
         assertEquals("Playlist load times: download 1.0 s, total 1.0 s", PlaylistDiagLogic.diagLine("timing", "download 1.0 s, total 1.0 s"))
+        assertEquals("Playlist download done (443 MB, compressed: gzip)", PlaylistDiagLogic.diagLine("download", "bytes=443000000 sized=false tailCut=false encoding=gzip"))
+        assertEquals("Playlist download done (443 MB)", PlaylistDiagLogic.diagLine("download", "bytes=443000000 sized=true tailCut=false encoding=none"))
         assertEquals("Playlist download interrupted (ProtocolException after 640 MB)", PlaylistDiagLogic.diagLine("download retry", "ProtocolException after 640 MB"))
     }
 }

@@ -2,6 +2,12 @@ Last update: 2026-12-04 (TVMS Player 1.5.29). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-04: compression of the playlist download (unreleased)
+
+- The app already asks for gzip: OkHttp adds `Accept-Encoding: gzip` (no own header in `downloadList`) and unpacks it. Whether the provider uses it was unknown: added `encoding=` to the "download" log and "compressed: gzip" to the Diagnostics line (`PlaylistDiagLogic`).
+- Test with the maintainer's provider from the emulator (maintainer agreed, nothing playing on the Streamer): not possible. The debug app's account loads through the provider's API (remembered `useApi`), the reload ended at once with a PlaylistError, and the provider answered playback with HTTP 451. Probing without a login gives empty error answers ("CDN PROXY SERVICE", chunked), which say nothing about compression. Not retried, to leave the provider alone.
+- Next: read on the Streamer which route it uses (Diagnostics: "Xtream list (get.php) …" or "loaded through the provider's API") and, after a release, whether the download is compressed.
+
 ## 2026-12-04: load times on the Streamer
 
 - Maintainer (1.5.29, Google TV Streamer, full reload): "Playlist load times: download 180 s, parse 40 s", about 4 minutes in total (line as reported by the maintainer, other steps not given). The download is about three quarters; the extra passes of step 1 are not in the reported line and can save little. Step 1 is on hold; next options: compression of the download, reading while downloading, and checking that daily use (start with the stored list) never waits for this.

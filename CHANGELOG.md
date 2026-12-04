@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Diagnostics: "Playlist download done" says when the provider sent the list compressed ("compressed: gzip"), to see whether a slow download can get faster
 
 ## 1.5.29 (versionCode 46)
 - Diagnostics: "Playlist load times" lists the time of each loading step (download, checks, language count, language question, reading, saving), also for a failed load, and "Playlist download interrupted" says why a download started again (error kind and MB received); numbers only, to find out where loading a large playlist spends its time

@@ -811,6 +811,8 @@ object PlaylistStore {
 
     /** true if the size of the last list download was unknown (then [download] checks it for completeness). */
     @Volatile private var lastUnsized = false
+    /** Content-Encoding of the last list download as it came over the network ("gzip", "none"), for the diagnostics. */
+    @Volatile private var lastEncoding = "none"
 
     private fun charsetOf(name: String?): Charset = try { Charset.forName(name ?: "UTF-8") } catch (e: Exception) { Charsets.UTF_8 }
 
@@ -1083,6 +1085,8 @@ object PlaylistStore {
                 }
                 if (total > 0 && part.length() < total) throw IncompleteDownload()
                 lastUnsized = total <= 0
+                // Compression on the wire (OkHttp asks for gzip and unpacks it; the header stays on the network response)
+                lastEncoding = r.networkResponse?.header("Content-Encoding") ?: "none"
             }
         } finally {
             call = null
@@ -1090,7 +1094,7 @@ object PlaylistStore {
         if (part.length() == 0L) throw PlaylistError("Der Server hat keine Daten geliefert.")
         // Without a size the end of a cut-off download looks normal: check the end of the file
         val cut = lastUnsized && LoadLogic.tailLooksCut(tailOf(part))
-        PlaylistDiag.log("download", "bytes=${part.length()} sized=${!lastUnsized} tailCut=$cut")
+        PlaylistDiag.log("download", "bytes=${part.length()} sized=${!lastUnsized} tailCut=$cut encoding=$lastEncoding")
         if (cut) {
             part.delete(); info.delete()   // start from the beginning on the next attempt
             throw IncompleteDownload()

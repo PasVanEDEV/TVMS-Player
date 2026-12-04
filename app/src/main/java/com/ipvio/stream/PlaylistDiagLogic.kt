@@ -9,7 +9,7 @@ object PlaylistDiagLogic {
     /** Line for a [PlaylistDiag.log] step, or null for steps that stay in logcat only. */
     fun diagLine(step: String, msg: String): String? = when (step) {
         "download start" -> "Playlist download started ($msg)"
-        "download", "download(api)" -> "Playlist download done" + (bytes(msg)?.let { " (${it / 1_000_000} MB)" } ?: "")
+        "download", "download(api)" -> "Playlist download done" + (bytes(msg)?.let { " (${it / 1_000_000} MB" + (encoding(msg)?.let { e -> ", compressed: $e" } ?: "") + ")" } ?: "")
         "load failed" -> "Playlist load failed ($msg)"
         // Faster loading, step 0: time per load step, to see which pass over the list costs most
         "timing" -> "Playlist load times: $msg"
@@ -45,6 +45,9 @@ object PlaylistDiagLogic {
 
         private fun sec(v: Long): String = String.format(java.util.Locale.US, "%.1f s", v / 1000.0)
     }
+
+    /** Compression of the download on the wire, null when none (or not logged). */
+    private fun encoding(msg: String): String? = Regex("""encoding=(\S+)""").find(msg)?.groupValues?.get(1)?.takeIf { it != "none" }
 
     private fun bytes(msg: String): Long? = Regex("""bytes=(\d+)""").find(msg)?.groupValues?.get(1)?.toLongOrNull()
 }
