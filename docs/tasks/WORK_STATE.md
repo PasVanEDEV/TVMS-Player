@@ -2,6 +2,12 @@ Last update: 2026-12-04 (TVMS Player 1.5.30). Read `CLAUDE.md` first, then this 
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-04: step A done (Lint clean-up, release script, unreleased)
+
+- Lint (release) 0 errors: `Header.kt` clock reads the locale from `LocalConfiguration`; `RememberInComposition` (2) and `RestrictedApi` (3) suppressed with a reason. No behaviour change, so no new unit test; clock checked on screen in the emulator.
+- `release.ps1`: prepare / `-Publish` / `-DryRun`. Dry run on 1.5.30 passed (1016 tests, Lint 0, APK and digest, emulator start check); its update.json notes equal the live 1.5.30 file. The prepare and publish phases have not run for real yet: the first real use is the next release.
+- Next: B (split the download part out of `PlaylistStore`, U-4d), then C (read while downloading).
+
 ## 2026-12-04: Streamer download measured (1.5.30)
 
 - Maintainer: "Playlist download done (443 MB)" without "compressed", "Playlist load times: download 180 s" (lines as reported). So the provider sends the list uncompressed (the app asks for gzip; it cannot force it) at about 2.5 MB/s (20 Mbit/s). No "download interrupted" line was reported. Compression is not a way to faster loading with this provider. Remaining levers: read while downloading (about 40 s), and only downloading what is shown (Xtream API per category, large change, idea only).

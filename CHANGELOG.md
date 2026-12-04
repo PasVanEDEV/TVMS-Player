@@ -4,6 +4,11 @@
 - README: how to manage a TV in another network through Tailscale (fixed portal code, limits, no open router port)
 - README: user guide for the TV app and the management portal (first start and language question, remote, Live TV and TV guide, movies and series, organising, backup and updates, portal sections, phone remote, own API keys, troubleshooting); the links to "Your own API keys" in the docs work again
 
+### Internal
+- Android Lint (release) reports 0 errors: the clock reads the language through the screen configuration; three false
+  positives are suppressed with a reason.
+- `release.ps1`: local Windows release script (prepare, publish, dry run) with the checks of `docs/RELEASE.md`.
+
 ## 1.5.30 (versionCode 47)
 - Diagnostics: "Playlist download done" says when the provider sent the list compressed ("compressed: gzip"), to see whether a slow download can get faster
 

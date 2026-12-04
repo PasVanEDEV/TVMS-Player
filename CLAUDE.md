@@ -173,8 +173,8 @@ TVMS entries start at B-021).
 
 ## 11. Quality tools
 
-Android Lint (release) is the main check: 7 existing errors are assessed in `docs/TECH-DEBT.md` (no crashes); new
-errors must not slip in. No blanket suppressions, no project-wide auto-formatting without approval.
+Android Lint (release) is the main check: 0 errors since 2026-12-04 (the 7 former ones fixed or suppressed with a
+reason, `docs/TECH-DEBT.md`); new errors must not slip in. No blanket suppressions, no project-wide auto-formatting without approval.
 
 ## 12. CI
 
@@ -227,10 +227,11 @@ Read the code first; do not guess. Ask before risky decisions. When several opti
 - **Release steps** (only after the maintainer said to publish):
   1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`; CHANGELOG: `## Unreleased` → `## X.Y.Z
      (versionCode N)` with a new empty `## Unreleased` above; write `docs/release-notes/vX.Y.Z.md` (section 18).
-  2. `adb forward --remove-all`, then `./gradlew testDebugUnitTest assembleRelease lintRelease`; all tests green, Lint no
-     new errors (7 known), the release APK started in the emulator. `lintRelease` ends with "BUILD FAILED" because of
-     the 7 known errors; that is expected when the report says exactly 7 errors and the tests and the APK finished.
-     Uninstall the release app from the emulator afterwards (section 3).
+  2. `adb forward --remove-all`, then `./gradlew testDebugUnitTest assembleRelease lintRelease`; all tests green, Lint 0
+     errors, the release APK started in the emulator. Uninstall the release app from the emulator afterwards (section 3).
+  On Windows `.elease.ps1 X.Y.Z` does steps 1 (version and CHANGELOG; the notes must exist) to 3 plus the emulator
+  start check and the local commit; `.elease.ps1 X.Y.Z -Publish` does steps 4 to 7. Each phase only after the
+  maintainer's OK; `-DryRun` runs the checks without changing anything.
   3. Check the APK: `aapt2 dump badging` (version) and `apksigner verify --print-certs` (digest from section 12).
   4. Commit, `git push origin main`.
   5. `update.json` next to the APK: `versionCode`, `versionName`, `"apk": "TVMS-Player.apk"`, `sha256` of the APK,

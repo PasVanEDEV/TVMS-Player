@@ -1,5 +1,6 @@
 package com.ipvio.stream
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -634,6 +635,8 @@ private fun GuideRow(
                     val inArchive = past && CatchupLogic.canPlay(cu, e.start, e.end, nowSec)
                     val dw = if (bf) maxOf(w, 200f) else w
                     val frac = if (isNow) ((nowSec - e.start).toFloat() / (e.end - e.start)).coerceIn(0f, 1f) else 0f
+                    // Created once per show and kept in the remembered map (blockReqs), not on every recomposition
+                    @SuppressLint("RememberInComposition")
                     val req = blockReqs.getOrPut(e.start) { FocusRequester() }
                     val blockShape = RoundedCornerShape(DS.RadiusS)
                     Box(

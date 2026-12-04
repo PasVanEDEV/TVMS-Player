@@ -330,9 +330,12 @@ private fun ClockPill() {
         }
     }
     val h24 = when (General.timeFmt) { 1 -> true; 2 -> false; else -> General.sys24 }
-    val fmt = java.text.SimpleDateFormat(if (h24) "HH:mm" else "h:mm a", java.util.Locale.getDefault())
+    // The device locale read through the configuration, so a change of the system language redraws the clock (Lint
+    // NonObservableLocale). Same value as Locale.getDefault(): the app never changes the default locale.
+    val loc = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val fmt = java.text.SimpleDateFormat(if (h24) "HH:mm" else "h:mm a", loc)
     fmt.timeZone = General.zone()
-    val dfmt = java.text.SimpleDateFormat("EEE, d. MMM", java.util.Locale.getDefault())
+    val dfmt = java.text.SimpleDateFormat("EEE, d. MMM", loc)
     dfmt.timeZone = General.zone()
     Column(horizontalAlignment = Alignment.End) {
         Text(fmt.format(java.util.Date(now)), color = Color.White, fontSize = spx(20), fontWeight = FontWeight.SemiBold, maxLines = 1, raw = true)

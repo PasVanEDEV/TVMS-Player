@@ -120,6 +120,14 @@ Open (needs a decision, not done):
 | OkHttp 4.12 → 5.x, Compose BOM 2026.11, Gradle 9.9 | dependency upgrades need approval |
 | Full reload of all languages of a 443 MB list stops with "memory" in the emulator | the English/Dutch default (1.5.5) avoids it; a streaming parser for the API path would be the real fix |
 
+## Lint clean-up 2026-12-04
+
+Android Lint (release): 0 errors (was 7). `NonObservableLocale` (2, `Header.kt` clock): the locale is now read from
+`LocalConfiguration`, so a change of the system language redraws the clock; same value as before. `RememberInComposition`
+(2, `PlayerGuide.kt`, `PlayerPanels.kt`) and `RestrictedApi` (3, `MainActivity.dispatchKeyEvent`): false positives,
+suppressed on the line with a comment that gives the reason. ByteOrderMark had already been fixed (`"﻿"` escapes).
+`release.ps1` stops a release on any Lint error.
+
 ## Review 2026-12-01 (1.5.23)
 
 Android Lint (release): 7 errors, the known ones (`RestrictedApi` ×3, `NonObservableLocale` ×2, `RememberInComposition` ×2;

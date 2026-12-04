@@ -56,6 +56,17 @@ Android refuses the update and every user has to uninstall the app and lose loca
 
 ### Steps
 
+On Windows the script `release.ps1` in the project root runs these steps (Windows PowerShell 5.1):
+
+- `.elease.ps1 X.Y.Z` (after the maintainer's "go"; the release notes must exist): steps 2 to 4, the start check in
+  the emulator (skipped when no emulator runs, or when a release app is already installed there) and the local
+  release commit.
+- `.elease.ps1 X.Y.Z -Publish` (after the OK to push): push, `update.json`, the GitHub release and the checks of
+  step 8. It refuses when the last commit is not the release commit of X.Y.Z.
+- `.elease.ps1 X.Y.Z -DryRun`: the checks on the current version, nothing changed or committed.
+
+The script never prints `keystore.properties` values; signing stays in Gradle.
+
 1. **Emulator first.** Every change is tested in the emulator (AVD `GoogleTV_34`) with remote keys; playback at least
    two minutes, with a show that started minutes ago for archive features. The Google TV Streamer is shared
    production: it gets the update only after the release.
@@ -63,8 +74,7 @@ Android refuses the update and every user has to uninstall the app and lose loca
    to `## X.Y.Z (versionCode N)` with a new empty `## Unreleased` above. Write `docs/release-notes/vX.Y.Z.md` from
    `docs/release-notes/TEMPLATE.md` (the first four bullets are the highlights).
 3. `adb forward --remove-all`, then `gradlew.bat testDebugUnitTest assembleRelease lintRelease`. All tests green;
-   Lint reports the 7 known errors (`TECH-DEBT.md`) and therefore ends with "BUILD FAILED", which is expected as long
-   as there are exactly 7. Install the release APK in the emulator, start it, and uninstall it again.
+   Lint reports 0 errors (since 2026-12-04). Install the release APK in the emulator, start it, and uninstall it again.
 4. Check the APK: `aapt2 dump badging` (version) and `apksigner verify --print-certs` (digest above).
 5. Copy `app/build/outputs/apk/release/app-release.apk` to `TVMS-Player.apk` and to `TVMS-Streamer.apk` (the second
    copy keeps the old Downloader link of the former repository name working). Write `update.json` (section 3).

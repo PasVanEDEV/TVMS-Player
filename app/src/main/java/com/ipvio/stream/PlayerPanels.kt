@@ -1,5 +1,6 @@
 package com.ipvio.stream
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
@@ -211,6 +212,8 @@ fun BoxScope.EpisodesPanel(
                 val ep = r.ep
                 if (ep == null) PColumnHeader(r.header ?: "")
                 else {
+                    // Created once per row and kept in the remembered map (reqs), not on every recomposition
+                    @SuppressLint("RememberInComposition")
                     val req = if (i == focusIdx) focus else reqs.getOrPut(i) { FocusRequester() }
                     if (i == focusIdx) reqs[i] = focus
                     PPanelRow(

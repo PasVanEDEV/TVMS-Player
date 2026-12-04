@@ -1,5 +1,6 @@
 package com.ipvio.stream
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -79,6 +80,8 @@ class MainActivity : ComponentActivity() {
     }
 
     /** T-049a: OK on a sports alert (goal, kick-off) jumps to a channel that shows the game; every other key as usual. */
+    // Lint RestrictedApi is a false positive here: overriding and calling super.dispatchKeyEvent of an Activity is public API
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         AppNav.lastKeyMs = android.os.SystemClock.uptimeMillis()
         val ok = event.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == android.view.KeyEvent.KEYCODE_ENTER

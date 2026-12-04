@@ -22,7 +22,7 @@ Automatic checks:
 | # | Check | Status |
 |---|---|---|
 | T1 | All unit tests pass (`testDebugUnitTest`). 970 `@Test` in 144 files (1 Dec 2026) | exists; runs in `build.yml` and before every release |
-| T2 | Lint without new errors (`lintRelease`; 1 Dec 2026: 7 known errors, see `TECH-DEBT.md`) | runs before every release; ends with "BUILD FAILED" while the 7 known errors remain; baseline file open |
+| T2 | Lint without errors (`lintRelease`; 0 errors since 4 Dec 2026, see `TECH-DEBT.md`) | runs before every release (`release.ps1` stops on any error); baseline file open |
 | T3 | Signed release build and signature check (`apksigner verify`) | in `release.yml` |
 | T4 | `versionName` gives the release tag; an existing tag stops the release | tag check in place; check that `versionCode` increases: open |
 | T5 | Dictionary consistency (`DictConsistencyTest`) | exists; extend when languages are added (pt-BR and zh are in open PRs) |
