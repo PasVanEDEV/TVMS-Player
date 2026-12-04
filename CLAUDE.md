@@ -55,6 +55,17 @@ is used: `C:\Users\Pascal\StudioProjects\TVMS-Player`.
   maintainer took the empty one for a lost playlist). An emulator started with `-qt-hide-window` is invisible unless
   Android Studio shows it in "Running Devices" (setting Tools > Emulator > "Launch in the Running Devices tool window");
   otherwise use the normal window of `dev.ps1`.
+- Download tests without the provider (2026-12-04): serve a synthetic M3U from the scratchpad with a small Python server
+  that supports `Range` and a throttle (2.5 MB/s = the Streamer's provider speed), make it reachable with
+  `adb -s emulator-5554 reverse tcp:8000 tcp:8000` (address `http://127.0.0.1:8000/…` in the app), add it with POST
+  `/send` (`code`, `url`), and read the result from `/api/plstate` and `/api/diag`. Afterwards make the main list
+  active again (`plmain`), remove the test list (`pldel`, never on the only playlist) and run `adb reverse --remove-all`.
+  Keep test lists realistic: the emulator's debug app hides no language, so 640,000 shown titles fill the heap and a
+  reload then stops for memory; 125,000 live channels make the Live TV tab freeze (ANR, `TECH-DEBT.md`). The portal has
+  no upload: `/upload` works only while the phone page is open on the TV.
+- The maintainer may use the same emulator during a test (tabs, dialogs, the language question). Check the state
+  (`/api/pls`, `/api/diag`) before and after a test, and report changes that were not caused by the test commands. On
+  2026-12-04 the main playlist of the debug app disappeared during a test without a removal command from the test.
 - Streamer from Windows: `adb connect 192.168.1.32:5555` stays "unauthorized"; install releases there through the
   in-app update (Settings > About TVMS Player > "Check for updates now").
 - Release on Windows: `sha256sum` in Git Bash prints a leading `\` before the hash of a Windows path; take the hash
@@ -107,7 +118,8 @@ The MacBook setup below still applies when the maintainer works there:
 - **Phone and portal routes**: `/` (portal), `/add` (playlist page), `/api/<action>` (GET and POST), `/r` (phone
   remote), `/send`, `/b/CODE`.
 - **UI strings** (translation keys, section 4).
-- **Player and IPTV core**: `PlayerScreen.kt`, `PlaylistStore.kt`, playlist sources (Xtream, Stalker, M3U), EPG.
+- **Player and IPTV core**: `PlayerScreen.kt`, `PlaylistStore.kt`, `PlaylistDownload.kt`, playlist sources (Xtream,
+  Stalker, M3U), EPG.
 
 ## 6. Approval required before implementation
 
@@ -189,7 +201,7 @@ reason, `docs/TECH-DEBT.md`); new errors must not slip in. No blanket suppressio
 In `docs/` (English), kept in line with the code: `ARCHITECTURE.md`, `DIAGRAMS.md`, `adr/`, `FEATURES.md` (feature
 table, also player, guide and archive), `BEHAVIOUR-REGISTER.md`, `PHONE.md` (phone pages and the management portal),
 `SETTINGS.md`, `SUBTITLES.md`, `GOOGLE_DRIVE.md`, `FAQ.md`, `SECURITY.md`, `TESTING.md`, `TECH-DEBT.md`,
-`REFACTORING-PROGRESS.md` (steps U-1 to U-5; U-3b and U-4a done), `RELEASE.md`, `release-notes/vX.Y.Z.md`, `tasks/`.
+`REFACTORING-PROGRESS.md` (steps U-1 to U-5; U-3b, U-4a and part 1 of U-4d done), `RELEASE.md`, `release-notes/vX.Y.Z.md`, `tasks/`.
 `CHANGELOG.md` and `README.md` at the root. Documentation must describe the actual code.
 
 ## 14. Uncertainty
@@ -216,6 +228,14 @@ Read the code first; do not guess. Ask before risky decisions. When several opti
   - the piece of the minute being recorded answers 403;
   - the playlist can take more than 30 s (own 45 s read timeout).
   Test archive changes with a show that started minutes ago, and play at least two minutes.
+- **Playlist loading:** `PlaylistStore.kt` (state, cache, language question, `loadInner`), download, retry and resume,
+  API fallback and cut-off checks in `PlaylistDownload.kt` (moved unchanged on 2026-12-04; it imports the store members
+  it uses, which are `internal`). Parse during the download (B-054): `FollowInput.kt` (`GrowingFile`, `FollowInput`),
+  rules in `ParseAheadLogic.kt` (off switch `ENABLED`), `ParseAhead` + `takeAhead` in `PlaylistStore.kt`; the
+  downloads report `begin` / `grow` / `done` / `fail`. Measured on the Streamer (1.5.29/1.5.30): 443 MB uncompressed
+  at about 2.5 MB/s, download 180 s, parse 40 s; the provider does not compress (the app asks for gzip).
+  Diagnostics lines for loads come from `PlaylistDiagLogic.diagLine` ("Playlist download done", "Playlist load
+  times", "Playlist parsed during download").
 
 ## 16. Branches and releases
 
