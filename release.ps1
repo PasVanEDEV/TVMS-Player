@@ -89,7 +89,8 @@ if ($Publish) {
     Test-Apk $Version $v.Code
 
     Step 'Push'
-    git push origin main
+    # git prints progress and line-ending warnings on stderr; Invoke-Tool keeps them from stopping the script
+    Invoke-Tool { git push origin main } | ForEach-Object { Write-Host $_ }
     if ($LASTEXITCODE -ne 0) { Fail 'git push' }
 
     Step 'Assets and update.json'
@@ -209,10 +210,10 @@ if ($serial) {
 if ($DryRun) { Write-Host ''; Write-Host 'Dry run finished: nothing changed.' -ForegroundColor Green; exit 0 }
 
 Step 'Commit'
-git add -A
+Invoke-Tool { git add -A } | Out-Null   # LF/CRLF warnings on stderr must not stop the script
 $msgFile = Join-Path $env:TEMP "tvms-release-msg-$Version.txt"
 [IO.File]::WriteAllText($msgFile, "Release $name (versionCode $code)`n`nRelease notes: docs/release-notes/v$name.md`n`n$CoAuthor`n", (New-Object Text.UTF8Encoding $false))
-git commit -q -F $msgFile
+Invoke-Tool { git commit -q -F $msgFile } | ForEach-Object { Write-Host $_ }
 Remove-Item $msgFile
 if ($LASTEXITCODE -ne 0) { Fail 'git commit' }
 Ok (git log -1 --oneline)
