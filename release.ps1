@@ -148,7 +148,7 @@ if ($DryRun) {
     if ($v.Name -eq $Version) { Fail "app\build.gradle.kts is already at $Version" }
     $name = $Version; $code = $v.Code + 1
     Step "Version $($v.Name) ($($v.Code)) -> $name ($code)"
-    $g = Get-Content 'app\build.gradle.kts' -Raw
+    $g = Get-Content 'app\build.gradle.kts' -Raw -Encoding UTF8   # without it PS 5.1 reads ANSI and the write garbles non-ASCII
     $g = $g -replace "versionCode = $($v.Code)", "versionCode = $code" -replace "versionName = `"$([regex]::Escape($v.Name))`"", "versionName = `"$name`""
     [IO.File]::WriteAllText((Resolve-Path 'app\build.gradle.kts'), $g, (New-Object Text.UTF8Encoding $false))
     $c = Get-Content 'CHANGELOG.md' -Raw -Encoding UTF8
