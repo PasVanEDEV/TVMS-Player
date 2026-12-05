@@ -223,7 +223,7 @@ devices. The portal listens on every network connection of the TV, so it is also
 
 Limits:
 - The portal only answers while TVMS Player is open on that TV's screen.
-- Android allows one VPN at a time: do not use the WireGuard VPN of TVMS Player on that TV.
+- Android allows one VPN at a time: while Tailscale is connected, no other VPN app (for example Surfshark) can run on that TV.
 - The portal card on the TV shows the Wi-Fi address, not the Tailscale address.
 - Installing an update and the Trakt sign-in still need the TV itself.
 - Ask the owner of the TV first: Tailscale makes that TV reachable from your devices.
