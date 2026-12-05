@@ -1,6 +1,12 @@
-Last update: 2026-12-05 (TVMS Player 1.5.30). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-05 (TVMS Player 1.5.31). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-05: released 1.5.31 (B, C, Lint, VPN removal)
+
+- Before the release: the maintainer's provider list added again to the emulator's debug app (login read from a file outside the repo; it is now the only list, DE/FR still hidden from the earlier test): 937 channels, 170,567 movies, 30,412 series, load 104.1 s (download 53.8 s, "parsed during download (used)"). BBC America played 2.5 min full screen, 0 playback errors. **The provider login was shown once in the chat by a faulty check command; the maintainer was advised to change the password if the provider allows it.**
+- On the maintainer's "go": 1027 unit tests, Lint 0, APK 1.5.31/48 with digest `14ff5250…3921`, started in the emulator and removed again, notes `docs/release-notes/v1.5.31.md` (highlights 246 characters). `release.ps1` fixes on the way: git calls through `Invoke-Tool` (stderr warnings stopped the script) and `build.gradle.kts` read as UTF-8 (the version bump garbled an en dash). The first push was rejected: GitHub had two README commits (user guide, Tailscale); rebased on them, no force push, and the README line about "the WireGuard VPN of TVMS Player" changed in the release commit. update.json and the APK links of both repositories answer, CI run 47519088501 green.
+- Next: the maintainer installs 1.5.31 on the Streamer ("Check for updates now"). Open small items: guide "Current list" count stale after a list switch, Live TV freeze with very large lists (TECH-DEBT), DNS section English in the Dutch UI.
 
 ## 2026-12-05: built-in WireGuard VPN removed (B-055, unreleased)
 
