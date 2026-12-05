@@ -4,6 +4,11 @@
 - README: how to manage a TV in another network through Tailscale (fixed portal code, limits, no open router port)
 - README: user guide for the TV app and the management portal (first start and language question, remote, Live TV and TV guide, movies and series, organising, backup and updates, portal sections, phone remote, own API keys, troubleshooting); the links to "Your own API keys" in the docs work again
 
+### Removed
+- The built-in WireGuard VPN (Settings > General > VPN, and "WireGuard configuration (VPN)" on the phone page). Use
+  the VPN app of your provider instead (on Google TV, for example, Surfshark). A stored WireGuard configuration is
+  deleted on the first start after the update. The app download is about half the size (12 MB instead of 26 MB).
+
 ### Improved
 - Faster playlist reload: when the languages to load are known, the list is read while it downloads instead of
   afterwards. Only a short step remains after the download (the parse took about 40 s of a 4-minute load on the Google

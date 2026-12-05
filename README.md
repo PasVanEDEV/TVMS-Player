@@ -53,7 +53,7 @@ Requirements: Android 7.0 (API 24) or newer. No account needed.
 
 **Good to know**
 - A message on the TV a week before your subscription ends
-- Backup and restore, Google Drive sync, own DNS and a WireGuard VPN
+- Backup and restore, Google Drive sync, own DNS
 
 ## User guide
 

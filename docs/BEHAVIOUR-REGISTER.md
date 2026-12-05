@@ -521,3 +521,9 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Test steps: reload a playlist with chosen languages: the diagnostics show "Playlist parsed during download (used)" and "parse after download" below a second. Interrupt the connection during the download: "(discarded: second download)", the list still loads completely.
 - Status: logic and reading a growing file tested (`ParseAheadLogicTest`, `FollowInputTest`, including the same result as parsing afterwards). Emulator (debug, local server at 2.5 MB/s, 250,000-entry M3U): used on add and reload (21-22 s total instead of 28.8 s, same download time, same peak Java heap 126-157 MB vs 118-157 MB without); discarded after an interruption and on a stored download; the reader thread ends on cancel. Not tested: the provider's API route, the pause for playback, a real device.
 
+### B-055 No built-in VPN; an old WireGuard configuration is deleted
+
+- Expected: Settings > General has no "VPN" section and the phone page has no "WireGuard configuration (VPN)" section; `POST /vpn` answers 404. The app contains no WireGuard library and no VPN service. On every start the old `ipvio_vpn` preferences (an encrypted WireGuard configuration with a private key, from 1.4.8 to 1.5.30) are deleted. A VPN app of the provider (for example Surfshark) works as before.
+- Marker: `app.deleteSharedPreferences("ipvio_vpn")` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
+- Test steps: put a file `shared_prefs/ipvio_vpn.xml` into the debug app (`run-as`), restart the app: the file is gone. Open `/add` on the phone: no VPN section.
+- Status: emulator (debug, 2026-12-05): `ipvio_vpn.xml` deleted after a restart, `/add` without VPN, `/vpn` 404, release APK without `libwg*.so` and without a VPN service in the manifest. Not seen on screen: Settings > General (the menu froze on the Live TV entry with the 125,000-channel test list, TECH-DEBT). Not tested on a real device.

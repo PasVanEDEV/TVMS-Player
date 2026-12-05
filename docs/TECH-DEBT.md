@@ -71,13 +71,12 @@ Own `prefs(c)` helpers: 47 (was 32). `runCatching`: 388 uses; many swallow error
 | RememberInComposition (2) | `PlayerGuide.kt:604`, `PlayerPanels.kt:214` | `getOrPut` on a remembered map; harmless, could be silenced with a reason |
 | RememberReturnType (1) | `LiveTab.kt:136` | `remember { LiveQuality.init(ctx) }` used as "run once"; works, but not idiomatic |
 | NonObservableLocale (2) | `Header.kt:333, 335` | Clock format does not follow a language change until recomposition; minor |
-| Aligned16KB | `com.wireguard.android:tunnel:1.0.20230706` | `libwg-go.so` is not 16 KB aligned. Devices with 16 KB memory pages (newer Android 15+ hardware) may fail to load the VPN library. Newer tunnel version available (1.0.20260102) |
-| StaticFieldLeak (11) | `AppVpn`, `LiveSync`, `Recorder`, `RemoteHub`, `StalkerMore`, `TlsFallback` | Objects keep a Context; harmless when it is the application context (to verify per file) |
+| StaticFieldLeak (11) | `LiveSync`, `Recorder`, `RemoteHub`, `StalkerMore`, `TlsFallback` | Objects keep a Context; harmless when it is the application context (to verify per file) |
 | SetJavaScriptEnabled (2) | `TrailerDialog.kt:108`, `TrailerPreview.kt:156` | Needed for trailer playback; check that only trusted URLs load |
 | UseKtx (222) | everywhere | Style only |
 
 **Dependencies with newer versions:** Gradle 9.6.0 → 9.9.3, Kotlin Compose plugin 2.2.10 → 2.4.21,
-Compose BOM 2026.09.00 → 2026.11.01, WorkManager 2.10.0 → 2.12.0, WireGuard tunnel → 1.0.20260102, OkHttp 4.12.0 → 5.5.1 (major), org.json.
+Compose BOM 2026.09.00 → 2026.11.01, WorkManager 2.10.0 → 2.12.0, OkHttp 4.12.0 → 5.5.1 (major), org.json.
 Upgrades need approval (CLAUDE.md section 6).
 
 **Fork-specific (this copy):** the in-app updater points to the upstream repository (`AppUpdate.kt:46, 49`) and the
@@ -86,6 +85,7 @@ application ID is the upstream one; a personal release must change both before i
 ## Resolved since the audit
 
 - 2026-11-28: ByteOrderMark lint errors (escape `\uFEFF` instead of the literal character); WireGuard tunnel updated to 1.0.20260102, `libwg*.so` checked: LOAD segments 16 KB aligned.
+- 2026-12-05: WireGuard tunnel library removed with the built-in VPN.
 
 - Documentation drift: `docs/REFACTORING-PROGRESS.md`, `docs/tasks/WORK_STATE.md` and `docs/SECURITY.md` did not exist; added in T-005.
 - `PhoneImportTest` expectation for 10 languages (T-001).

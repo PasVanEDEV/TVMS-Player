@@ -67,6 +67,8 @@ class MainActivity : ComponentActivity() {
         // WorkManager sets up its database on first use: off the main thread, so the first screen is not delayed
         val app = applicationContext
         Thread({ runCatching { Updater.apply(app) } }, "updater-apply").start()
+        // The built-in WireGuard VPN was removed: drop its stored configuration (it held a private key)
+        Thread({ runCatching { app.deleteSharedPreferences("ipvio_vpn") } }, "vpn-cleanup").start()
         CrashLog.install(this)
         // T-070: image cache size and decoder count follow "Device performance" (Automatic: the detected memory, as before)
         DevicePerf.init(this)

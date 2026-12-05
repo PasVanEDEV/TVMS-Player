@@ -1,6 +1,13 @@
-Last update: 2026-12-04 (TVMS Player 1.5.30). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-05 (TVMS Player 1.5.30). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-05: built-in WireGuard VPN removed (B-055, unreleased)
+
+- Maintainer's OK (uses the Surfshark app on the Streamer; Android allows one VPN at a time): `AppVpn.kt`, `VpnLogic.kt`, `VpnSettings.kt`, `VpnLogicTest.kt` deleted; `VpnSection` out of Settings > General; `onVpn`, `POST /vpn` and the phone page section out of `PhoneImport`; dependency `com.wireguard.android:tunnel` and its keep rule removed; `MainActivity` deletes `ipvio_vpn` at start. Dictionary rows for the VPN texts are left in place (unused, UI strings are protected).
+- Checked: 1027 unit tests green, release build, Lint 0 errors, behaviour check 173/0. Release APK 12.0 MB (25.9 MB before), no `libwg*.so`, no VPN service in the manifest. Emulator (debug): a planted `ipvio_vpn.xml` deleted after a restart, `/add` without VPN, `/vpn` 404.
+- Not checked: Settings > General on screen. Moving down the menu past "Live TV" froze the app (ANR, input 5 s) with the 125,000-channel test list, the known TECH-DEBT item; a Google TV setup dialog also appeared once. Playback not tested (the debug app only has the synthetic test list; the maintainer's main list is still gone from the emulator, see below).
+- Next: maintainer's answer about the emulator playlist; then a release (B + C + Lint + VPN removal) after "go".
 
 ## 2026-12-04: step C done (B-054 parse during the download, unreleased)
 
