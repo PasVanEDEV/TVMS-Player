@@ -1,6 +1,11 @@
-Last update: 2026-12-06 (TVMS Player 1.5.31, fixes B-056/B-057 unreleased). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-06 (TVMS Player 1.5.32). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-06: released 1.5.32 (B-056, B-057)
+
+- On the maintainer's "go": `release.ps1 1.5.32` (1035 unit tests, Lint 0, APK 1.5.32/49 with digest `14ff5250…3921`, started in the emulator and removed again, commit 3895b30), then `-Publish`: pushed, update.json (notes 229 characters) and the APK links of both repositories answer, CI run 47637280234 green. Notes `docs/release-notes/v1.5.32.md`.
+- Next: the maintainer installs 1.5.32 on the Streamer ("Check for updates now"). If the app drops out again, read Settings > Diagnostics > Log: "App closed with Back", "App screen closed by the app / by the system", "App opened again …", "Playlist load stopped before the end".
 
 ## 2026-12-06: app "drops out" on the Streamer: second list load on reopen (B-056, B-057, unreleased)
 
