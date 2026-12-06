@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.32 (versionCode 49)
 - Fixed: opening the app again while it was still in memory downloaded and read the whole playlist a second time next
   to the one already loaded. On a large list this filled the memory ("Parse stopped for memory"), the app hung and the
   download used the provider connection during playback. The list in memory is now used; a due refresh waits for
