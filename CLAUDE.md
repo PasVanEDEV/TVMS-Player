@@ -150,7 +150,7 @@ The MacBook setup below still applies when the maintainer works there:
 
 ## 7a. Behaviour register (mandatory)
 
-`docs/BEHAVIOUR-REGISTER.md` lists the user-visible behaviours that must survive code changes (B-001 … B-055; the
+`docs/BEHAVIOUR-REGISTER.md` lists the user-visible behaviours that must survive code changes (B-001 … B-057; the
 TVMS entries start at B-021).
 
 - Every new feature or changed behaviour gets an entry (expected behaviour, code markers, test steps) in the same change.

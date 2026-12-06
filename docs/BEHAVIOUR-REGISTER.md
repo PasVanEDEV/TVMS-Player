@@ -527,3 +527,20 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `app.deleteSharedPreferences("ipvio_vpn")` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
 - Test steps: put a file `shared_prefs/ipvio_vpn.xml` into the debug app (`run-as`), restart the app: the file is gone. Open `/add` on the phone: no VPN section.
 - Status: emulator (debug, 2026-12-05): `ipvio_vpn.xml` deleted after a restart, `/add` without VPN, `/vpn` 404, release APK without `libwg*.so` and without a VPN service in the manifest. Settings > General seen with remote keys after a new test list was loaded: "DNS server" is the last section, Down from it wraps to the top. Not tested on a real device.
+
+### B-056 Opening the app again does not load the list a second time
+
+- Expected: when the app screen is opened again while the app process still holds the active playlist (same address, same language selection), for example after quitting with Back twice, the list in memory is used like the stored list: no second read of the stored file and no download that the refresh plan does not ask for. If the plan is due, the refresh starts after the short start delay as an automatic download ("app start, plan due"), so it waits for playback on a one-connection subscription (B-038). Before, every reopen downloaded and parsed the whole list next to the one in memory, the Java heap filled up ("Parse stopped for memory" with 95-98 % used) and the app hung. Diagnostics > Log: "App opened again: playlist still in memory (N titles), not read or downloaded again", "App closed with Back", "App screen closed by the app" / "by the system" / "rebuilt for a display or setting change", and "Playlist load stopped before the end (after N MB)" when a load ends without a result.
+- Marker: `StartupLogic.listInMemory(true, primaryUrl, u, shownHidden, PlaylistMode.withMode(c, u, LangFilter.hidden))` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Marker: `if (rawChannels.isNotEmpty() && primaryUrl == u) return` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Marker: `Diag.note(PlaylistDiagLogic.CLOSED_BACK)` in `app/src/main/java/com/ipvio/stream/HomeScreen.kt`
+- Marker: `Diag.note(PlaylistDiagLogic.closedLine(isFinishing, isChangingConfigurations))` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
+- Test steps: with a list loaded, press Back until the app quits (the process stays, `adb shell pidof`), open the app again: the log shows "App closed with Back", "App screen closed by the app", "App opened again: …" and no "Playlist download started"; the last channel resumes.
+- Status: logic tested (`AppReopenTest`). Emulator (debug, 2026-12-06, synthetic 590,000-entry list through a local server): quit with Back, same process, reopened: the lines above, no download and no memory stop in the following 50 s. Not tested on a real device.
+
+### B-057 A stream in an unreadable format is not retried endlessly
+
+- Expected: when the player reports that it cannot read the stream's container format (`ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED`), a live channel is tried only 3 more times (other live errors: up to 50, as before), then the next source or the message "The stream is faulty or not supported" appears.
+- Marker: `if (retries < playerMaxRetries(e.errorCode, liveNow) && !isPermanentHttp(status) && !decoder) {` in `app/src/main/java/com/ipvio/stream/PlayerScreen.kt`
+- Test steps: play a live channel whose address answers with data that is not a video stream: 4 lines "Playback: ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED" in about 10 s, then the message.
+- Status: logic tested (`AppReopenTest`). Emulator (debug, 2026-12-06, local server answering every channel with text): 4 errors from 11:05:18 to 11:05:28, then "The stream is faulty or not supported" (shown in Dutch). Not tested on a real device.

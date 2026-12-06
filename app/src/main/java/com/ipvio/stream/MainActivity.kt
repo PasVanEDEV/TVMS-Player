@@ -133,6 +133,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        Diag.note(PlaylistDiagLogic.closedLine(isFinishing, isChangingConfigurations))   // B-056
         ScreenAwake.detach(this)
         super.onDestroy()
     }

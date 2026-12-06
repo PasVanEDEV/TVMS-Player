@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- Fixed: opening the app again while it was still in memory downloaded and read the whole playlist a second time next
+  to the one already loaded. On a large list this filled the memory ("Parse stopped for memory"), the app hung and the
+  download used the provider connection during playback. The list in memory is now used; a due refresh waits for
+  playback as an automatic download (B-056)
+- Diagnostics log: "App closed with Back", "App screen closed by the app / by the system", "App opened again: playlist
+  still in memory" and "Playlist load stopped before the end" (B-056)
+- Fixed: a live channel in a format the player cannot read was retried up to 50 times; now 3 times, then the message
+  "The stream is faulty or not supported" (B-057)
 - README: how to manage a TV in another network through Tailscale (fixed portal code, limits, no open router port)
 - README: user guide for the TV app and the management portal (first start and language question, remote, Live TV and TV guide, movies and series, organising, backup and updates, portal sections, phone remote, own API keys, troubleshooting); the links to "Your own API keys" in the docs work again
 

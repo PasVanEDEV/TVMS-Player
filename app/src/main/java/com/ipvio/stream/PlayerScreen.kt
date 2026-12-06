@@ -798,7 +798,7 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
                 // and keep playing (picture and position stay). Never discard the whole source just because the audio fails.
                 if (decoder && audioFallback()) return
                 val liveNow = cur.live && cur.archive == null
-                if (retries < (if (liveNow) 50 else 3) && !isPermanentHttp(status) && !decoder) {
+                if (retries < playerMaxRetries(e.errorCode, liveNow) && !isPermanentHttp(status) && !decoder) {   // B-057
                     retries++
                     msg = if (liveNow) "Verbindung unterbrochen – neuer Versuch ($retries)" else "Verbindung unterbrochen – neuer Versuch ($retries/3)"
                     // Live: keep trying with a growing pause (at most 15 s), and back to the live picture

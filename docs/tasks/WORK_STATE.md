@@ -1,6 +1,16 @@
-Last update: 2026-12-05 (TVMS Player 1.5.31). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-06 (TVMS Player 1.5.31, fixes B-056/B-057 unreleased). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-06: app "drops out" on the Streamer: second list load on reopen (B-056, B-057, unreleased)
+
+- Maintainer's photos of Diagnostics (1.5.31, Streamer): "Last crash: none", the in-memory log runs from 17:48 to 07:47 (so the process stayed alive), but the app screen was opened again many times; each time "Stream started (live)" + "Playlist download started (started by you …)" and 3-7 s later "Parse stopped for memory" (heap 536 MB, used 458-526 MB, 127,031 titles). No load finished since 17:48 (no "Playlist load times"), "Last memory stop" stayed at 15:13.
+- Cause in the code: on a new activity with the process alive, `loadInner` skipped `fromLocal` because `rawChannels` was not empty, so `usedCache` was false and the whole list was downloaded (443 MB) and parsed again next to the one in memory; `preread` read a further copy. The start load with a plan that is not due is labelled "started by you", so B-038 did not pause it during playback (20:48:28 `ERROR_CODE_TIMEOUT`). Why the screen then closed is not proven (no crash, process alive); suspect: the app hung with a full heap and queued Back presses quit it.
+- Fix (maintainer's OK for 1-4): B-056 list in memory counts as the stored list on a start (`StartupLogic.listInMemory`), `preread` skipped then, Diagnostics lines for closing (Back / by the app / by the system / config change), the reopen and a cancelled load. B-057 `ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED` retried 3 times instead of 50 (`playerMaxRetries`).
+- Checked: 1035 unit tests (8 new, `AppReopenTest`), release build, Lint 0, behaviour check 178/0. Emulator (debug): synthetic 590,000-entry list, quit with Back (same pid), reopened: "App closed with Back", "App screen closed by the app", "App opened again: playlist still in memory (343130 titles) …", no download in 50 s. Junk stream: 4 errors in 10 s, then the message. Main list made active again from the stored list, test list removed, `adb reverse` removed.
+- **Note:** the emulator's debug app has the maintainer's provider list again (1,211 channels). Its WorkManager refresh ("background job, plan due") downloaded the full list from the provider at 10:58-11:00 emulator time; `svc wifi disable` did not block the emulator's network. The guide (EPG) was also fetched after the switch back.
+- Not tested: a real device; the "closed by the system" line.
+- Next: maintainer decides on a release; then read the new log lines on the Streamer after the next "drop out".
 
 ## 2026-12-05: released 1.5.31 (B, C, Lint, VPN removal)
 

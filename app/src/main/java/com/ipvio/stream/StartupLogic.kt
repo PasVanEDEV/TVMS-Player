@@ -25,4 +25,13 @@ object StartupLogic {
      */
     fun refreshDelayMs(shownFromStore: Boolean, userStarted: Boolean): Long =
         if (shownFromStore && !userStarted) REFRESH_DELAY_MS else 0L
+
+    /**
+     * B-056: the app screen was opened again while the process still holds this playlist (same address, same language
+     * selection). The list in memory then counts as the stored list: no second read of the stored file and no download that
+     * the refresh plan does not ask for. Before, such a start downloaded and parsed the whole list a second time next to
+     * the one in memory, the heap filled up ("Parse stopped for memory") and the app hung.
+     */
+    fun listInMemory(itemsInMemory: Boolean, shownUrl: String?, url: String, shownHidden: Set<String>, hidden: Set<String>): Boolean =
+        itemsInMemory && shownUrl == url && shownHidden == hidden
 }

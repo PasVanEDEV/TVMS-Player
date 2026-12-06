@@ -162,6 +162,17 @@ fun speedLabel(s: Float): String = when (s) {
 }
 
 
+/**
+ * B-057: how often a failed playback is tried again before the next source or the error message. Live streams retry up to
+ * 50 times (connection drops are common); a container format the player cannot read stays unreadable, so it gets only 3
+ * tries (before, a live channel in such a format retried every few seconds for minutes).
+ */
+fun playerMaxRetries(code: Int, live: Boolean): Int = when {
+    code == PlaybackErrorCodes.PARSING_CONTAINER_UNSUPPORTED -> 3
+    live -> 50
+    else -> 3
+}
+
 /** Responses where a retry brings nothing (login, subscription or address are wrong). */
 fun isPermanentHttp(status: Int): Boolean = status == 401 || status == 403 || status == 404 || status == 410 || status == 451
 

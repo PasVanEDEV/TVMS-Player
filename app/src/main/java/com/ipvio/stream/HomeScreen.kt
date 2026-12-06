@@ -571,6 +571,7 @@ fun HomeScreen(
     fun exitApp() {
         val act = generateSequence<android.content.Context>(ctx) { (it as? android.content.ContextWrapper)?.baseContext }
             .filterIsInstance<android.app.Activity>().firstOrNull()
+        Diag.note(PlaylistDiagLogic.CLOSED_BACK)   // B-056: tells a quit with Back apart from the app closing by itself
         act?.finishAffinity()
     }
     // T-069b: no Back handling while hidden under a page (the page handles Back)

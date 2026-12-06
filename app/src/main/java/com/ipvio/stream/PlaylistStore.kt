@@ -728,6 +728,8 @@ object PlaylistStore {
         try {
             val u = savedUrl(c)?.let { PlaylistLogic.normalizeUrl(it) } ?: return
             if (pending(c)?.autoResume == true) return   // the add screen continues loading instead
+            // B-056: the app screen was opened again while the process still holds this list: a second copy would only fill the heap
+            if (rawChannels.isNotEmpty() && primaryUrl == u) return
             val hidden = PlaylistMode.withMode(c, u, LangFilter.hidden)
             val head = readHeader(c, u) ?: return
             if (head.hidden != hidden || head.counts.isEmpty()) return
@@ -1564,6 +1566,10 @@ object PlaylistStore {
         if (rawChannels.isEmpty()) {
             val r = withContext(Dispatchers.IO) { fromLocal(c, u, allowGz = skipNetworkWhenCached, ask = ask) }
             usedCache = r == Local.OK
+        } else if (startup && StartupLogic.listInMemory(true, primaryUrl, u, shownHidden, PlaylistMode.withMode(c, u, LangFilter.hidden))) {
+            // B-056: the app screen was opened again while this list is still in memory: use it like the stored list
+            usedCache = true
+            Diag.note("App opened again: playlist still in memory (${primaryItems.size} titles), not read or downloaded again")
         }
         // Take further simultaneously shown playlists straight from the cache (fast start)
         if (usedCache) withContext(Dispatchers.IO) { runCatching { loadExtras(c, network = false) }.onFailure { if (it is CancellationException) throw it } }
@@ -1625,9 +1631,10 @@ object PlaylistStore {
                 true
             } catch (e: CancellationException) {
                 if (save) failPending(c, MSG_CANCEL)
+                PlaylistDiag.log("load cancelled", "after " + bytesRead / 1_000_000 + " MB")   // B-056
                 throw e
             } catch (e: Exception) {
-                if (cancelled()) { if (save) failPending(c, MSG_CANCEL); throw CancellationException("abgebrochen") }
+                if (cancelled()) { if (save) failPending(c, MSG_CANCEL); PlaylistDiag.log("load cancelled", "after " + bytesRead / 1_000_000 + " MB"); throw CancellationException("abgebrochen") }
                 val msg = if (e is ParseStop) MSG_TOO_BIG else PlaylistLogic.friendlyError(e)
                 if (e is ParseStop) { askNext = true; tooBig = true }
                 PlaylistDiag.log("load failed", e.javaClass.simpleName)

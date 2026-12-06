@@ -19,7 +19,22 @@ object PlaylistDiagLogic {
         // B-038: an automatic download waits for, or stopped for, playback on a one-connection subscription
         "download waits" -> "Playlist download waits until playback stops ($msg)"
         "download paused" -> "Playlist download paused for playback, continues afterwards ($msg)"
+        // B-056: a load that ended without a result (cancelled, or its screen was closed)
+        "load cancelled" -> "Playlist load stopped before the end ($msg)"
         else -> null
+    }
+
+    /** B-056: the user quit the app with Back twice on the home screen. */
+    const val CLOSED_BACK = "App closed with Back"
+
+    /**
+     * B-056: the app screen was closed. [finishing] = the app ended it itself (Back, profile switch); otherwise the system
+     * closed it. [configChange] = it is only rebuilt for a display or setting change.
+     */
+    fun closedLine(finishing: Boolean, configChange: Boolean): String = when {
+        configChange -> "App screen rebuilt for a display or setting change"
+        finishing -> "App screen closed by the app"
+        else -> "App screen closed by the system"
     }
 
     fun streamLine(live: Boolean, playlistLoading: Boolean): String =
