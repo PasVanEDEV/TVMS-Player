@@ -2,6 +2,10 @@ Last update: 2026-12-07 (TVMS Player 1.5.35 released).
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-07: T-085 steps 0 and 1
+
+- `method-sizes.sh` (largest methods of the release APK; `release.ps1` warns above 10,000). Settings panels as content of `PlayerPanelHost` (own method): release `PlayerScreen` 13,672 → 11,964, goal (8,000) not reached. Emulator checklist done (archive not testable without the provider). Next: step 2 with the same technique, after approval.
+
 ## 2026-12-07: plan T-085 (PlayerScreen split, TECH-DEBT item 17)
 
 - `docs/tasks/T-085-player-screen-split.md`: release `PlayerScreen` 13,672 code units (dexdump); goal below 8,000 by moving the settings panels, then the video overlays, then effect groups into own composables; measuring script and emulator checklist first. Waiting for approval.

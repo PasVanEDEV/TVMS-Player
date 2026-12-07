@@ -1751,7 +1751,8 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
         }
 
         // ---------------------------------------------------------------- Menus
-        if (panel != Panel.NONE) {
+        // T-085: in its own method (PlayerPanelHost), so PlayerScreen stays below the runtime compiler limit
+        if (panel != Panel.NONE) PlayerPanelHost {
             val back = if (panelParent != Panel.NONE) "Links = zurück" else "Zurück schließt das Menü"
             when (panel) {
                 Panel.TRACKS -> TracksPanel(

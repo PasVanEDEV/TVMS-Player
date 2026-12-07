@@ -186,6 +186,12 @@ Ok "$tests unit tests green, Lint $lintErrors errors"
 
 Step 'APK'
 Test-Apk $name $code
+# T-085: largest app methods (Android leaves methods above ~10,000 code units uncompiled); a warning, not a stop
+if (Test-Path $GitBash) {
+    $sizes = Invoke-Tool { & $GitBash .claude/scripts/method-sizes.sh $Apk.Replace('\', '/') 10000 3 }
+    $sizes | ForEach-Object { Write-Host "  $_" }
+    if (($sizes -join ' ') -match 'above 10000') { Write-Host 'Warning: an app method is above 10,000 code units (T-085)' -ForegroundColor Yellow }
+}
 
 Step 'Start check in the emulator'
 $serial = $null

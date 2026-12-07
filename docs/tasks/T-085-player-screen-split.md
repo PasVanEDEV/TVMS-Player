@@ -1,6 +1,6 @@
 # T-085 Split the `PlayerScreen` composable below the runtime compiler limit
 
-Status: plan, waiting for the maintainer's approval (2026-12-07). Area: player (`PlayerScreen.kt`), protected
+Status: steps 0 and 1 done (2026-12-07); steps 2-4 wait for approval. Area: player (`PlayerScreen.kt`), protected
 (CLAUDE.md section 5): no behaviour change, only moving code. TECH-DEBT item 17.
 
 ## Problem
@@ -38,6 +38,40 @@ What makes it big (structure of the function):
 
 `PlayerScreen` below 8,000 code units in the release build (margin under 10,000), every other method too. No visible
 change; user data, settings and protected names untouched.
+
+## Result of steps 0 and 1 (2026-12-07)
+
+| Release build | `PlayerScreen` | largest other |
+|---|---|---|
+| 1.5.35 | 13,672 | 6,824 (a lambda of `PlayerScreen`) |
+| after step 1 | **11,964** | 6,820 |
+
+- The debug build logged in the emulator (JIT): "Method exceeds compiler instruction limit: 20612 in void
+  com.ipvio.stream.PlayerScreenKt.PlayerScreen(…)". So the limit is real on this ART version (emulator, API 34); the
+  exact threshold stays **unverified** (the release method, 11,964, is still above the usual 10,000).
+- Step 1 was done differently from the plan, with a smaller diff: the panel block stays in `PlayerScreen.kt` unchanged
+  but became the content lambda of `PlayerPanelHost` (`PlayerPanelHost.kt`, a non-inline `BoxScope` function that only
+  calls its content). The lambda is its own method; same tree position, scope, state and focus requesters. All values the
+  panels read are Compose state or immutable values, so the new recomposition boundary cannot show stale values.
+- Goal not reached: 1,708 code units saved. The same technique fits step 2 (overlays) and further blocks of the root
+  `Box`; the remaining size is mostly the 105 `remember` states, 35 effects, the key handlers and the overlays.
+
+### Emulator checklist (debug build, `GoogleTV_34`, remote keys, 2026-12-07)
+
+Test list with public test streams (no provider traffic): two HLS live channels (Mux, Apple), one HLS movie (12 min),
+two short MP4 episodes, served from a local server with `adb reverse`.
+
+| Check | Result |
+|---|---|
+| Live channel 2 minutes | plays, no player error in logcat |
+| Zapping up/down, digit | works (A ↔ B with wrap) |
+| Channel list (Left), TV guide (Right), Back opens the guide (B-034) | works |
+| Settings menu and every sub panel (step, subtitle style, subtitle delay, audio delay, quality, speed, aspect, clock, sleep timer), Left back to the menu, Back closes | works; a choice (speed) is kept |
+| Audio & subtitles panel, subtitle style from there | works |
+| Movie: seek, close, "Resume" | resumes at the saved position |
+| Series: next episode starts by itself, episodes panel, pick an episode | works |
+| Extra picture (dual view) from the menu | second picture shows |
+| Archive panel | **not tested**: the test list has no archive (provider only, one connection) |
 
 ## Plan (each step one commit; measure after each and stop when the goal is reached)
 

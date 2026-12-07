@@ -10,6 +10,7 @@ Run in Android Studio, terminal in the project folder (Windows):
 |---|---|
 | `gradlew.bat testDebugUnitTest` | all unit tests |
 | `gradlew.bat lintDebug` | Android Lint; report `app/build/reports/lint-results-debug.html` |
+| `bash .claude/scripts/method-sizes.sh` | largest app methods of the release APK in dex code units; fails above 10,000 (T-085) |
 
 CI: `build.yml` runs unit tests and a debug build on push to `main` (and `dev`, no longer used) and on pull requests. `release.yml` is manual only; releases are built, tested and published from the maintainer's machine (`RELEASE.md`). `pr-checks.yml` warns when app code changes without test changes (CLAUDE.md section 17). Status of the runs: PENDING (check the Actions tab on GitHub; the audit expected it to be red since 1.1 because of the `PhoneImportTest` expectation, which T-001 fixed, and the `org.json` stub, which T-001b fixed).
 

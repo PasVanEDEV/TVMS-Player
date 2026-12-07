@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Internal: the player's settings panels run in their own method, so the player screen method shrinks (release build:
+  13,672 to 11,964 code units; still above the size Android compiles, T-085). No visible change
+- Tools: `.claude/scripts/method-sizes.sh` lists the largest app methods of the release APK; `release.ps1` prints them and
+  warns above 10,000 code units
 
 ## 1.5.35 (versionCode 52)
 - Fixed: the app could close right after the start while the phone portal was in use ("Reading a state that was created

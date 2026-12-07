@@ -199,7 +199,7 @@ the `PlayerGuide.kt` one moved to line 621), 311 warnings, 21 hints. No finding 
 
 | # | Item | Detail | Planned |
 |---|---|---|---|
-| 17 | `PlayerScreen` too large for the runtime compiler | ART logs "Method exceeds compiler instruction limit: 24330" for the `PlayerScreen` composable (2029 lines): the method is not compiled and runs interpreted, which can make the player UI slower on a weak device. Not measured on the Streamer. 2026-12-07, release 1.5.35 (`dexdump`): 13,672 code units, still above the usual 10,000 threshold | plan: `docs/tasks/T-085-player-screen-split.md` |
+| 17 | `PlayerScreen` too large for the runtime compiler | ART logs "Method exceeds compiler instruction limit: 24330" for the `PlayerScreen` composable (2029 lines): the method is not compiled and runs interpreted, which can make the player UI slower on a weak device. Not measured on the Streamer. 2026-12-07, release 1.5.35 (`dexdump`): 13,672 code units, still above the usual 10,000 threshold; after T-085 step 1: 11,964 | plan: `docs/tasks/T-085-player-screen-split.md` (steps 0-1 done) |
 | 18 | ~~Archive time bar~~ | the player shows the duration the server reports (seen "-26:29:51" and 73 s for a 100-minute show) instead of the guide times | done (B-043) |
 | 19 | ~~End of the recorded part of a running show~~ | the archive of a running show ends where the recording was when it was requested; the player then goes live and skips what was recorded meanwhile | done (B-043) |
 | 20 | ~~Watchdog restarts an archive from the start~~ | correction: `player.prepare()` does nothing while buffering; the 220 s jump came from the `.ts` timestamps. Since B-043 the watchdog asks the archive again at the position (after the first picture) | done (B-043) |
