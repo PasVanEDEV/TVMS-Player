@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.34 (versionCode 51)
 - Fixed: after every playlist reload or refresh, the app kept the previous list in memory next to the new one (the list
   state treated an equal list as unchanged, the TV guide start, cached channel groups and screens held the old titles).
   With a large list, the next reload then stopped for memory. Now only one list stays; measured in the emulator with
