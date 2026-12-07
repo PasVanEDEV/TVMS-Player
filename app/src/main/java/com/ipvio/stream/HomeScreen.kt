@@ -579,7 +579,7 @@ fun HomeScreen(
     val base = GuideHomeLogic.base(General.startTab, AppSettings.menuOrder, AppSettings.menuHidden)
     BackHandler(enabled = !hidden && !inSidebar && all.isNotEmpty()) {
         val now = System.currentTimeMillis()
-        if (tab == base && General.confirmExit && now - lastBack < 2500) exitApp()
+        if (tab == GuideHomeLogic.exitTab(AppSettings.menuOrder, AppSettings.menuHidden) && General.confirmExit && now - lastBack < 2500) exitApp()   // B-058
         // Round 17: Back goes up exactly one level – further down the home screen first up to "Watch now",
         // only from there into the sidebar (like in Movies/Series)
         else if (tab == 0 && states[0].firstVisibleItemIndex > 0) scope.launch {
@@ -612,8 +612,10 @@ fun HomeScreen(
     // B-034: with the TV guide as home screen Back in the menu always opens the guide (also on Live TV)
     val guideHome = GuideHomeLogic.menuBackOpensGuide(General.startTab)
     // B-037: on the base area itself Back exits (the guide was just left to come here)
-    BackHandler(enabled = !hidden && inSidebar && tab != base) { onTab(base); if (guideHome) onTab(MenuLogic.EPG) }
-    BackHandler(enabled = !hidden && inSidebar && tab == base && General.confirmExit) {
+    // B-058: the app exits only on "Start" (exitTab); with the guide as home screen Back on Live TV opens the guide again
+    val exitTab = GuideHomeLogic.exitTab(AppSettings.menuOrder, AppSettings.menuHidden)
+    BackHandler(enabled = !hidden && inSidebar && tab != exitTab) { onTab(base); if (guideHome) onTab(MenuLogic.EPG) }
+    BackHandler(enabled = !hidden && inSidebar && tab == exitTab && General.confirmExit) {
         val now = System.currentTimeMillis()
         if (now - lastBack < 2500) exitApp()
         else { lastBack = now; android.widget.Toast.makeText(ctx, Lang.tr("Noch einmal Zurück drücken zum Beenden"), android.widget.Toast.LENGTH_SHORT).show() }

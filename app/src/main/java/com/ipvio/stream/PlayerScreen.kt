@@ -1738,7 +1738,9 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
 
         if (showGuide) {
             Guide(
-                zapSrc, cur.itemId, guideFocus, onClose = {
+                zapSrc, cur.itemId, guideFocus, onClose = close@{
+                    // B-058: guide as home screen: Back stops at the categories, only Left leaves the guide
+                    if (guideBackStep && GuideHomeLogic.backKeepsGuide(General.startTab, cur.live && cur.archive == null)) return@close
                     showGuide = false
                     // B-034: guide as home screen: Left from the categories leads to the menu on the left (Back stays in the guide)
                     if (!guideBackStep && GuideHomeLogic.guideCloseToMenu(General.startTab, cur.live && cur.archive == null)) toMenu()

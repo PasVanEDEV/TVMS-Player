@@ -23,7 +23,19 @@ object GuideHomeLogic {
     /** B-037: the guide was closed (by Back at the end of its steps or by Left): to the menu (true) or the full picture (false, as before). */
     fun guideCloseToMenu(startTab: Int, live: Boolean): Boolean = active(startTab) && live
 
-    /** Back in the menu on an area other than [base]: open the guide (true) or go to [base] (false). On [base] the app exits. */
+    /**
+     * B-058 (maintainer, 7 Dec 2026): with the guide as home screen, Back never closes the guide on a live channel; it stops
+     * at the guide's categories. The guide is left only with Left (to the menu).
+     */
+    fun backKeepsGuide(startTab: Int, live: Boolean): Boolean = active(startTab) && live
+
+    /**
+     * B-058: the area where Back exits the app: "Start" (or the first visible area when Start is hidden). Without the guide
+     * as home screen this is [base], as before; with it, Back on Live TV below the guide opens the guide instead of exiting.
+     */
+    fun exitTab(order: List<Int>, hidden: List<Int>): Int = MenuLogic.homeTab(order, hidden)
+
+    /** Back in the menu on an area other than [exitTab]: open the guide (true) or go to [base] (false). On [exitTab] the app exits. */
     fun menuBackOpensGuide(startTab: Int): Boolean = active(startTab)
 
     /** B-037: Live TV is switched off in the menu. */

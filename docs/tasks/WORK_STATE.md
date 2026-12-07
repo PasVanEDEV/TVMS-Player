@@ -1,6 +1,15 @@
-Last update: 2026-12-06 (TVMS Player 1.5.32). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-07 (TVMS Player 1.5.32, B-058 unreleased). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-07: Back stays in the TV guide (B-058, unreleased)
+
+- Maintainer (1.5.32 on the Streamer): Back in the TV guide led to the menu with Live TV behind it (B-037 design). Chosen: the guide never closes with Back (stops at its categories), Left leads to the menu; Back in the menu on any area except "Start" opens the guide; the app exits from "Start". `GuideHomeLogic.backKeepsGuide`, `GuideHomeLogic.exitTab`; B-034 and B-037 texts updated.
+- Checked: 1037 unit tests, release build, Lint 0, behaviour check 180/0. Emulator (debug, synthetic list, remote keys): see B-058. One ANR (5.4 s) on Back in the menu right after loading the 590,000-entry test list; not repeated.
+- Emulator test set-up: the debug app's `last_refresh` (`ipvio_general`) was set to now during the test so the start did not download the provider list, and restored afterwards (1796551319098). The provider was still used briefly (last channel BBC America played at the start, EPG). Main list active again, test list removed, forwards removed, server stopped.
+- Maintainer's 1.5.32 log (07:39-07:59): B-038 pause works; parse after download took 170 s with 3 playback timeouts (old list in memory); the 07:56 reload was started by the maintainer and failed for memory twice (load failed ParseStop): a full reload of this list next to the loaded one does not fit (open, needs a plan). 20:52: "App closed with Back" followed by three "App screen closed by the app": three MainActivity instances in one task (proposal: `launchMode="singleTask"`, manifest change, needs approval).
+- Open: the guide hint "Back: to the channel, then the category, then close" still says "close" (UI string, needs a new key in 13 languages).
+- Next: maintainer decides on singleTask, the reload-memory plan, the hint text, and a release.
 
 ## 2026-12-06: released 1.5.32 (B-056, B-057)
 

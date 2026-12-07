@@ -66,4 +66,22 @@ class GuideHomeLogicTest {
         assertEquals(1, GuideHomeLogic.tabAfterLive(0, 1, order, listOf(3)))
         assertEquals(0, GuideHomeLogic.tabAfterLive(0, 3, order, listOf(3)))
     }
+
+    // B-058: Back never closes the guide on a live channel when it is the home screen
+    @Test fun backKeepsGuideOnlyAsHomeScreenOnLive() {
+        assertTrue(GuideHomeLogic.backKeepsGuide(SettingsLogic.START_GUIDE, live = true))
+        assertFalse(GuideHomeLogic.backKeepsGuide(SettingsLogic.START_GUIDE, live = false))
+        assertFalse(GuideHomeLogic.backKeepsGuide(0, live = true))
+    }
+
+    // B-058: the app exits on "Start", not on Live TV below the guide
+    @Test fun exitTabIsStartNotTheGuideBase() {
+        val order = listOf(0, 6, 3, 1, 2, 10, 7, 8, 9, 5)
+        assertEquals(0, GuideHomeLogic.exitTab(order, emptyList()))
+        assertEquals(3, GuideHomeLogic.base(SettingsLogic.START_GUIDE, order, emptyList()))
+        // Start hidden: the first visible area is the exit area
+        assertEquals(GuideHomeLogic.base(0, order, listOf(0)), GuideHomeLogic.exitTab(order, listOf(0)))
+        // Without the guide as home screen the exit area is the base, as before
+        assertEquals(GuideHomeLogic.base(0, order, emptyList()), GuideHomeLogic.exitTab(order, emptyList()))
+    }
 }
