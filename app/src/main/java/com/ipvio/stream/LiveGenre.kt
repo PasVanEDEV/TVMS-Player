@@ -37,7 +37,10 @@ object LiveGenre {
 
     private val last = ArrayList<Pair<List<Item>, LinkedHashMap<String, List<Item>>>>()
 
-    /** T-079: the kept results belong to the previous list (cleared with the screen caches). */
+    /** T-083: the result for exactly this list object if it is already there; never computes (safe on the main thread). */
+    fun cached(live: List<Item>): LinkedHashMap<String, List<Item>>? = synchronized(this) { last.firstOrNull { it.first === live }?.second }
+
+    /** T-082: the kept results belong to the previous list (cleared with the screen caches). */
     fun clear() = synchronized(this) { last.clear() }
 
     private fun compute(live: List<Item>): LinkedHashMap<String, List<Item>> {

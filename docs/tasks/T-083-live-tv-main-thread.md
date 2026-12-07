@@ -1,13 +1,13 @@
 # T-083 Live TV blocks the screen with a large channel list
 
-Status: plan, waiting for the maintainer's approval (2026-12-07). Area: Live TV screen (`LiveTab.kt`, `LiveGenre.kt`,
+Status: steps 1-4 implemented (2026-12-07, approved by the maintainer), tested in the emulator; not released. Area: Live TV screen (`LiveTab.kt`, `LiveGenre.kt`,
 `LiveBundle.kt`), no protected area.
 
 ## Problem
 
 With the synthetic test list (68,405 live channels after the language filter, 343,130 titles) the screen froze for about
 6 s in the emulator (Choreographer "Skipped 349-377 frames"); twice the system closed the app (ANR, "Input dispatching
-timed out"). Seen in 1.5.33 too, so it is older than T-079. It looked like "opening Start", but the measurement shows the
+timed out"). Seen in 1.5.33 too, so it is older than T-082. It looked like "opening Start", but the measurement shows the
 Live TV area being built.
 
 ## Measurement (2026-12-07, emulator, debug build with a temporary main-thread watchdog, not committed)
@@ -49,7 +49,8 @@ is mostly a large-list case there; the ~127,000 titles are mostly movies and ser
   `LiveGenre.split` does). A small category is then bundled at once on the main thread instead of waiting for the
   background bundling of all channels.
 - "All channels" (and any list above a threshold, for example 5,000 channels): bundled in the background; until it is
-  ready the channel column shows the loading row that Live TV already uses, not the unbundled list (no jump of the
+  ready the channel column shows an empty state "Grouping channels …" (new text, `DictLiveBundle.kt`; Live TV had no
+  loading row), not the unbundled list (no jump of the
   focus when the list changes from unbundled to bundled).
 - Tests: the threshold rule in a `*Logic` object; two parallel calls give the same result; the cache still answers
   with the same object.
@@ -68,10 +69,28 @@ is mostly a large-list case there; the ~127,000 titles are mostly movies and ser
   LiveGenre.split"). At most one line per block and a few per hour. This makes such freezes visible on the Streamer
   without a computer. The line contains class and method names only, no addresses or titles.
 
+## Result (2026-12-07)
+
+- Step 1: `LiveGenre.cached` + `produceState` in `LiveTab`.
+- Step 2: `LiveBundleLogic.bundle` locks only the cache (`cached` added); lists of 2,000 channels or more
+  (`LiveLoadLogic.BUNDLE_BACKGROUND_MIN`, lower than the 5,000 in the plan: bundling 2,000 channels already takes tens of
+  milliseconds on a weak box) are bundled in the background with the "Grouping channels …" state.
+- Step 3: `LivePrep` (one live list object per playlist, shared by `MainActivity` and the home data) and the preparation in
+  `MainActivity` (`LaunchedEffect(liveAll)`, 2.5 s delay). The pause during playback was not added: the preparation was
+  never paused before either (only the genre recognition of `LiveGenre` itself).
+- Step 4: `UiWatch` + `UiWatchLogic`. The diagnostics log is kept in memory only, so a block that ends in an Android
+  "not responding" close is not reported.
+- Found by step 4 in the first emulator run: "Screen blocked 7.0 s in SearchCache.clear" at the start of a reload
+  (`freeForReload` from T-082 ran on the main thread: garbage collection and the wait for the search index lock). It now
+  runs on `Dispatchers.Default`.
+- Emulator (synthetic list, 68,405 live channels, "TV guide" as start page): cold start, Live TV at once, a category with
+  remote keys: no "Screen blocked" line. The "Grouping channels …" state was not seen ("All channels" hidden in the test
+  menu). Unit tests: `LiveLoadTest`.
+
 ### Not in this plan
 
 - The first composition at app start (about 1 s on the main thread in the emulator, `AppContent`).
-- Smaller titles in memory (see T-079 "Not in this plan").
+- Smaller titles in memory (see T-082 "Not in this plan").
 
 ## Visible effects
 

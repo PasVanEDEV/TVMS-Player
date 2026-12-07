@@ -8,7 +8,7 @@ import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.structuralEqualityPolicy
 import java.io.File
 
-/** T-079: a reload next to the shown list frees the rebuildable caches first; a stop for memory there keeps the languages. */
+/** T-082: a reload next to the shown list frees the rebuildable caches first; a stop for memory there keeps the languages. */
 class ReloadMemLogicTest {
     @Test fun freesOnlyWhenAListIsShown() {
         assertTrue(ReloadMemLogic.freeBefore(listShown = true))

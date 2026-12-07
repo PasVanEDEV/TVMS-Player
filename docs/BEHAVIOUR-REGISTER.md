@@ -572,6 +572,18 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `class IdentityList<T> private constructor` in `app/src/main/java/com/ipvio/stream/IdentityList.kt`
 - Marker: `lastStart = Triple(urls, liveItems, c.applicationContext)` in `app/src/main/java/com/ipvio/stream/Epg.kt`
 - Marker: `RowStates.renewUnused()` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
-- Marker: `LiveBundleLogic.clear()   // T-079` in `app/src/main/java/com/ipvio/stream/Mem.kt`
+- Marker: `LiveBundleLogic.clear()   // T-082` in `app/src/main/java/com/ipvio/stream/Mem.kt`
 - Test steps: load a large list, open Start, Live TV and Series, reload (Settings or portal `reload`); after the load `adb shell am dumpheap` and count `Item` instances: about one list (not two). The log shows "Reload memory: …".
 - Status: logic tested (`ReloadMemLogicTest`). Emulator (debug, 2026-12-07, synthetic 343,130-title list through a local server, heap 603 MB): reload on Start: 343,130 + 11,592 titles reachable (before: 684,571); reload on the Series categories page: 467,099 (the open categories page keeps its snapshot of the old series until it is left). The loads finished ("Playlist load times …"); a stop for memory was not reproduced. Not tested on a real device.
+
+### B-061 Live TV does not block the screen with a large channel list
+
+- Expected: Live TV opens at once, also right after the start with a very large list. The genre rows of its start page and the quality bundling of all channels are computed in the background (prepared after every list change, also with "TV guide" as start page); genre rows appear when they are ready. A list of 2,000 channels or more with "bundle qualities" on shows "Grouping channels …" until its bundled list is ready (no unbundled list that jumps under the focus). Freeing caches before a reload runs off the main thread. When the screen does not answer for 2 s or more, the diagnostics log gets one line "Screen blocked X s in Class.method" (at most 6 per hour; class and method names only).
+- Marker: `LiveGenre.cached(live) ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { LiveGenre.split(live) }` in `app/src/main/java/com/ipvio/stream/LiveTab.kt`
+- Marker: `val bigBundle = bundleOn && LiveLoadLogic.bundleInBackground(rawList.size)` in `app/src/main/java/com/ipvio/stream/LiveTab.kt`
+- Marker: `fun cached(items: List<Item>): Result? = synchronized(this)` in `app/src/main/java/com/ipvio/stream/LiveBundle.kt`
+- Marker: `LivePrep.prepare(liveAll)` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
+- Marker: `UiWatch.start()` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
+- Marker: `private suspend fun freeForReload(c: Context) = withContext(Dispatchers.Default)` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Test steps: load a list with tens of thousands of live channels, cold start, open Live TV at once and move with the remote keys (categories, a channel list); Settings > Diagnostics shows no "Screen blocked" line. Reload the list from Start: no "Screen blocked … SearchCache.clear".
+- Status: logic tested (`LiveLoadTest`). Emulator (debug, 2026-12-07, synthetic list with 68,405 live channels, "TV guide" as start page): Live TV opened right after the start, a category opened and scrolled with remote keys, no "Screen blocked" line. Before the change in the same build, a reload logged "Screen blocked 7.0 s in SearchCache.clear" (fixed). The "Grouping channels …" state was not seen on screen ("All channels" is hidden in the test menu and the preparation was faster). Not tested on a real device.

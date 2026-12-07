@@ -1,10 +1,18 @@
-Last update: 2026-12-07 (TVMS Player 1.5.33, T-079 steps 0-1 unreleased). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-07 (TVMS Player 1.5.33, T-082 steps 0-1 and T-083 unreleased). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
-## 2026-12-07: reload memory, steps 0 and 1 of T-079 (B-060, unreleased)
+## 2026-12-07: Live TV off the main thread, T-083 steps 1-4 (B-061, unreleased)
 
-- Maintainer approved steps 0 and 1 of `docs/tasks/T-079-reload-memory.md`. Found: every reload or refresh kept the previous list next to the new one (table in T-079); fixed with `IdentityList`, `referentialEqualityPolicy`, cache clearing and current-list reads. Emulator: after a reload on Start 354,722 `Item`s instead of 684,571.
+- Maintainer: "doe stap 1 t/m 4 en hernoem naar T-082". The reload task (first numbered T-079 by mistake) is now T-082 in code comments and docs.
+- T-083: genres (`LiveGenre.cached` + `produceState`) and big-list bundling (`LiveLoadLogic`, "Grouping channels …", `DictLiveBundle.kt`, 13 languages drafted) in the background; `LiveBundleLogic` locks only its cache; preparation moved to `MainActivity` with `LivePrep` (shared live list); watchdog `UiWatch` → "Screen blocked X s in …". The watchdog found `freeForReload` blocking 7 s on the main thread at a reload start: moved to `Dispatchers.Default`.
+- Checked: unit tests (`LiveLoadTest`), release build, Lint, behaviour check (numbers in the commit report). Emulator (debug, synthetic 68,405-channel list, "TV guide" as start page): Live TV right after the cold start, category with remote keys, no "Screen blocked". "Grouping channels …" not seen on screen. Not on a real device.
+- Emulator afterwards: main provider list active from the stored list, test list removed, `last_refresh` restored (1796551319098), server stopped, reverse/forward removed, app stopped. At the cold start the app resumed the last channel (the local test channel, not the provider).
+- Next: maintainer decides on a release (T-082 + T-083 together).
+
+## 2026-12-07: reload memory, steps 0 and 1 of T-082 (B-060, unreleased)
+
+- Maintainer approved steps 0 and 1 of `docs/tasks/T-082-reload-memory.md`. Found: every reload or refresh kept the previous list next to the new one (table in T-082); fixed with `IdentityList`, `referentialEqualityPolicy`, cache clearing and current-list reads. Emulator: after a reload on Start 354,722 `Item`s instead of 684,571.
 - Checked: 1052 unit tests, release build, Lint 0 errors, behaviour check 183/0. Emulator (debug, synthetic 343,130-title list): reloads on Start and on the Series categories page, Live TV, Series browsed. Not on a real device.
 - Seen: first open of Start with this list blocks ~6 s (ANR twice, also in 1.5.33; TECH-DEBT).
 - Next: maintainer decides on a release; then watch "Reload memory" and the reload on the Streamer.

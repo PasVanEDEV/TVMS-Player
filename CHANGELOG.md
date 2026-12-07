@@ -7,6 +7,12 @@
   343,130 titles: 684,571 titles in memory after a reload before, 343,130 plus at most a few category rows after (B-060)
 - A reload that stops for memory while a list is shown keeps that list and no longer asks for the languages again; the
   diagnostics log gets "Reload memory: …" at the start of every reload and "Reload stopped for memory: …" (B-060)
+- Fixed: with a very large list, Live TV could freeze the screen for several seconds right after the start (the genre
+  rows were computed on the screen's own thread when the background preparation had not finished yet). Genre rows and
+  the quality bundling of all channels are now computed in the background, also with "TV guide" as start page; a big
+  list shows "Grouping channels …" until it is ready (B-061)
+- Fixed: freeing memory before a reload could block the screen for seconds (seen in the emulator: 7 s) (B-061)
+- Diagnostics log: "Screen blocked X s in …" when the screen did not answer for 2 s or more (B-061)
 
 ## 1.5.33 (versionCode 50)
 - Changed: with "TV guide" as start page, Back in the guide no longer leaves it (it stops at the categories); Left

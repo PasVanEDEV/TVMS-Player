@@ -124,7 +124,7 @@ private class HomeData(
     val rowMovies: List<Item> = movies, val rowSeries: List<Item> = series
 )
 
-private fun buildHome(all: List<Item>, ipvioWanted: Boolean, trend: Set<String>, noAdult: Boolean = false): HomeData {
+private fun buildHome(all: List<Item>, ipvioWanted: Boolean, trend: Set<String>, noAdult: Boolean = false, full: Boolean = false): HomeData {
     val live = ArrayList<Item>(); val movies0 = ArrayList<Item>(); val series0 = ArrayList<Item>()
     for (i in all) when (i.kind) { Kind.LIVE -> live.add(i); Kind.MOVIE -> movies0.add(i); Kind.SERIES -> series0.add(i) }
     // Show the same movie in several versions (HD, 4K, …) only once; the version is chosen on the detail page (source)
@@ -132,7 +132,7 @@ private fun buildHome(all: List<Item>, ipvioWanted: Boolean, trend: Set<String>,
     val genresOk = MetaRepo.enabled() && Classifier.supported(moviesAll.size + series0.size)
     val ipvio = ipvioWanted && genresOk
     // Provider categories keep everything; private categories (T-028) are left out of "All", genres, rows and Top lists
-    // T-079: the lists and maps are equal only to themselves, so the screens' remember keys let go of a previous list
+    // T-082: the lists and maps are equal only to themselves, so the screens' remember keys let go of a previous list
     val movieP = IdentityMap.of(providerGroups(moviesAll))
     val seriesP = IdentityMap.of(providerGroups(series0))
     val movies = IdentityList.of(PrivateCats.filter(moviesAll))
@@ -144,7 +144,8 @@ private fun buildHome(all: List<Item>, ipvioWanted: Boolean, trend: Set<String>,
     val rowMP = if (rm === movies) movieP else IdentityMap.of(providerGroups(rm))
     val rowSP = if (rs === series) seriesP else IdentityMap.of(providerGroups(rs))
     return HomeData(
-        IdentityList.of(live), movies, series, IdentityMap.of(providerGroups(live)), movieP, seriesP,
+        // T-083: for the full playlist the same live list object as the main screen, so Live TV finds the prepared genres and bundles
+        if (full) LivePrep.liveOf(all) else IdentityList.of(live), movies, series, IdentityMap.of(providerGroups(live)), movieP, seriesP,
         if (ipvio) IdentityMap.of(ipvioGroups(rm)) else rowMP, if (ipvio) IdentityMap.of(ipvioGroups(rs)) else rowSP,
         IdentityList.of(topRated(rm)), IdentityList.of(topRated(rs)), IdentityMap.of(all.associateBy { it.id }), trendItems, genresOk, rm, rs
     )
@@ -211,13 +212,13 @@ private object HomeCache {
     @Synchronized fun last(): HomeData? = data
 
     /**
-     * T-079: let go of the list and its rows when the list changes or memory is low: they belong to the previous list and
+     * T-082: let go of the list and its rows when the list changes or memory is low: they belong to the previous list and
      * held all its movies and series. An open home screen keeps showing its rows until the new ones are computed.
      */
     @Synchronized fun dropList() { all = null; data = null }
 }
 
-/** T-079: called with the other screen caches when the list changes or memory is low. */
+/** T-082: called with the other screen caches when the list changes or memory is low. */
 internal fun releaseHomeList() { HomeCache.dropList(); HomeLookCache.because = null }
 
 private val EMPTY_HOME = HomeData(
@@ -260,7 +261,7 @@ fun HomeScreen(
     var ver by remember { mutableIntStateOf(HomeVer.value.takeIf { it >= 0 } ?: Classifier.version) }
     LaunchedEffect(Unit) { while (true) { delay(45_000); if (ver != Classifier.version) { ver = Classifier.version; HomeVer.value = ver } } }
     var trend by remember { mutableStateOf(HomeVer.trend) }
-    // T-079: the effect captures only the flag, not the list (it outlives list changes, its key stays the same)
+    // T-082: the effect captures only the flag, not the list (it outlives list changes, its key stays the same)
     val hasAll = all.isNotEmpty()
     LaunchedEffect(hasAll) { if (hasAll) { trend = Trending.titles(); HomeVer.trend = trend } }
     val wantIpvio = AppSettings.ipvioFilter
@@ -271,7 +272,7 @@ fun HomeScreen(
     // When inputs change, the previous state stays visible until the new result (produceState keeps the value)
     val dataState = produceState(cached, all, order, wantIpvio, verP, trend, noAdult) {
         value = HomeCache.get(all, order, wantIpvio, verP, trend, noAdult)
-            ?: withContext(Dispatchers.Default) { keepLiveLists(buildHome(all, wantIpvio, trend, noAdult), HomeCache.last()) }.also { HomeCache.put(all, order, wantIpvio, verP, trend, noAdult, it) }
+            ?: withContext(Dispatchers.Default) { keepLiveLists(buildHome(all, wantIpvio, trend, noAdult, full = all === allRaw), HomeCache.last()) }.also { HomeCache.put(all, order, wantIpvio, verP, trend, noAdult, it) }
     }
     // While recomputing: show the previous state, the loading skeleton only the very first time
     val prev = HomeCache.last()
@@ -295,7 +296,7 @@ fun HomeScreen(
     val topM = data.topM
     val topS = data.topS
     val byId = data.byId
-    // T-079: effects keyed on sizes outlive a reload; they read the current map, so they do not keep the old titles
+    // T-082: effects keyed on sizes outlive a reload; they read the current map, so they do not keep the old titles
     val byIdNow by rememberUpdatedState(byId)
     val cardW = AppSettings.cardW
     // Adult titles never show up in the history rows (home, movie/series tab, history page), independent of the parental switch
@@ -310,7 +311,7 @@ fun HomeScreen(
     val favLiveHome = remember(favLive, noAdult) { homeSafe(favLive, noAdult) }
     val rowMovies = data.rowMovies
     val rowSeries = data.rowSeries
-    // T-079: the "Show all" lambdas of the rows read the current lists; Compose keeps lambdas of rows that left the screen
+    // T-082: the "Show all" lambdas of the rows read the current lists; Compose keeps lambdas of rows that left the screen
     val rowMoviesNow by rememberUpdatedState(rowMovies)
     val rowSeriesNow by rememberUpdatedState(rowSeries)
     // Row lists that were built anew inside the rows on every recomposition
@@ -320,16 +321,8 @@ fun HomeScreen(
     val trendItems = data.trendItems
     val trendTop = remember(trendItems) { trendItems.take(10) }
     val wlVod = remember(watchHome) { watchHome.filter { it.kind != Kind.LIVE } }
-    // Live TV opens faster: genres and quality bundling of all channels are prepared in the background (both keep their result)
-    LaunchedEffect(live) {
-        if (live.isEmpty()) return@LaunchedEffect
-        delay(2500)
-        withContext(Dispatchers.Default) {
-            runCatching { LiveGenre.split(live) }
-            if (General.bundleLive) runCatching { LiveBundleLogic.bundle(live) }
-            runCatching { SportWatch.prewarm(live) }
-        }
-    }
+    // Live TV opens faster: genres and quality bundling of all channels are prepared in the background after every list
+    // change (T-083: in MainActivity, LivePrep, so also with the TV guide as start page)
     // "Because you watched X": similar titles (TMDB) of the last 3 started movies/series, matched against the own playlist.
     // The titles of all sources are merged; the row is named after the most recent source that has matches.
     val becauseSrcs = histHome.filter { it.kind != Kind.LIVE }.take(BecauseLogic.SOURCES)
@@ -398,7 +391,7 @@ fun HomeScreen(
         }
     }
     // W-002: chosen in the menu with "straight to the categories" on: open them once the titles of this area are there
-    // T-079: the effects below outlive list changes; they read the current list and action, so they do not keep the
+    // T-082: the effects below outlive list changes; they read the current list and action, so they do not keep the
     // titles of the list they were started with
     val openCatsNow by rememberUpdatedState(openCats)
     val vodBaseNow by rememberUpdatedState(vodBase)
@@ -495,7 +488,7 @@ fun HomeScreen(
         QuickTile("Meine Liste", "${watchList.count { it.kind != Kind.LIVE }} Titel", 8, Color(0xFF134E4A), Color(0xFF082725), Color(0xFF2DD4BF), image = tileImg[MenuLogic.MYLIST]) { onTab(MenuLogic.MYLIST) }
     )
     DisposableEffect(Unit) { onDispose { HomeReturn.returning = true } }
-    DisposableEffect(Unit) { HomeLife.composed++; onDispose { HomeLife.composed-- } }   // T-079
+    DisposableEffect(Unit) { HomeLife.composed++; onDispose { HomeLife.composed-- } }   // T-082
 
     LaunchedEffect(candidates) {
         // Switching between Home / Movies / Series: the big picture of this area is taken over at once instead of

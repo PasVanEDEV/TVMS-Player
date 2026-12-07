@@ -126,15 +126,16 @@ Emulator, synthetic list with 125,000 live channels: an ANR ("Input dispatching 
 `LiveBundleLogic.bundle` (called from `LiveTab`) for the lock held by a background coroutine (`HomeScreen.kt:312`) that
 was still bundling all channels (`baseNameNow`, regex per name). Not related to B-054; with the maintainer's list (657
 live channels) it does not occur. Possible fix: do not wait for the lock on the main thread (show the unbundled list
-until the bundling is done). Planned in `docs/tasks/T-083-live-tv-main-thread.md` (step 2).
+until the bundling is done). **Resolved 2026-12-07 (T-083 step 2, B-061):** the lock guards only the cache; big lists
+are bundled in the background.
 
-## Found 2026-12-07: reload memory (T-079)
+## Found 2026-12-07: reload memory (T-082)
 
-- Opening Start for the first time with 343,130 titles blocks the main thread for about 6 s in the emulator (Choreographer "Skipped 349-377 frames"); the system closed the app twice with an ANR. Same in 1.5.33 without the T-079 changes. Not measured on the Streamer. Cause measured the same day: the Live TV area computes the genre rows (`LiveGenre.split`, regular expressions over 68,405 channels) on the main thread when the background preparation of the home screen has not finished yet; it does not happen when that preparation came first. Plan: `docs/tasks/T-083-live-tv-main-thread.md`.
+- Opening Start for the first time with 343,130 titles blocks the main thread for about 6 s in the emulator (Choreographer "Skipped 349-377 frames"); the system closed the app twice with an ANR. Same in 1.5.33 without the T-082 changes. Not measured on the Streamer. Cause measured the same day: the Live TV area computes the genre rows (`LiveGenre.split`, regular expressions over 68,405 channels) on the main thread when the background preparation of the home screen has not finished yet; it does not happen when that preparation came first. **Resolved 2026-12-07 (T-083, B-061)**: genres and bundles in the background, preparation in `MainActivity`; a watchdog writes "Screen blocked X s in …" to the diagnostics log. It also found `freeForReload` (T-082) blocking 7 s on the main thread at the start of a reload (moved off it).
 - A category page that is open during a reload keeps showing (and holding) its snapshot of the previous list until it is left (seen: about 94,000 titles of the series area).
-- Compose keeps the last layout of a lazy list in its `LazyListState`, also after the list left the screen; that layout holds the item content lambdas and with them the screen's lists. T-079 renews such states after a list change (`RowStates.renewUnused`, the home screen states when no home screen is composed).
+- Compose keeps the last layout of a lazy list in its `LazyListState`, also after the list left the screen; that layout holds the item content lambdas and with them the screen's lists. T-082 renews such states after a list change (`RowStates.renewUnused`, the home screen states when no home screen is composed).
 
-## Measured 2026-12-07 (1.5.33 plus T-079 steps 0-1)
+## Measured 2026-12-07 (1.5.33 plus T-082 steps 0-1)
 
 **Size of the largest files** (lines):
 
@@ -158,9 +159,10 @@ until the bundling is done). Planned in `docs/tasks/T-083-live-tv-main-thread.md
 **Still open from the lists above:** items 1-3, 6-15 of "Other items"; item 17 (`PlayerScreen` above the compiler
 limit); the `PhoneImportTest` port fragility (fails while `adb forward tcp:8765` is active); dependency upgrades.
 
-**Task numbers:** T-079, T-080 and T-081 were used in code comments and dictionary names (`DictT079` profile PIN,
-`DictT080` trailer, `DictT081` phone report) without a task file. `docs/tasks/T-079-reload-memory.md` reuses T-079 for
-another task. Next free number: T-082 (T-083 is the Live TV plan).
+**Task numbers:** T-079, T-080 and T-081 are used in code comments and dictionary names (`DictT079` profile PIN,
+`DictT080` trailer, `DictT081` phone report) without a task file. The reload-memory task first took T-079 by mistake and
+was renamed to T-082 on 2026-12-07 (code comments and `docs/tasks/T-082-reload-memory.md`). T-083 is the Live TV
+task (done); next free number: T-084.
 
 ## Split of PlaylistStore, part 1 (2026-12-04)
 

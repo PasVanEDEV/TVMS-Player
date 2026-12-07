@@ -1,7 +1,7 @@
 package com.ipvio.stream
 
 /**
- * T-079: the shown playlist, equal only to itself. Screens use the list as a key (`remember(all)`, `LaunchedEffect(all)`),
+ * T-082: the shown playlist, equal only to itself. Screens use the list as a key (`remember(all)`, `LaunchedEffect(all)`),
  * and Compose compares keys with equals. A reloaded playlist with the same content was "equal" to the old one, so derived
  * lists, caches and the genre detection kept the old titles in memory next to the new ones. Reads go straight to [base].
  */
@@ -15,7 +15,7 @@ class IdentityList<T> private constructor(private val base: List<T>) : List<T> b
     }
 }
 
-/** T-079: same as [IdentityList] for the grouped lists of the home screen (category name → titles, id → title). */
+/** T-082: same as [IdentityList] for the grouped lists of the home screen (category name → titles, id → title). */
 class IdentityMap<K, V> private constructor(private val base: Map<K, V>) : Map<K, V> by base {
     override fun equals(other: Any?): Boolean = this === other
     override fun hashCode(): Int = System.identityHashCode(this)

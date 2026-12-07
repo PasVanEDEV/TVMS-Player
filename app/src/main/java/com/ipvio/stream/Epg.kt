@@ -113,7 +113,7 @@ object Xmltv {
         val wanted = liveItems.mapNotNull { it.tvgId?.lowercase() }.toHashSet()
         // TVMS (B-027): programmes of the guide channels chosen by hand are kept too
         wanted.addAll(ChannelLinks.guides.values)
-        // T-079: keep only the live channels. The whole list stayed here after a refresh with the same channels (the guide is
+        // T-082: keep only the live channels. The whole list stayed here after a refresh with the same channels (the guide is
         // not started again then), so the previous playlist was kept in memory next to the new one.
         lastStart = Triple(urls, liveItems, c.applicationContext)
         // T-067: channels without tvg-id are matched by name, so a list without IDs can still get the program
@@ -129,7 +129,7 @@ object Xmltv {
             truncated = false
             // Channels with archive (catchup): also keep past shows (at most 7 days, memory)
             val past = HashMap<String, Int>()
-            for (it in liveItems) {   // T-079: archive exists only for live channels (Catchup.of)
+            for (it in liveItems) {   // T-082: archive exists only for live channels (Catchup.of)
                 val id = it.tvgId ?: continue
                 val d = Catchup.of(it)?.days ?: continue
                 val k = id.lowercase()

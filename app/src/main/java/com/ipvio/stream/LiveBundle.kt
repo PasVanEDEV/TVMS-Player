@@ -63,15 +63,22 @@ object LiveBundleLogic {
     // Bundling a big list (all channels) takes noticeable time: results of the last lists are kept (same list object = same result)
     private val cache = ArrayList<Pair<List<Item>, Result>>()
 
-    @Synchronized
+    // T-083: the lock guards only the cache. Before, the whole bundling ran under it, so the main thread waited for the
+    // background bundling of all channels when it only wanted a small category.
     fun bundle(items: List<Item>): Result {
-        cache.firstOrNull { it.first === items }?.let { return it.second }
+        cached(items)?.let { return it }
         val r = bundleNow(items)
-        if (items.size > 300) { cache.add(0, items to r); while (cache.size > 6) cache.removeAt(cache.size - 1) }
+        if (items.size > 300) synchronized(this) {
+            cache.firstOrNull { it.first === items }?.let { return it.second }   // bundled in parallel meanwhile: one result object
+            cache.add(0, items to r); while (cache.size > 6) cache.removeAt(cache.size - 1)
+        }
         return r
     }
 
-    /** T-079: the kept results belong to the previous list; a new list never matches them (cleared with the screen caches). */
+    /** T-083: the kept result for exactly this list object, or null; never bundles (safe on the main thread). */
+    fun cached(items: List<Item>): Result? = synchronized(this) { cache.firstOrNull { it.first === items }?.second }
+
+    /** T-082: the kept results belong to the previous list; a new list never matches them (cleared with the screen caches). */
     @Synchronized
     fun clear() = cache.clear()
 

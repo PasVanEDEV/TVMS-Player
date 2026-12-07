@@ -129,7 +129,11 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
         }
     }
     // Genres (sports, movies, documentary, kids, news, music) – detected by category and channel name
-    val genres = remember(live) { LiveGenre.split(live) }
+    // T-083: never on the main thread (regular expressions over every channel took ~5 s with 68,000 channels): the rows
+    // come from the cache of the background preparation, or appear when this background pass is done
+    val genres: Map<String, List<Item>> by produceState<Map<String, List<Item>>>(LiveGenre.cached(live) ?: emptyMap(), live) {
+        value = LiveGenre.cached(live) ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { LiveGenre.split(live) }
+    }
     val favs = remember(favsAll, srcK) { if (srcK.isEmpty()) favsAll else favsAll.filter { it.src in srcK } }
     CatFavs.init(ctx)
     ChannelLists.init(ctx)
@@ -207,8 +211,17 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
     }
     // Quality variants of one channel as a single row (not in favorites, own lists, recordings or while filling a list)
     val bundleOn = General.bundleLive && sel != FAV_CAT && sel != "REC" && curList == null && addTo == null
-    val bundled = remember(rawList, bundleOn) { if (bundleOn) LiveBundleLogic.bundle(rawList) else null }
-    val list = bundled?.list ?: rawList
+    // T-083: a big list (all channels) is bundled in the background; until then the column waits (no unbundled list that
+    // jumps under the focus when the bundled one arrives). Small lists are bundled at once, without waiting for a lock.
+    val bigBundle = bundleOn && LiveLoadLogic.bundleInBackground(rawList.size)
+    val bundledSmall = remember(rawList, bundleOn, bigBundle) { if (bundleOn && !bigBundle) LiveBundleLogic.bundle(rawList) else null }
+    val bundledBig by produceState<Pair<List<Item>, LiveBundleLogic.Result>?>(null, rawList, bigBundle) {
+        if (!bigBundle) return@produceState
+        value = rawList to (LiveBundleLogic.cached(rawList) ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { LiveBundleLogic.bundle(rawList) })
+    }
+    val bundled = if (bigBundle) bundledBig?.takeIf { it.first === rawList }?.second ?: LiveBundleLogic.cached(rawList) else bundledSmall
+    val bundling = LiveLoadLogic.waitForBundle(bundleOn, rawList.size, bundled != null)
+    val list = if (bundling) emptyList() else bundled?.list ?: rawList
     val variantsOf = bundled?.variants.orEmpty()
     // requestFocus() returns false (no exception) when the row is not composed (scrolled away). Check that result,
     // otherwise runCatching reports success and no retry happens.
@@ -569,7 +582,8 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
                         color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     PillButton("Fertig", light = true) { finishAdd() }
                 }
-                if (list.isEmpty()) EmptyState(
+                if (bundling) EmptyState(AIcon.Live, "Sender werden zusammengefasst …", "Gleiche Sender in mehreren Qualitäten werden zu einer Zeile zusammengefasst. Einen Moment.")   // T-083
+                else if (list.isEmpty()) EmptyState(
                     if (sel == FAV_CAT) AIcon.Heart else AIcon.Live,
                     if (sel == FAV_CAT) "Noch keine Favoriten" else if (sel == "SEARCH") (if (query.isBlank()) "Sender suchen" else "Keine Treffer") else if (curList != null) "Diese Liste ist noch leer" else "Keine Sender",
                     when {

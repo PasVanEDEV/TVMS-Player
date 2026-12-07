@@ -70,7 +70,7 @@ internal object SearchCache {
     private var sug: Pair<List<Item>, WordSuggest>? = null
     @Synchronized fun suggest(all: List<Item>): WordSuggest = sug?.takeIf { it.first === all }?.second ?: WordSuggest(all).also { sug = all to it }
 
-    /** T-079: drop the index before a reload parses (rebuilt for the new list, or when the search opens). */
+    /** T-082: drop the index before a reload parses (rebuilt for the new list, or when the search opens). */
     @Synchronized fun clear() { idx = null; sug = null }
 }
 

@@ -1,4 +1,4 @@
-# T-079 Reloading a large playlist while the old one is loaded
+# T-082 Reloading a large playlist while the old one is loaded
 
 Status: steps 0 and 1 done (2026-12-07, maintainer: "ja, doe stap 0 en 1"), not released; steps 2 and 3 not started. Area: IPTV core (`PlaylistStore.kt`), protected.
 

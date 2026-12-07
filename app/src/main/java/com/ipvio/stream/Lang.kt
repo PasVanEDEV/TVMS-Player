@@ -85,6 +85,13 @@ object Lang {
         I18nCore.loadColumn(I18nCore.CODES.indexOf("pl"), DictGuideBackPl)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("zh"), DictGuideBackZh)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("pt"), DictGuideBackPt)
+        // T-083: Live TV while a big list is grouped by quality
+        I18nCore.load(DictLiveBundle)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("nl"), DictLiveBundleNl)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("ar"), DictLiveBundleAr)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("pl"), DictLiveBundlePl)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("zh"), DictLiveBundleZh)
+        I18nCore.loadColumn(I18nCore.CODES.indexOf("pt"), DictLiveBundlePt)
         I18nCore.load(DictPortalAdd)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("nl"), DictPortalAddNl)
         I18nCore.loadColumn(I18nCore.CODES.indexOf("ar"), DictPortalAddAr)

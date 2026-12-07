@@ -150,7 +150,7 @@ The MacBook setup below still applies when the maintainer works there:
 
 ## 7a. Behaviour register (mandatory)
 
-`docs/BEHAVIOUR-REGISTER.md` lists the user-visible behaviours that must survive code changes (B-001 … B-060; the
+`docs/BEHAVIOUR-REGISTER.md` lists the user-visible behaviours that must survive code changes (B-001 … B-061; the
 TVMS entries start at B-021).
 
 - Every new feature or changed behaviour gets an entry (expected behaviour, code markers, test steps) in the same change.
@@ -249,8 +249,10 @@ Read the code first; do not guess. Ask before risky decisions. When several opti
      (versionCode N)` with a new empty `## Unreleased` above; write `docs/release-notes/vX.Y.Z.md` (section 18).
   2. `adb forward --remove-all`, then `./gradlew testDebugUnitTest assembleRelease lintRelease`; all tests green, Lint 0
      errors, the release APK started in the emulator. Uninstall the release app from the emulator afterwards (section 3).
-  On Windows `.elease.ps1 X.Y.Z` does steps 1 (version and CHANGELOG; the notes must exist) to 3 plus the emulator
-  start check and the local commit; `.elease.ps1 X.Y.Z -Publish` does steps 4 to 7. Each phase only after the
+  On Windows `.
+elease.ps1 X.Y.Z` does steps 1 (version and CHANGELOG; the notes must exist) to 3 plus the emulator
+  start check and the local commit; `.
+elease.ps1 X.Y.Z -Publish` does steps 4 to 7. Each phase only after the
   maintainer's OK; `-DryRun` runs the checks without changing anything.
   3. Check the APK: `aapt2 dump badging` (version) and `apksigner verify --print-certs` (digest from section 12).
   4. Commit, `git push origin main`.
