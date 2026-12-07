@@ -1,6 +1,14 @@
-Last update: 2026-12-07 (TVMS Player 1.5.32, B-058 unreleased). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-07 (TVMS Player 1.5.33). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-07: released 1.5.33 (B-058, B-059)
+
+- Maintainer chose 1 and 2, then a release. (1) Guide hints when Back stays in the guide: `DictGuideBack.kt` (13 languages, drafted), `Guide(backStays = …)`; seen in Dutch in the emulator. (2) `android:launchMode="singleTask"` on MainActivity (B-059): component start plus LEANBACK_LAUNCHER and LAUNCHER intents gave one task with one MainActivity.
+- Emulator test set-up as before: `last_refresh` set to now during the test and restored (1796551319098); the provider was used briefly (last channel BBC America at the start, EPG); app stopped afterwards.
+- `release.ps1 1.5.33`: 1041 unit tests, Lint 0, APK 1.5.33/50 with digest `14ff5250…3921`, started in the emulator and removed; `-Publish`: pushed (b67332e), update.json (notes 193 characters) and APK links of both repositories answer, CI run 47784001693 green. Notes `docs/release-notes/v1.5.33.md`.
+- Open: a full reload of the maintainer's list while the old one is loaded stops for memory (07:56 log, started by the maintainer); needs a plan. Parse after download 170 s with playback timeouts while the old list is in memory.
+- Next: maintainer installs 1.5.33 on the Streamer.
 
 ## 2026-12-07: Back stays in the TV guide (B-058, unreleased)
 
