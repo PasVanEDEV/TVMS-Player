@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 1.5.33 (versionCode 50)
 - Changed: with "TV guide" as start page, Back in the guide no longer leaves it (it stops at the categories); Left
   leads to the menu. Back in the menu on Live TV opens the guide again; the app closes with Back from "Start" (B-058)
 - The guide's hints say "Back: to the channel, then the category. Left: to the menu." when the guide is the start page (B-058)
