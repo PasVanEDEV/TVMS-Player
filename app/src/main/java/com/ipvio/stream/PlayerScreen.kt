@@ -1745,7 +1745,8 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
                     // B-034: guide as home screen: Left from the categories leads to the menu on the left (Back stays in the guide)
                     if (!guideBackStep && GuideHomeLogic.guideCloseToMenu(General.startTab, cur.live && cur.archive == null)) toMenu()
                 }, onArchive = { ch, e -> playArchive(ch, e) },
-                all = liveAll.ifEmpty { zapSrc }, onPickIn = { ch, src -> switchTo(ch, src) }
+                all = liveAll.ifEmpty { zapSrc }, onPickIn = { ch, src -> switchTo(ch, src) },
+                backStays = GuideHomeLogic.backKeepsGuide(General.startTab, cur.live && cur.archive == null)
             ) { switchTo(it, zapSrc) }
         }
 

@@ -120,6 +120,8 @@ fun Guide(
     all: List<Item> = list,
     /** Channel chosen from another category: continue switching with this list. */
     onPickIn: ((Item, List<Item>) -> Unit)? = null,
+    /** B-058: Back stays in the guide (TV guide as start page): the hints name Left as the way out. */
+    backStays: Boolean = false,
     onPick: (Item) -> Unit
 ) {
     val ctx = LocalContext.current
@@ -302,14 +304,14 @@ fun Guide(
                                         Text("Vergangene Sendungen", color = Color.White, fontSize = 15.sp)
                                         SmallPill(if (GuidePrefs.hidePast) "Ausblenden" else "Abdunkeln") { GuidePrefs.hidePast = !GuidePrefs.hidePast; GuidePrefs.save(ctx) }
                                     }
-                                    Text("Zurück: Sendung, Sender, Kategorie, dann schließen", color = Muted, fontSize = 13.sp)
+                                    Text(if (backStays) "Zurück: Sendung, Sender, Kategorie. Links: zum Menü" else "Zurück: Sendung, Sender, Kategorie, dann schließen", color = Muted, fontSize = 13.sp)
                                     Text("Jetzt ${hhmm(nowSec)} · Zeitzone ${epgZone().id} (änderbar unter Einstellungen > Sprache & Region)", color = Muted, fontSize = 13.sp)
                                 }
                             }
                         }
                     }
                 }
-                GuideDetailPanel(infoE, infoItem, nowSec, Modifier.weight(1f).fillMaxWidth().padding(top = 4.dp))
+                GuideDetailPanel(infoE, infoItem, nowSec, backStays, Modifier.weight(1f).fillMaxWidth().padding(top = 4.dp))
             }
             Spacer(Modifier.width(400.dp))
         }
@@ -418,7 +420,7 @@ fun Guide(
             val okText = guideOkAction(infoE, infoItem, nowSec)
             GuideHint("OK", okText)
             if (pastDays > 0) GuideHint(null, "1 Tag", AIcon.Rewind, AIcon.FastForward)
-            GuideHint("Zurück", "Sender, Kategorie, schließen")
+            GuideHint("Zurück", if (backStays) "Sender, Kategorie" else "Sender, Kategorie, schließen")   // B-058
         }
 }
 }
@@ -492,7 +494,7 @@ private fun GuideHint(key: String?, text: String, vararg keys: AIcon) {
  * what OK does (watch / from the archive / remind) and the next shows of the channel.
  */
 @Composable
-private fun GuideDetailPanel(e: EpgEntry?, ch: Item?, nowSec: Long, modifier: Modifier) {
+private fun GuideDetailPanel(e: EpgEntry?, ch: Item?, nowSec: Long, backStays: Boolean, modifier: Modifier) {
     val shape = RoundedCornerShape(DS.RadiusL)
     Row(
         modifier.clip(shape).background(Color(0x0FFFFFFF)).border(1.dp, Color(0x14FFFFFF), shape).padding(horizontal = 18.dp, vertical = 12.dp),
@@ -502,7 +504,7 @@ private fun GuideDetailPanel(e: EpgEntry?, ch: Item?, nowSec: Long, modifier: Mo
             if (e == null || ch == null) {
                 Text("TV-Guide", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                 Text("Wähle eine Sendung mit den Pfeiltasten, OK schaltet auf den Sender.", color = PT.T2, fontSize = 14.sp)
-                Text("Zurück: zum Sender, dann zur Kategorie, dann schließen.", color = Muted, fontSize = 13.sp)
+                Text(if (backStays) "Zurück: zum Sender, dann zur Kategorie. Links: zum Menü." else "Zurück: zum Sender, dann zur Kategorie, dann schließen.", color = Muted, fontSize = 13.sp)
                 return@Column
             }
             val isNow = nowSec >= e.start && nowSec < e.end

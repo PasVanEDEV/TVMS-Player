@@ -3,6 +3,9 @@
 ## Unreleased
 - Changed: with "TV guide" as start page, Back in the guide no longer leaves it (it stops at the categories); Left
   leads to the menu. Back in the menu on Live TV opens the guide again; the app closes with Back from "Start" (B-058)
+- The guide's hints say "Back: to the channel, then the category. Left: to the menu." when the guide is the start page (B-058)
+- Fixed: opening the app from another route (launcher, start at boot, notification) could stack another copy of the app
+  on top of the running one; each copy kept its own screens in memory. The running app now comes to the front (B-059)
 
 ## 1.5.32 (versionCode 49)
 - Fixed: opening the app again while it was still in memory downloaded and read the whole playlist a second time next
