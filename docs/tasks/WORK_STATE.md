@@ -1,6 +1,11 @@
-Last update: 2026-12-07 (TVMS Player 1.5.34 released). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-07 (TVMS Player 1.5.35 released).
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-07: released 1.5.35 (T-084, categories page after a reload)
+
+- On the maintainer's "go": `release.ps1 1.5.35` (1070 unit tests, Lint 0, APK 1.5.35/52 with digest `14ff5250…3921`, commit ee782d5). The script skipped its emulator start check (the emulator had been closed); started by hand afterwards: the release app started cleanly (pid, no crash) and was uninstalled. `-Publish`: pushed, update.json (notes 210 characters) and APK links of both repositories answer, CI run 47847453769 green. Notes `docs/release-notes/v1.5.35.md`.
+- Next: maintainer installs 1.5.35 on the Streamer; watch "Last crash" and "Screen blocked" lines in Diagnostics.
 
 ## 2026-12-07: T-084 steps 0-2 (start crash, unreleased)
 
