@@ -1,9 +1,9 @@
 # Changelog
 
 ## Unreleased
-- Internal: the player's settings panels and the messages and overlays above the video run in their own methods, so the
-  player screen method shrinks below the size Android compiles (release build: 13,672 to 8,827 code units, T-085). No
-  visible change
+- Internal: the player's settings panels, the messages and overlays above the video and three groups of background
+  effects run in their own methods, so the player screen method shrinks below the size Android compiles (release build:
+  13,672 to 6,891 code units, T-085). No visible change
 - Tools: `.claude/scripts/method-sizes.sh` lists the largest app methods of the release APK; `release.ps1` prints them and
   warns above 10,000 code units
 

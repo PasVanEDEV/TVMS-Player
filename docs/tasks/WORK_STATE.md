@@ -2,6 +2,10 @@ Last update: 2026-12-07 (TVMS Player 1.5.35 released).
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-07: T-085 step 3
+
+- Three effect groups as content of `PlayerEffects`: release `PlayerScreen` 6,891 (goal below 8,000 reached; T-085 done, step 4 not needed). Emulator check of the moved effects done. Next: a release after the maintainer's go (with the Streamer then telling whether the player feels smoother).
+
 ## 2026-12-07: T-085 step 2
 
 - Messages and overlays as content of `PlayerOverlayHost`: release `PlayerScreen` 8,827 (below 10,000; goal 8,000 not reached). Emulator overlay check done. Next: decide on step 3 (effect groups) or stop here; then a release after the maintainer's go.

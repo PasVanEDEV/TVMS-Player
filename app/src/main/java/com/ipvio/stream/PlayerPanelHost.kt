@@ -27,3 +27,13 @@ internal fun BoxScope.PlayerPanelHost(content: @Composable BoxScope.() -> Unit) 
 internal fun BoxScope.PlayerOverlayHost(content: @Composable BoxScope.() -> Unit) {
     content()
 }
+
+/**
+ * T-085 step 3: hosts groups of effects of [PlayerScreen] (`LaunchedEffect` / `DisposableEffect` without UI). The groups
+ * stay unchanged and in the same order; as content of a non-inline function they compile to their own methods. They sit
+ * at the same place in the composition, so they start and end at the same moments as before.
+ */
+@Composable
+internal fun PlayerEffects(content: @Composable () -> Unit) {
+    content()
+}

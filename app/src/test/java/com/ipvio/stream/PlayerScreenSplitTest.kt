@@ -34,11 +34,24 @@ class PlayerScreenSplitTest {
         assertTrue(s.indexOf("} // PlayerOverlayHost") in host..bar)
     }
 
+    @Test fun effectGroupsAreHostedOutsideThePlayerScreenMethod() {
+        val s = src("PlayerScreen.kt")
+        // The root Box of the UI tree (first one indented by four spaces)
+        val ui = Regex("""(?m)^    Box\(""").find(s)!!.range.first
+        val hosts = Regex("""(?m)^    PlayerEffects \{""").findAll(s).map { it.range.first }.toList()
+        assertTrue("three effect groups before the UI tree", hosts.size == 3 && hosts.all { it < ui })
+        assertTrue(Regex("""(?m)^    \} // PlayerEffects""").findAll(s).count() == 3)
+        // First and last effect of the groups
+        assertTrue(s.indexOf("LaunchedEffect(cur) { RemoteHub.nowTitle") > hosts[0])
+        assertTrue(s.indexOf("LaunchedEffect(miniTick)") in hosts[2]..ui)
+    }
+
     @Test fun panelHostIsNotInline() {
         // An inline host would compile its content back into PlayerScreen, which is what the split avoids
         val h = src("PlayerPanelHost.kt")
         assertTrue(h.contains("fun BoxScope.PlayerPanelHost(content: @Composable BoxScope.() -> Unit)"))
         assertTrue(h.contains("fun BoxScope.PlayerOverlayHost(content: @Composable BoxScope.() -> Unit)"))
-        assertFalse(Regex("""inline\s+fun\s+BoxScope\.Player\w+Host""").containsMatchIn(h))
+        assertTrue(h.contains("fun PlayerEffects(content: @Composable () -> Unit)"))
+        assertFalse(Regex("""inline\s+fun\s+(BoxScope\.)?Player\w+""").containsMatchIn(h))
     }
 }

@@ -729,6 +729,8 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
     val stallResume by rememberUpdatedState<(Long) -> Unit> { at -> resumeArchive(at) }
 
     // Phone search shows what is playing now (also after switching / next episode)
+    // T-085: effects in their own method (PlayerEffects), unchanged; keeps PlayerScreen smaller
+    PlayerEffects {
     LaunchedEffect(cur) { RemoteHub.nowTitle = cur.title; RemoteHub.nowLive = cur.live }
     DisposableEffect(Unit) {
         // If the player hangs in buffering for a long time (dead connection without an error): reconnect up to twice
@@ -933,8 +935,11 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
         val ok = cm != null && runCatching { cm.registerDefaultNetworkCallback(cb) }.isSuccess
         onDispose { if (ok) runCatching { cm?.unregisterNetworkCallback(cb) } }
     }
+    } // PlayerEffects
     // Keeping awake not possible: notice instead of silent failure
     var awakeWarn by remember { mutableStateOf(false) }
+    // T-085: effects in their own method (PlayerEffects), unchanged; keeps PlayerScreen smaller
+    PlayerEffects {
     LaunchedEffect(ScreenAwake.unavailable) {
         if (ScreenAwake.unavailable) { awakeWarn = true; delay(8000); awakeWarn = false }
     }
@@ -1001,6 +1006,7 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
         // Credits start: go straight to the next episode (only if the credits time is known)
         if (s != null && AppSettings.autoSkipOutro && s.label.startsWith("Abspann") && hasNext && !nextDismissed && player.isPlaying) playEpisode(epList[epIdx + 1])
     }
+    } // PlayerEffects
     // Skip button: visible for 10 s, then hidden. If the control bar is opened in that time (or afterwards while the section runs)
     // it appears again.
     var segVisible by remember { mutableStateOf(false) }
@@ -1019,6 +1025,8 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
     // Episode title (TMDB, otherwise name from the playlist) for the overlay and control bar
     var epName by remember(cur.itemId, cur.season, cur.episode) { mutableStateOf<String?>(null) }
     var epBanner by remember { mutableStateOf(false) }
+    // T-085: effects in their own method (PlayerEffects), unchanged; keeps PlayerScreen smaller
+    PlayerEffects {
     LaunchedEffect(cur.itemId, cur.season, cur.episode) {
         if (cur.live || (cur.season <= 0 && cur.episode <= 0)) return@LaunchedEffect
         epBanner = false
@@ -1114,6 +1122,7 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
     LaunchedEffect(info) { if (info != null) { delay(6000); info = null } }
     LaunchedEffect(bannerTick) { if (bannerTick > 0 && !controls) { banner = true; delay(4000); banner = false } }
     LaunchedEffect(miniTick) { if (miniTick > 0) { delay(1800); miniBar = false } }
+    } // PlayerEffects
 
     Box(
         Modifier.fillMaxSize().background(Color.Black)

@@ -1,6 +1,6 @@
 # T-085 Split the `PlayerScreen` composable below the runtime compiler limit
 
-Status: steps 0-2 done (2026-12-07); `PlayerScreen` is below 10,000, the 8,000 goal is not reached; steps 3-4 wait for approval. Area: player (`PlayerScreen.kt`), protected
+Status: steps 0-3 done (2026-12-07); goal reached (6,891 code units). Step 4 is not needed. Area: player (`PlayerScreen.kt`), protected
 (CLAUDE.md section 5): no behaviour change, only moving code. TECH-DEBT item 17.
 
 ## Problem
@@ -45,7 +45,8 @@ change; user data, settings and protected names untouched.
 |---|---|---|
 | 1.5.35 | 13,672 | 6,824 (a lambda of `PlayerScreen`) |
 | after step 1 | 11,964 | 6,820 |
-| after step 2 | **8,827** | 6,798 |
+| after step 2 | 8,827 | 6,798 |
+| after step 3 | **6,891** | 6,818 |
 
 - The debug build logged in the emulator (JIT): "Method exceeds compiler instruction limit: 20612 in void
   com.ipvio.stream.PlayerScreenKt.PlayerScreen(…)". So the limit is real on this ART version (emulator, API 34); the
@@ -88,6 +89,23 @@ two short MP4 episodes, served from a local server with `adb reverse`.
   episode" pill with the automatic next episode, spinner and the error message "Connection lost – retrying (1/3)"
   (test server stopped).
 - Not tested: the archive, the Boomer overlay, the "screen cannot stay awake" warning.
+
+## Result of step 3 (2026-12-07)
+
+- Three unchanged groups of effects are the content of `PlayerEffects` (non-inline, no UI):
+  1. from "Phone search shows what is playing now" to the network callback (player listener with errors, buffering and
+     end of a title; lifecycle observer; network callback),
+  2. from the "screen cannot stay awake" effect to the outro auto skip,
+  3. from the episode title effect to the end of the effects before the UI tree (control bar hiding, sleep timer, track
+     preferences, tunneling, timers of notice, digits, flash, info, banner and mini timeline).
+  Declarations between the groups stay in `PlayerScreen`; no group declares a value used outside it. The groups keep
+  their place in the composition, so effects start, restart and end at the same moments and in the same order.
+- Release `PlayerScreen`: 6,891 code units (goal below 8,000 reached).
+- Emulator (debug build, test list as before): controls hide by themselves, channel banner disappears after 4 s, a
+  digit switches the channel after the delay, the end of an episode starts the next one (player listener), Home pauses
+  a movie and the return plays on from the same position (lifecycle observer, 01:04 before, 01:10 right after the return,
+  the difference being the measuring delay), plus the overlay and panel checks of steps 1-2 still pass.
+- Not tested: the sleep timer firing (shortest choice 15 min), network loss and return, the archive.
 
 ## Plan (each step one commit; measure after each and stop when the goal is reached)
 
