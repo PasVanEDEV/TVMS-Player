@@ -2,6 +2,11 @@ Last update: 2026-12-07 (TVMS Player 1.5.34 released). Read `CLAUDE.md` first, t
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-07: T-084 steps 0-2 (start crash, unreleased)
+
+- Maintainer: "doe stap 0 t/m 2". Emulator measurement named the thread: the portal request thread created `IgnoredGroups` and three other filter objects during the start. Fix: `StartStates.touch()` at the start of `onCreate`; `StartStatesTest` (mechanism + list + order). Details in `docs/tasks/T-084-start-state-race.md`.
+- Emulator: the debug app's synthetic test list is active again during this test (removed afterwards, see below). At the first start of this session (main list active) the guide preview played the provider channel BBC America for about 1.5 min until the app was stopped.
+
 ## 2026-12-07: plan T-084 (start crash, TECH-DEBT item 25)
 
 - Maintainer asked for a plan. `docs/tasks/T-084-start-state-race.md`: mechanism (state object created on a background thread after a composition snapshot), 22 candidate objects, fix = create them on the main thread at the start of `onCreate` (`StartStates.touch()`), with a JVM test of the mechanism and a source test for the list. Waiting for approval.

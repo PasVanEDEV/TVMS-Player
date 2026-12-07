@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Fixed: the app could close right after the start while the phone portal was in use ("Reading a state that was created
+  after the snapshot was taken"); seen once in the emulator
 - Fixed: a Movies or Series categories page that was open during a playlist reload kept the previous list in memory
   until it was left. It now opens again with the new list and keeps the selected category (B-060)
 

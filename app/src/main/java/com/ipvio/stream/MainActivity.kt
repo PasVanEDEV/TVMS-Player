@@ -37,6 +37,7 @@ import coil.Coil
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        StartStates.touch()   // T-084: before any background thread and the first composition
         UiWatch.start()   // T-083: "Screen blocked … s in …" in the diagnostics log
         // Load settings early so colors and size are right in the very first frame.
         Profiles.init(this)

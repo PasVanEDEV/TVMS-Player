@@ -1,6 +1,6 @@
 # T-084 Crash at app start: a state object created on a background thread
 
-Status: plan, waiting for the maintainer's approval (2026-12-07). Area: app start (`MainActivity.onCreate`); it reads
+Status: steps 0-2 implemented (2026-12-07, approved by the maintainer), tested in the emulator; not released. Area: app start (`MainActivity.onCreate`); it reads
 state of the playlist core (`PlaylistStore`) but does not change it. TECH-DEBT item 25.
 
 ## Problem
@@ -74,6 +74,25 @@ Inventory (2026-12-07): 58 objects hold Compose state; 22 of them are used in th
   only the playlist and portal paths that can run during the start are covered. If "Last crash" shows the same exception
   with another object, that object goes into the list.
 - Changing `PlaylistStore` (protected area): not needed.
+
+## Result (2026-12-07)
+
+- Step 0, unit test (`StartStatesTest`): a state created on another thread after a snapshot was taken throws exactly
+  this exception when read in the snapshot; a state created before the snapshot reads fine.
+- Step 0, emulator (debug, synthetic list active so no provider channel was resumed; temporary log in the `init` of
+  six objects, removed again): 6 cold starts without portal requests: `PlaylistStore` created on `list-preread`, the
+  filter objects on the main thread. 8 cold starts with `pls` requests every 0.3 s: `DeadLinks`, `IgnoredGroups`,
+  `ChannelNames`, `ChannelLinks` created on the portal request thread (`Thread-3`). No crash in these 14 starts (the
+  window is short). So the 15:12 crash was the portal request thread.
+- Step 1: `StartStates.touch()` names the 22 objects; first line of `onCreate` after `super`. None of their
+  initializers reads settings or files (checked: a few create coroutine scopes or an executor, no threads).
+- Step 2: `StartStatesTest` checks the list against the source (fails with "missing in StartStates … [Xmltv]" when one
+  is left out, tried) and the order in `onCreate`.
+- Emulator after the fix: 4 cold starts (3 with portal requests): all six logged objects created on `main`, no crash.
+  The six objects were created within about 50 ms on the main thread (debug build, emulator); that work ran on the
+  main thread shortly afterwards before too (the main screen reads `PlaylistStore.channels` first), only
+  `PlaylistStore`'s own setup moved from the preread thread.
+- Seen in passing: "Screen blocked 2.0 s in I18nCore.applyColumns" at one cold start (TECH-DEBT item 29).
 
 ## Visible effects
 
