@@ -38,7 +38,7 @@ Planned split order (P5, each with tests and approval): `SettingsHub`, `LiveTab`
 | 12 | Media3 and FFmpeg decoder versions differ | 1.11.1 vs `1.9.0+1`, not tested on a device | later |
 | 13 | Unused BuildConfig fields | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (`app/build.gradle.kts:46-47`). Kept for 1.4 | none |
 | 14 | Lint check disabled | `UnsafeOptInUsageError` is off globally (`app/build.gradle.kts:85-87`) | later |
-| 15 | CI | actions pinned to `@v4`, not SHAs; Java 21 in CI vs toolchain 25; run status unknown (`build.yml:13-25`, `gradle-daemon-jvm.properties`) | later (approval needed) |
+| 15 | CI | actions pinned to major tags (`@v6`, `@v7` since 2026-12), not SHAs; Java 21 in CI vs toolchain 25 (`build.yml:13-28`, `gradle-daemon-jvm.properties`); the run is green after each push | later (approval needed) |
 | 16 | Lint findings | 9 errors (3 ByteOrderMark in `ListImport.kt:19, 38` and `XtreamLogic.kt:183`), 203 warnings, 10 hints (baseline 2026-11-11) | after baseline |
 
 ## Measured 2026-11-28 (local build: JDK 25, AGP 9.4.1, Google TV emulator API 34)
@@ -79,8 +79,8 @@ Own `prefs(c)` helpers: 47 (was 32). `runCatching`: 388 uses; many swallow error
 Compose BOM 2026.09.00 → 2026.11.01, WorkManager 2.10.0 → 2.12.0, OkHttp 4.12.0 → 5.5.1 (major), org.json.
 Upgrades need approval (CLAUDE.md section 6).
 
-**Fork-specific (this copy):** the in-app updater points to the upstream repository (`AppUpdate.kt:46, 49`) and the
-application ID is the upstream one; a personal release must change both before it is installed next to or instead of the official app.
+**Fork-specific (this copy):** ~~the in-app updater points to the upstream repository~~ resolved: `AppUpdate.kt:46, 49`
+point to `PasVanEDEV/TVMS-Player` and the application ID is `com.pasvanedev.tvmsstreamer` (checked 2026-12-07).
 
 ## Resolved since the audit
 
@@ -126,13 +126,41 @@ Emulator, synthetic list with 125,000 live channels: an ANR ("Input dispatching 
 `LiveBundleLogic.bundle` (called from `LiveTab`) for the lock held by a background coroutine (`HomeScreen.kt:312`) that
 was still bundling all channels (`baseNameNow`, regex per name). Not related to B-054; with the maintainer's list (657
 live channels) it does not occur. Possible fix: do not wait for the lock on the main thread (show the unbundled list
-until the bundling is done). Not planned yet.
+until the bundling is done). Planned in `docs/tasks/T-083-live-tv-main-thread.md` (step 2).
 
 ## Found 2026-12-07: reload memory (T-079)
 
-- Opening Start for the first time with 343,130 titles blocks the main thread for about 6 s in the emulator (Choreographer "Skipped 349-377 frames"); the system closed the app twice with an ANR. Same in 1.5.33 without the T-079 changes. Not measured on the Streamer.
+- Opening Start for the first time with 343,130 titles blocks the main thread for about 6 s in the emulator (Choreographer "Skipped 349-377 frames"); the system closed the app twice with an ANR. Same in 1.5.33 without the T-079 changes. Not measured on the Streamer. Cause measured the same day: the Live TV area computes the genre rows (`LiveGenre.split`, regular expressions over 68,405 channels) on the main thread when the background preparation of the home screen has not finished yet; it does not happen when that preparation came first. Plan: `docs/tasks/T-083-live-tv-main-thread.md`.
 - A category page that is open during a reload keeps showing (and holding) its snapshot of the previous list until it is left (seen: about 94,000 titles of the series area).
 - Compose keeps the last layout of a lazy list in its `LazyListState`, also after the list left the screen; that layout holds the item content lambdas and with them the screen's lists. T-079 renews such states after a list change (`RowStates.renewUnused`, the home screen states when no home screen is composed).
+
+## Measured 2026-12-07 (1.5.33 plus T-079 steps 0-1)
+
+**Size of the largest files** (lines):
+
+| File | 2026-11-28 | 2026-12-07 |
+|---|---|---|
+| `PlayerScreen.kt` | 2002 | 2071 |
+| `PlaylistStore.kt` | 1998 | 1878 (download part moved to `PlaylistDownload.kt`) |
+| `HomeScreen.kt` | 1147 | 1186 |
+| `SearchScreen.kt` | 1053 | 1059 |
+| `HomeParts.kt` | – | 945 |
+| `LiveTab.kt` | 877 | 917 |
+| `SettingsHub.kt` | 1820 | 564 (split into own files) |
+
+365 Kotlin files / 67,689 lines in `app/src/main`, one package. 230 files declare an `object`. Own `prefs(c)` helpers:
+37 files. `runCatching`: 400 uses (was 388). No `TODO`/`FIXME` comments.
+
+**Android Lint (release):** 0 errors, 309 warnings: `UseKtx` 229 (style), `AutoboxingStateCreation` 20,
+`ConfigurationScreenWidthHeight` 15, `DefaultLocale` 11, `ApplySharedPref` 11, `StaticFieldLeak` 10,
+`ModifierParameter` 10, `UsableSpace` 5, `NewerVersionAvailable` 3, `SetJavaScriptEnabled` 2 and a few single ones.
+
+**Still open from the lists above:** items 1-3, 6-15 of "Other items"; item 17 (`PlayerScreen` above the compiler
+limit); the `PhoneImportTest` port fragility (fails while `adb forward tcp:8765` is active); dependency upgrades.
+
+**Task numbers:** T-079, T-080 and T-081 were used in code comments and dictionary names (`DictT079` profile PIN,
+`DictT080` trailer, `DictT081` phone report) without a task file. `docs/tasks/T-079-reload-memory.md` reuses T-079 for
+another task. Next free number: T-082 (T-083 is the Live TV plan).
 
 ## Split of PlaylistStore, part 1 (2026-12-04)
 
