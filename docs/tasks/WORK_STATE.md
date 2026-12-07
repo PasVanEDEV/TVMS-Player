@@ -2,6 +2,10 @@ Last update: 2026-12-07 (TVMS Player 1.5.35 released).
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-07: plan T-085 (PlayerScreen split, TECH-DEBT item 17)
+
+- `docs/tasks/T-085-player-screen-split.md`: release `PlayerScreen` 13,672 code units (dexdump); goal below 8,000 by moving the settings panels, then the video overlays, then effect groups into own composables; measuring script and emulator checklist first. Waiting for approval.
+
 ## 2026-12-07: released 1.5.35 (T-084, categories page after a reload)
 
 - On the maintainer's "go": `release.ps1 1.5.35` (1070 unit tests, Lint 0, APK 1.5.35/52 with digest `14ff5250…3921`, commit ee782d5). The script skipped its emulator start check (the emulator had been closed); started by hand afterwards: the release app started cleanly (pid, no crash) and was uninstalled. `-Publish`: pushed, update.json (notes 210 characters) and APK links of both repositories answer, CI run 47847453769 green. Notes `docs/release-notes/v1.5.35.md`.

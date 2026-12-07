@@ -162,7 +162,7 @@ limit); ~~the `PhoneImportTest` port fragility~~ (resolved 2026-12-07: the tests
 **Task numbers:** T-079, T-080 and T-081 are used in code comments and dictionary names (`DictT079` profile PIN,
 `DictT080` trailer, `DictT081` phone report) without a task file. The reload-memory task first took T-079 by mistake and
 was renamed to T-082 on 2026-12-07 (code comments and `docs/tasks/T-082-reload-memory.md`). T-083 is the Live TV
-task (done); T-084 is the start crash (item 25, done); next free number: T-085.
+task (done); T-084 is the start crash (item 25, done); T-085 the `PlayerScreen` split (item 17); next free number: T-086.
 
 ## Review 2026-12-07 (1.5.34)
 
@@ -199,7 +199,7 @@ the `PlayerGuide.kt` one moved to line 621), 311 warnings, 21 hints. No finding 
 
 | # | Item | Detail | Planned |
 |---|---|---|---|
-| 17 | `PlayerScreen` too large for the runtime compiler | ART logs "Method exceeds compiler instruction limit: 24330" for the `PlayerScreen` composable (2029 lines): the method is not compiled and runs interpreted, which can make the player UI slower on a weak device. Not measured on the Streamer | split earlier than planned (P5 had it last); needs a plan and approval |
+| 17 | `PlayerScreen` too large for the runtime compiler | ART logs "Method exceeds compiler instruction limit: 24330" for the `PlayerScreen` composable (2029 lines): the method is not compiled and runs interpreted, which can make the player UI slower on a weak device. Not measured on the Streamer. 2026-12-07, release 1.5.35 (`dexdump`): 13,672 code units, still above the usual 10,000 threshold | plan: `docs/tasks/T-085-player-screen-split.md` |
 | 18 | ~~Archive time bar~~ | the player shows the duration the server reports (seen "-26:29:51" and 73 s for a 100-minute show) instead of the guide times | done (B-043) |
 | 19 | ~~End of the recorded part of a running show~~ | the archive of a running show ends where the recording was when it was requested; the player then goes live and skips what was recorded meanwhile | done (B-043) |
 | 20 | ~~Watchdog restarts an archive from the start~~ | correction: `player.prepare()` does nothing while buffering; the 220 s jump came from the `.ts` timestamps. Since B-043 the watchdog asks the archive again at the position (after the first picture) | done (B-043) |
