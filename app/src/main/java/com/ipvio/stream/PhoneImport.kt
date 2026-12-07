@@ -259,9 +259,14 @@ class PhoneImport(fixedCode: String? = null, private val onReceive: (PhoneInput)
     /** Trakt sign-in (T-031): finishes it with the code and state from the phone. Runs on the server thread (network). */
     var traktFinish: ((String, String) -> TraktAuth.Outcome)? = null
 
-    fun start(): Boolean {
+    /**
+     * Starts the server on the first free port of [ports] (the TV: 8765-8775, the address the phone pages show). Tests pass
+     * `0..0` (any free port): on Windows a wildcard bind to 8765 succeeded next to an `adb forward tcp:8765`, and the
+     * test's connection to 127.0.0.1:8765 then reached adb instead of this server.
+     */
+    fun start(ports: IntRange = 8765..8775): Boolean {
         if (server != null) return true
-        val ss = (8765..8775).firstNotNullOfOrNull { p -> runCatching { ServerSocket(p) }.getOrNull() } ?: return false
+        val ss = ports.firstNotNullOfOrNull { p -> runCatching { ServerSocket(p) }.getOrNull() } ?: return false
         server = ss
         port = ss.localPort
         thread(isDaemon = true, name = "phone-import") {

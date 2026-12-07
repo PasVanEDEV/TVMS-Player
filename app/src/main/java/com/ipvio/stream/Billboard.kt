@@ -67,6 +67,9 @@ object Billboard {
 /** Like onFocusChanged for title cards: reports the focus, marks the title for the background and remembers the card's position. */
 fun Modifier.billboardFocus(item: Item, onFocus: (Boolean) -> Unit): Modifier = composed {
     val holder = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    // The coordinates hold the card's layout node and with it the screen's lists: let go of them when the card leaves.
+    // Before, a categories page closed by a reload stayed in memory with ~117,000 titles of the previous list.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (Billboard.focusCo === holder[0]) Billboard.focusCo = null; holder[0] = null } }
     this.onGloballyPositioned { holder[0] = it }.onFocusChanged { s ->
         onFocus(s.isFocused)
         if (s.isFocused) { Billboard.mark(item); Billboard.focusCo = holder[0] }

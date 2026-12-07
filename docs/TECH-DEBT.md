@@ -132,7 +132,7 @@ are bundled in the background.
 ## Found 2026-12-07: reload memory (T-082)
 
 - Opening Start for the first time with 343,130 titles blocks the main thread for about 6 s in the emulator (Choreographer "Skipped 349-377 frames"); the system closed the app twice with an ANR. Same in 1.5.33 without the T-082 changes. Not measured on the Streamer. Cause measured the same day: the Live TV area computes the genre rows (`LiveGenre.split`, regular expressions over 68,405 channels) on the main thread when the background preparation of the home screen has not finished yet; it does not happen when that preparation came first. **Resolved 2026-12-07 (T-083, B-061)**: genres and bundles in the background, preparation in `MainActivity`; a watchdog writes "Screen blocked X s in …" to the diagnostics log. It also found `freeForReload` (T-082) blocking 7 s on the main thread at the start of a reload (moved off it).
-- A category page that is open during a reload keeps showing (and holding) its snapshot of the previous list until it is left (seen: about 94,000 titles of the series area).
+- ~~A category page that is open during a reload keeps showing (and holding) its snapshot of the previous list until it is left (seen: about 94,000 titles of the series area).~~ **Resolved 2026-12-07:** the movie/series categories page is closed on a list change and opened again with the new list (`CatReloadLogic`, the W-002 path); the static `Billboard.focusCo` (position of the focused card) also held the closed page and is now let go when the card leaves. Emulator: 350,211 `Item`s after a reload on that page (was 467,099).
 - Compose keeps the last layout of a lazy list in its `LazyListState`, also after the list left the screen; that layout holds the item content lambdas and with them the screen's lists. T-082 renews such states after a list change (`RowStates.renewUnused`, the home screen states when no home screen is composed).
 
 ## Measured 2026-12-07 (1.5.33 plus T-082 steps 0-1)
@@ -157,12 +157,25 @@ are bundled in the background.
 `ModifierParameter` 10, `UsableSpace` 5, `NewerVersionAvailable` 3, `SetJavaScriptEnabled` 2 and a few single ones.
 
 **Still open from the lists above:** items 1-3, 6-15 of "Other items"; item 17 (`PlayerScreen` above the compiler
-limit); the `PhoneImportTest` port fragility (fails while `adb forward tcp:8765` is active); dependency upgrades.
+limit); ~~the `PhoneImportTest` port fragility~~ (resolved 2026-12-07: the tests start the server on any free port, `PhoneImport.start(0..0)`; on Windows a wildcard bind to 8765 succeeded next to an `adb forward`, and the test then talked to adb); dependency upgrades.
 
 **Task numbers:** T-079, T-080 and T-081 are used in code comments and dictionary names (`DictT079` profile PIN,
 `DictT080` trailer, `DictT081` phone report) without a task file. The reload-memory task first took T-079 by mistake and
 was renamed to T-082 on 2026-12-07 (code comments and `docs/tasks/T-082-reload-memory.md`). T-083 is the Live TV
 task (done); next free number: T-084.
+
+## Review 2026-12-07 (1.5.34)
+
+Measured: `PlayerScreen.kt` 2071 lines (item 17 still open), `PlaylistStore.kt` 1880, `HomeScreen.kt` 1179,
+`SearchScreen.kt` 1059, `HomeParts.kt` 945, `LiveTab.kt` 931; 370 Kotlin files / 67,890 lines; no `TODO`/`FIXME`.
+Lint (release): 0 errors, 309 warnings (unchanged).
+
+| # | Item | Detail | Planned |
+|---|---|---|---|
+| 25 | Crash at the first composition (race) | Seen once in the emulator (debug, 2026-12-07 15:12, right after an install while a script polled the portal `pls` every 2 s): `IllegalStateException: Reading a state that was created after the snapshot was taken` in `IgnoredGroups.getVersion` ← `PlaylistStore.filterVer` ← `PlaylistStore.getChannels` ← `AppContent` (`MainActivity.kt:284`). An `object` with Compose state (`IgnoredGroups.version`) was first created on another thread while the first composition ran. Which thread is **unverified** (candidates: the portal server thread started in `onCreate` with "Reachable while the app is open", the `list-preread` thread). Possible fix: touch the state objects that `filterVer` reads on the main thread before `setContent` | needs a plan (player/IPTV core area) |
+| 26 | Diagnostics log in memory only | "Screen blocked …" (B-061) and the other lines are lost when Android closes the app for "not responding" | later |
+| 27 | "Grouping channels …" not seen on screen | B-061 state only covered by unit tests ("All channels" hidden in the test menu, the preparation was faster) | check on a device |
+| 28 | Title list on top of a categories page during a reload | the categories page then stays open with the previous list until Back (`CatReloadLogic.closeOnListChange` leaves it, so Back still leads to it) | later |
 
 ## Split of PlaylistStore, part 1 (2026-12-04)
 

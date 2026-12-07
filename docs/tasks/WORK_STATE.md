@@ -2,6 +2,13 @@ Last update: 2026-12-07 (TVMS Player 1.5.34 released). Read `CLAUDE.md` first, t
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-07: technical debt, items 3 and 4 (unreleased)
+
+- Maintainer: "doe 3 en 4 en werk TECH-DEBT bij". (3) Categories page open during a reload: closed on the list change and reopened through the W-002 path (`CatReloadLogic`, `AppNav.pendingVodCats`) once the home data is of the new list; `Billboard.focusCo` let go on dispose (it held the closed page). (4) Phone server tests on any free port (`PhoneImport.start(ports)`); they now pass with `adb forward tcp:8765` active.
+- Checked: unit tests, release build, Lint, behaviour check (numbers in the report). Emulator (debug, synthetic list): list switch and reload while Series categories were open: page came back with the new list, remote keys, selected category kept; heap 350,211 `Item`s (before 467,099). Not on a real device.
+- Found: a crash at the first composition after an install (TECH-DEBT item 25, race, not fixed).
+- Emulator afterwards: main list active, test list removed, `last_refresh` restored, server stopped, reverse/forward removed, app stopped. At the start the guide preview played the provider channel BBC America for about 25 s (resume of the last channel).
+
 ## 2026-12-07: released 1.5.34 (B-060, B-061)
 
 - On the maintainer's "go": `release.ps1 1.5.34` (1060 unit tests, Lint 0, APK 1.5.34/51 with digest `14ff5250…3921`, started in the emulator and removed, commit c40d80e), then `-Publish`: pushed, update.json (notes 207 characters) and APK links of both repositories answer, CI run 47837403515 green. Notes `docs/release-notes/v1.5.34.md`.

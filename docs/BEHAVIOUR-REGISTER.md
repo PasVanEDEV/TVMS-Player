@@ -573,8 +573,10 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `lastStart = Triple(urls, liveItems, c.applicationContext)` in `app/src/main/java/com/ipvio/stream/Epg.kt`
 - Marker: `RowStates.renewUnused()` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
 - Marker: `LiveBundleLogic.clear()   // T-082` in `app/src/main/java/com/ipvio/stream/Mem.kt`
+- Marker: `if (CatReloadLogic.closeOnListChange(cats != null, browse != null, cats?.area))` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
+- Marker: `onDispose { if (Billboard.focusCo === holder[0]) Billboard.focusCo = null` in `app/src/main/java/com/ipvio/stream/Billboard.kt`
 - Test steps: load a large list, open Start, Live TV and Series, reload (Settings or portal `reload`); after the load `adb shell am dumpheap` and count `Item` instances: about one list (not two). The log shows "Reload memory: …".
-- Status: logic tested (`ReloadMemLogicTest`). Emulator (debug, 2026-12-07, synthetic 343,130-title list through a local server, heap 603 MB): reload on Start: 343,130 + 11,592 titles reachable (before: 684,571); reload on the Series categories page: 467,099 (the open categories page keeps its snapshot of the old series until it is left). The loads finished ("Playlist load times …"); a stop for memory was not reproduced. Not tested on a real device.
+- Status: logic tested (`ReloadMemLogicTest`). Emulator (debug, 2026-12-07, synthetic 343,130-title list through a local server, heap 603 MB): reload on Start: 343,130 + 11,592 titles reachable (before: 684,571); reload on the Series categories page: 467,099 (the open categories page kept its snapshot of the old series until it was left). Since 2026-12-07 a Movies/Series categories page open during a reload is closed and opened again with the new list (selected category kept by name); emulator: 350,211 titles after a reload on that page. The loads finished ("Playlist load times …"); a stop for memory was not reproduced. Not tested on a real device.
 
 ### B-061 Live TV does not block the screen with a large channel list
 

@@ -220,7 +220,7 @@ class PhoneTransferTest {
         pi.backup = { pl -> "{\"v\":1,\"pl\":$pl}" }
         pi.restore = { t -> restored = t; true }
         pi.crash = { "IllegalStateException\n  at PlayerScreen.kt:782" }
-        assertTrue(pi.start())
+        assertTrue(pi.start(0..0))
         try {
             val page = req(pi.port, "GET / HTTP/1.1")
             assertTrue(page.contains("/upload") && page.contains("/transfer") && page.contains("/crash"))

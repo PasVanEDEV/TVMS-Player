@@ -396,8 +396,11 @@ fun HomeScreen(
     val openCatsNow by rememberUpdatedState(openCats)
     val vodBaseNow by rememberUpdatedState(vodBase)
     val vodHas = vodBase.isNotEmpty()
-    LaunchedEffect(AppNav.pendingVodCats, tab, vodHas) {
-        if (AppNav.pendingVodCats == tab && tab in 1..2 && vodHas) { AppNav.pendingVodCats = -1; openCatsNow() }
+    // Also after a list change that closed the page (CatReloadLogic): only with data built from the shown list, not
+    // with the previous result that stays visible while the new one is computed
+    val dataOfShownList = fresh != null && fresh === HomeCache.get(all, order, wantIpvio, verP, trend, noAdult)
+    LaunchedEffect(AppNav.pendingVodCats, tab, vodHas, dataOfShownList) {
+        if (CatReloadLogic.openNow(AppNav.pendingVodCats, tab, vodHas, CatReloadLogic.afterListChange, dataOfShownList)) { AppNav.pendingVodCats = -1; CatReloadLogic.afterListChange = false; openCatsNow() }
     }
     // Asked by the View settings' live preview (consumed at once so a later visit does not open it again)
     LaunchedEffect(AppNav.openCatsSignal) { if (AppNav.openCatsSignal > 0) { AppNav.openCatsSignal = 0; if (tab == 1) openCatsNow() } }

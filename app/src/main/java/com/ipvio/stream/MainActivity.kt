@@ -358,6 +358,8 @@ private fun AppContent() {
     // T-069c: then the movie source index for Play is built for the new list in the background.
     LaunchedEffect(all) {
         ScreenCaches.clear()
+        // An open categories page holds the previous list: closed here, opened again by the home screen with the new list
+        if (CatReloadLogic.closeOnListChange(cats != null, browse != null, cats?.area)) { AppNav.pendingVodCats = tab; CatReloadLogic.afterListChange = true; cats = null }
         RowStates.renewUnused()   // T-082
         if (ReloadMemLogic.renewScreenStates(HomeLife.composed)) statesGen++   // T-082
         // T-082: switching through all channels: use the new list's channels (same channels, without keeping the old list)
@@ -442,7 +444,7 @@ private fun AppContent() {
     fun goTab(id: Int) {
         // B-037: with Live TV switched off in the menu, everything that opened Live TV opens the TV guide
         if (id == MenuLogic.EPG || GuideHomeLogic.opensGuideInstead(id, AppSettings.menuHidden)) { openEpg(); return }
-        tab = id; CatMemory.reset()
+        tab = id; CatMemory.reset(); CatReloadLogic.afterListChange = false
         // W-002: movies/series straight to their categories (the area opens them when its data is ready)
         AppNav.pendingVodCats = if (General.vodCats && !ViewLive.active && (id == 1 || id == 2)) id else -1
         jumpTick++

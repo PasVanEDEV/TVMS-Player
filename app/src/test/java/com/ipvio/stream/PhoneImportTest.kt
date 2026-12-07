@@ -35,7 +35,7 @@ class PhoneImportTest {
     @Test fun serverNimmtNurMitRichtigemCodeAn() {
         var got: PhoneInput? = null
         val pi = PhoneImport { got = it }
-        assertTrue(pi.start())
+        assertTrue(pi.start(0..0))
         try {
             assertTrue(post(pi.port, "code=0000&url=http%3A%2F%2Fa%2Fb.m3u").startsWith("HTTP/1.1 403"))
             assertNull(got)
@@ -46,7 +46,7 @@ class PhoneImportTest {
 
     @Test fun sperreNachFuenfFehlversuchen() {
         val pi = PhoneImport { }
-        assertTrue(pi.start())
+        assertTrue(pi.start(0..0))
         try {
             repeat(5) { post(pi.port, "code=x&url=http%3A%2F%2Fa") }
             assertTrue(post(pi.port, "code=${pi.code}&url=http%3A%2F%2Fa").startsWith("HTTP/1.1 429"))
@@ -73,7 +73,7 @@ class PhoneImportTest {
     @Test fun listImportWithoutCodeIsRejectedEvenWhenPhoneSearchIsActive() {
         val received = mutableListOf<Pair<String, ByteArray>>()
         val pi = listServer(received)
-        assertTrue(pi.start())
+        assertTrue(pi.start(0..0))
         try {
             assertTrue(rawRequest(pi.port, "POST /listimport?name=a.csv", "Name,Year\nX,2000".toByteArray()).startsWith("HTTP/1.1 403"))
             assertTrue(rawRequest(pi.port, "POST /listimport?name=a.csv&code=0000x", "Name,Year\nX,2000".toByteArray()).startsWith("HTTP/1.1 403"))
@@ -84,7 +84,7 @@ class PhoneImportTest {
     @Test fun listImportWithCodeDeliversExactlyTheSentBytes() {
         val received = mutableListOf<Pair<String, ByteArray>>()
         val pi = listServer(received)
-        assertTrue(pi.start())
+        assertTrue(pi.start(0..0))
         try {
             // larger than one read chunk (64 KiB) so that the chunked reading is covered
             val data = ByteArray(200_000) { (it % 251).toByte() }
@@ -98,7 +98,7 @@ class PhoneImportTest {
     @Test fun listImportRejectsTooLargeUploadWithoutReadingIt() {
         val received = mutableListOf<Pair<String, ByteArray>>()
         val pi = listServer(received)
-        assertTrue(pi.start())
+        assertTrue(pi.start(0..0))
         try {
             val r = rawRequest(pi.port, "POST /listimport?name=big.json&code=${pi.code}", ByteArray(0), PhoneImport.MAX_LIST_UPLOAD + 1)
             assertTrue(r.startsWith("HTTP/1.1 413"))
@@ -109,7 +109,7 @@ class PhoneImportTest {
     @Test fun listImportRejectsEmptyBody() {
         val received = mutableListOf<Pair<String, ByteArray>>()
         val pi = listServer(received)
-        assertTrue(pi.start())
+        assertTrue(pi.start(0..0))
         try {
             assertTrue(rawRequest(pi.port, "POST /listimport?name=e.csv&code=${pi.code}", ByteArray(0)).startsWith("HTTP/1.1 400"))
             assertTrue(received.isEmpty())
@@ -135,5 +135,13 @@ class PhoneImportTest {
         val scripts = Regex("<script>(.*?)</script>", RegexOption.DOT_MATCHES_ALL).findAll(page).map { it.groupValues[1] }.toList()
         assertTrue(scripts.isNotEmpty())
         for (js in scripts) assertEquals(js.count { it == '{' }, js.count { it == '}' })
+    }
+
+    /** The TV keeps its phone address range; tests use any free port so an adb port forward cannot answer instead. */
+    @Test fun serverKeepsThePhonePortRangeAndTestsUseAFreePort() {
+        val src = listOf("src/main/java/com/ipvio/stream/PhoneImport.kt", "app/src/main/java/com/ipvio/stream/PhoneImport.kt").map { java.io.File(it) }.first { it.exists() }.readText()
+        assertTrue(src.contains("fun start(ports: IntRange = 8765..8775): Boolean"))
+        val pi = PhoneImport { }
+        try { assertTrue(pi.start(0..0)); assertTrue(pi.port > 0) } finally { pi.stop() }
     }
 }

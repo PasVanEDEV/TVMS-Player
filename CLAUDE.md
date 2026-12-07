@@ -83,8 +83,8 @@ The MacBook setup below still applies when the maintainer works there:
   `ANDROID_HOME=$HOME/Library/Android/sdk`, `PATH` with `$ANDROID_HOME/platform-tools`.
 - Unit tests: `./gradlew testDebugUnitTest`. Release build: `./gradlew assembleRelease` (signed with the local key from
   `keystore.properties`; the key itself lives outside the repository).
-- **Before unit tests, remove adb port forwards** (`adb forward --remove-all`): the phone-server tests bind ports
-  8765–8775 and fail while a forward holds them.
+- adb port forwards no longer break the unit tests (since 2026-12-07 the phone-server tests use any free port); the
+  release steps still remove them first.
 - Emulator: AVD `GoogleTV_34`. `./dev.sh` starts it (with fixed DNS servers), builds, installs and starts the debug
   app; `./dev.sh stop` stops it. The release APK can be installed over the emulator's release app to test with the
   maintainer's real playlist. The portal is reached with `adb forward tcp:8765 tcp:8765` and `http://127.0.0.1:8765/`.

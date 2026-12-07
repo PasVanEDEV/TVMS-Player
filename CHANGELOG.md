@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Fixed: a Movies or Series categories page that was open during a playlist reload kept the previous list in memory
+  until it was left. It now opens again with the new list and keeps the selected category (B-060)
 
 ## 1.5.34 (versionCode 51)
 - Fixed: after every playlist reload or refresh, the app kept the previous list in memory next to the new one (the list

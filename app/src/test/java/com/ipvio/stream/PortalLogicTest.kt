@@ -125,7 +125,7 @@ class PortalLogicTest {
         val pi = PhoneImport { }
         pi.portal = { PortalPage.page(it) }
         pi.api = { _, _ -> "[]" }
-        assertTrue(pi.start())
+        assertTrue(pi.start(0..0))
         try {
             assertTrue(request(pi.port, "GET /").contains("id=\"v-categories\""))
             val add = request(pi.port, "GET /add")
@@ -136,7 +136,7 @@ class PortalLogicTest {
 
     @Test fun serverWithoutPortalKeepsTheOldPage() {
         val pi = PhoneImport { }
-        assertTrue(pi.start())
+        assertTrue(pi.start(0..0))
         try {
             assertFalse(request(pi.port, "GET /").contains("id=\"v-categories\""))
             assertTrue(request(pi.port, "GET /add").startsWith("HTTP/1.1 404"))
@@ -147,7 +147,7 @@ class PortalLogicTest {
         var got: Map<String, String>? = null
         val pi = PhoneImport("482917") { }
         pi.api = { name, q -> if (name == "vhidem") { got = q; "{\"ok\":true}" } else null }
-        assertTrue(pi.start())
+        assertTrue(pi.start(0..0))
         try {
             assertEquals("482917", pi.code)
             assertTrue(request(pi.port, "POST /api/vhidem", "code=1111&a=live&g=A").startsWith("HTTP/1.1 403"))
