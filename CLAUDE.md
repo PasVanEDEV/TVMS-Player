@@ -63,6 +63,15 @@ is used: `C:\Users\Pascal\StudioProjects\TVMS-Player`.
   Keep test lists realistic: the emulator's debug app hides no language, so 640,000 shown titles fill the heap and a
   reload then stops for memory; 125,000 live channels make the Live TV tab freeze (ANR, `TECH-DEBT.md`). The portal has
   no upload: `/upload` works only while the phone page is open on the TV.
+- Player tests without the provider (2026-12-07, T-085): a test M3U with public test streams (two HLS live channels
+  from `test-streams.mux.dev` and Apple's `bipbop` example, a movie path under `/movie/` that the local server
+  redirects (302) to an HLS movie so the app files it as a movie, two short MP4 episodes `S01 E01` / `S01 E02` from
+  `test-videos.co.uk`), served and removed like the download tests. No archive this way: archive tests still need the
+  provider. Read the screen as text with `adb exec-out uiautomator dump /dev/tty` (Compose texts are in it) instead of
+  many screenshots. Timing pitfalls: the player's controls hide after a few seconds, so keys sent in a later command
+  can reach the video instead (OK shows the controls again, Right opens the TV guide); with "TV guide" as start page
+  Back on a live channel opens the guide in the player (B-034), not the main guide. Settings changed for a test
+  (subtitle colour, clock, tech info) must be set back.
 - The maintainer may use the same emulator during a test (tabs, dialogs, the language question). Check the state
   (`/api/pls`, `/api/diag`) before and after a test, and report changes that were not caused by the test commands. On
   2026-12-04 the main playlist of the debug app disappeared during a test without a removal command from the test.
@@ -188,6 +197,11 @@ TVMS entries start at B-021).
 Android Lint (release) is the main check: 0 errors since 2026-12-04 (the 7 former ones fixed or suppressed with a
 reason, `docs/TECH-DEBT.md`); new errors must not slip in. No blanket suppressions, no project-wide auto-formatting without approval.
 
+Method sizes (since 2026-12-07, T-085): Android leaves methods above about 10,000 dex code units uncompiled (the
+emulator logs "Method exceeds compiler instruction limit"). `bash .claude/scripts/method-sizes.sh [APK] [LIMIT]
+[COUNT]` lists the largest app methods of the release APK and fails above the limit; `release.ps1` prints the top
+three and warns. In 1.5.36 the largest is `PlayerScreen` with 6,891 (`HomeScreen` 6,502, `LiveTab` 6,031).
+
 ## 12. CI
 
 - `.github/workflows/build.yml`: unit tests and a debug build on every push to `main`. Must be green after a push.
@@ -228,6 +242,11 @@ Read the code first; do not guess. Ask before risky decisions. When several opti
   - the piece of the minute being recorded answers 403;
   - the playlist can take more than 30 s (own 45 s read timeout).
   Test archive changes with a show that started minutes ago, and play at least two minutes.
+- **Player screen split (T-085):** `PlayerScreen` keeps its state and local functions; the settings panels, the
+  messages and overlays above the video and three groups of effects are the unchanged content of the non-inline
+  `PlayerPanelHost`, `PlayerOverlayHost` and `PlayerEffects` (`PlayerPanelHost.kt`), so each compiles to its own
+  method. `Box`, `Column` and `Row` are inline: code in them counts towards the calling method. New code in
+  `PlayerScreen` goes into one of these blocks where it fits; check with `method-sizes.sh`.
 - **Playlist loading:** `PlaylistStore.kt` (state, cache, language question, `loadInner`), download, retry and resume,
   API fallback and cut-off checks in `PlaylistDownload.kt` (moved unchanged on 2026-12-04; it imports the store members
   it uses, which are `internal`). Parse during the download (B-054): `FollowInput.kt` (`GrowingFile`, `FollowInput`),
@@ -249,11 +268,10 @@ Read the code first; do not guess. Ask before risky decisions. When several opti
      (versionCode N)` with a new empty `## Unreleased` above; write `docs/release-notes/vX.Y.Z.md` (section 18).
   2. `adb forward --remove-all`, then `./gradlew testDebugUnitTest assembleRelease lintRelease`; all tests green, Lint 0
      errors, the release APK started in the emulator. Uninstall the release app from the emulator afterwards (section 3).
-  On Windows `.
-elease.ps1 X.Y.Z` does steps 1 (version and CHANGELOG; the notes must exist) to 3 plus the emulator
-  start check and the local commit; `.
-elease.ps1 X.Y.Z -Publish` does steps 4 to 7. Each phase only after the
-  maintainer's OK; `-DryRun` runs the checks without changing anything.
+  On Windows `.\release.ps1 X.Y.Z` does steps 1 (version and CHANGELOG; the notes must exist) to 3 plus the emulator
+  start check and the local commit; `.\release.ps1 X.Y.Z -Publish` does steps 4 to 7. Each phase only after the
+  maintainer's OK; `-DryRun` runs the checks without changing anything. `-Publish` refuses when the last commit is not
+  the release commit: commit fixes found between the two phases after the publish (1.5.36).
   3. Check the APK: `aapt2 dump badging` (version) and `apksigner verify --print-certs` (digest from section 12).
   4. Commit, `git push origin main`.
   5. `update.json` next to the APK: `versionCode`, `versionName`, `"apk": "TVMS-Player.apk"`, `sha256` of the APK,
