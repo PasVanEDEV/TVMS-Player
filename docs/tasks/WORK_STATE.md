@@ -1,6 +1,11 @@
-Last update: 2026-12-07 (TVMS Player 1.5.33, T-082 steps 0-1 and T-083 unreleased). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-07 (TVMS Player 1.5.34 released). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-07: released 1.5.34 (B-060, B-061)
+
+- On the maintainer's "go": `release.ps1 1.5.34` (1060 unit tests, Lint 0, APK 1.5.34/51 with digest `14ff5250…3921`, started in the emulator and removed, commit c40d80e), then `-Publish`: pushed, update.json (notes 207 characters) and APK links of both repositories answer, CI run 47837403515 green. Notes `docs/release-notes/v1.5.34.md`.
+- Next: maintainer installs 1.5.34 on the Streamer. Watch in Settings > Diagnostics > Log: "Reload memory: …" at a reload, any "Screen blocked … s in …" line (the place names the code to look at).
 
 ## 2026-12-07: Live TV off the main thread, T-083 steps 1-4 (B-061, unreleased)
 
