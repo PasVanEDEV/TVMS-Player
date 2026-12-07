@@ -16,3 +16,14 @@ import androidx.compose.runtime.Composable
 internal fun BoxScope.PlayerPanelHost(content: @Composable BoxScope.() -> Unit) {
     content()
 }
+
+/**
+ * T-085 step 2: hosts the messages and overlays above the video of [PlayerScreen] (spinner, error box, flash, scrub card,
+ * info, episode title, mini timeline, notices, digits, channel banner, subtitle preview, clock, tech info, skip and next
+ * episode pills). Same technique as [PlayerPanelHost]: the block is the content lambda of a non-inline function, so it
+ * compiles to its own method instead of into `PlayerScreen`.
+ */
+@Composable
+internal fun BoxScope.PlayerOverlayHost(content: @Composable BoxScope.() -> Unit) {
+    content()
+}

@@ -1305,6 +1305,8 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
         )
 
         // ---------------------------------------------------------------- Messages
+        // T-085: messages and overlays in their own method (PlayerOverlayHost), unchanged; keeps PlayerScreen smaller
+        PlayerOverlayHost {
         if (buffering && msg == null && !showGuide) {
             Spinner(Accent2, Modifier.align(Alignment.Center).size(48.dp))
         }
@@ -1428,6 +1430,7 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
                 }
             }
         }
+        } // PlayerOverlayHost
 
         // ---------------------------------------------------------------- Control bar
         AnimatedVisibility(

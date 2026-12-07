@@ -23,10 +23,22 @@ class PlayerScreenSplitTest {
         assertFalse("only one panel block", s.indexOf("if (panel != Panel.NONE)", host + 1) > 0)
     }
 
+    @Test fun overlaysAreHostedOutsideThePlayerScreenMethod() {
+        val s = src("PlayerScreen.kt")
+        val host = s.indexOf("PlayerOverlayHost {")
+        val bar = s.indexOf("// ---------------------------------------------------------------- Control bar")
+        assertTrue("overlay block must be the content of PlayerOverlayHost", host > 0 && host < bar)
+        // First and last overlay of the block sit inside it
+        assertTrue(s.indexOf("if (buffering && msg == null && !showGuide)") in host..bar)
+        assertTrue(s.indexOf("val seg0 = activeSeg") in host..bar)
+        assertTrue(s.indexOf("} // PlayerOverlayHost") in host..bar)
+    }
+
     @Test fun panelHostIsNotInline() {
         // An inline host would compile its content back into PlayerScreen, which is what the split avoids
         val h = src("PlayerPanelHost.kt")
         assertTrue(h.contains("fun BoxScope.PlayerPanelHost(content: @Composable BoxScope.() -> Unit)"))
-        assertFalse(Regex("""inline\s+fun\s+BoxScope\.PlayerPanelHost""").containsMatchIn(h))
+        assertTrue(h.contains("fun BoxScope.PlayerOverlayHost(content: @Composable BoxScope.() -> Unit)"))
+        assertFalse(Regex("""inline\s+fun\s+BoxScope\.Player\w+Host""").containsMatchIn(h))
     }
 }

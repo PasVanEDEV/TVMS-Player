@@ -2,6 +2,10 @@ Last update: 2026-12-07 (TVMS Player 1.5.35 released).
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-07: T-085 step 2
+
+- Messages and overlays as content of `PlayerOverlayHost`: release `PlayerScreen` 8,827 (below 10,000; goal 8,000 not reached). Emulator overlay check done. Next: decide on step 3 (effect groups) or stop here; then a release after the maintainer's go.
+
 ## 2026-12-07: T-085 steps 0 and 1
 
 - `method-sizes.sh` (largest methods of the release APK; `release.ps1` warns above 10,000). Settings panels as content of `PlayerPanelHost` (own method): release `PlayerScreen` 13,672 → 11,964, goal (8,000) not reached. Emulator checklist done (archive not testable without the provider). Next: step 2 with the same technique, after approval.

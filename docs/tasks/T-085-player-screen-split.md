@@ -1,6 +1,6 @@
 # T-085 Split the `PlayerScreen` composable below the runtime compiler limit
 
-Status: steps 0 and 1 done (2026-12-07); steps 2-4 wait for approval. Area: player (`PlayerScreen.kt`), protected
+Status: steps 0-2 done (2026-12-07); `PlayerScreen` is below 10,000, the 8,000 goal is not reached; steps 3-4 wait for approval. Area: player (`PlayerScreen.kt`), protected
 (CLAUDE.md section 5): no behaviour change, only moving code. TECH-DEBT item 17.
 
 ## Problem
@@ -44,7 +44,8 @@ change; user data, settings and protected names untouched.
 | Release build | `PlayerScreen` | largest other |
 |---|---|---|
 | 1.5.35 | 13,672 | 6,824 (a lambda of `PlayerScreen`) |
-| after step 1 | **11,964** | 6,820 |
+| after step 1 | 11,964 | 6,820 |
+| after step 2 | **8,827** | 6,798 |
 
 - The debug build logged in the emulator (JIT): "Method exceeds compiler instruction limit: 20612 in void
   com.ipvio.stream.PlayerScreenKt.PlayerScreen(…)". So the limit is real on this ART version (emulator, API 34); the
@@ -72,6 +73,21 @@ two short MP4 episodes, served from a local server with `adb reverse`.
 | Series: next episode starts by itself, episodes panel, pick an episode | works |
 | Extra picture (dual view) from the menu | second picture shows |
 | Archive panel | **not tested**: the test list has no archive (provider only, one connection) |
+
+## Result of step 2 (2026-12-07)
+
+- The messages and overlays block (spinner to the skip / next episode pills) is the content lambda of
+  `PlayerOverlayHost` (same file and technique as `PlayerPanelHost`), unchanged. Release `PlayerScreen`: 8,827 code
+  units, below the usual 10,000; no app method is above 10,000 now.
+- All values the overlays read are Compose state, state-reading lambdas or immutable values; `StalkerApi.lastDetail`
+  (not state) is set together with the error message, which is state.
+- Same position in the tree, so the same drawing order (the flash message still sits under an open panel, as before).
+- Emulator (debug build, test list as in step 1): channel banner when zapping, digit entry, subtitle style preview
+  (follows the colour change), flash message after an aspect choice, tech info and clock (both switched off again
+  afterwards; the subtitle colour was set back to white), episode title, info box, scrub card, mini timeline, "Next
+  episode" pill with the automatic next episode, spinner and the error message "Connection lost – retrying (1/3)"
+  (test server stopped).
+- Not tested: the archive, the Boomer overlay, the "screen cannot stay awake" warning.
 
 ## Plan (each step one commit; measure after each and stop when the goal is reached)
 
