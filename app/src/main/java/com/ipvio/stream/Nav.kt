@@ -105,9 +105,29 @@ object AppNav {
     @Volatile var openGuide = false
 }
 
+/** T-079: number of composed home screens (main thread); their scroll states are renewed after a list change only when none is. */
+object HomeLife { var composed = 0 }
+
 object RowStates {
     private val m = HashMap<String, LazyListState>()
-    fun get(k: String): LazyListState = m.getOrPut(k) { LazyListState() }
+    // T-079: playlist generation in which each row last asked for its state (composition, main thread)
+    private val used = HashMap<String, Int>()
+    private var gen = 0
+    fun get(k: String): LazyListState { used[k] = gen; return m.getOrPut(k) { LazyListState() } }
+
+    /** T-079: a new playlist is shown; called in the composition before the rows (main thread). */
+    fun listChanged() { gen++ }
+
+    /**
+     * T-079: a kept state remembers the last layout of its row, and with it the titles of the previous list. Rows that were
+     * not composed with the new list get a fresh state at the same scroll position. Main thread, after the composition.
+     */
+    fun renewUnused() {
+        for (k in ReloadMemLogic.staleRows(used, m.keys, gen)) {
+            val old = m[k] ?: continue
+            m[k] = LazyListState(old.firstVisibleItemIndex, old.firstVisibleItemScrollOffset)
+        }
+    }
 }
 
 /**

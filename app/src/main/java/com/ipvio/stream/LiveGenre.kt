@@ -37,6 +37,9 @@ object LiveGenre {
 
     private val last = ArrayList<Pair<List<Item>, LinkedHashMap<String, List<Item>>>>()
 
+    /** T-079: the kept results belong to the previous list (cleared with the screen caches). */
+    fun clear() = synchronized(this) { last.clear() }
+
     private fun compute(live: List<Item>): LinkedHashMap<String, List<Item>> {
         val out = LinkedHashMap<String, List<Item>>()
         for (g in ALL) {

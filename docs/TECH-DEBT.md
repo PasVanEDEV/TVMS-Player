@@ -128,6 +128,12 @@ was still bundling all channels (`baseNameNow`, regex per name). Not related to 
 live channels) it does not occur. Possible fix: do not wait for the lock on the main thread (show the unbundled list
 until the bundling is done). Not planned yet.
 
+## Found 2026-12-07: reload memory (T-079)
+
+- Opening Start for the first time with 343,130 titles blocks the main thread for about 6 s in the emulator (Choreographer "Skipped 349-377 frames"); the system closed the app twice with an ANR. Same in 1.5.33 without the T-079 changes. Not measured on the Streamer.
+- A category page that is open during a reload keeps showing (and holding) its snapshot of the previous list until it is left (seen: about 94,000 titles of the series area).
+- Compose keeps the last layout of a lazy list in its `LazyListState`, also after the list left the screen; that layout holds the item content lambdas and with them the screen's lists. T-079 renews such states after a list change (`RowStates.renewUnused`, the home screen states when no home screen is composed).
+
 ## Split of PlaylistStore, part 1 (2026-12-04)
 
 `PlaylistStore.kt` 2,111 → 1,755 lines: download, retry and resume, the API fallback and the cut-off checks moved

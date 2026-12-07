@@ -132,20 +132,21 @@ private fun buildHome(all: List<Item>, ipvioWanted: Boolean, trend: Set<String>,
     val genresOk = MetaRepo.enabled() && Classifier.supported(moviesAll.size + series0.size)
     val ipvio = ipvioWanted && genresOk
     // Provider categories keep everything; private categories (T-028) are left out of "All", genres, rows and Top lists
-    val movieP = providerGroups(moviesAll)
-    val seriesP = providerGroups(series0)
-    val movies = PrivateCats.filter(moviesAll)
-    val series = PrivateCats.filter(series0)
+    // T-079: the lists and maps are equal only to themselves, so the screens' remember keys let go of a previous list
+    val movieP = IdentityMap.of(providerGroups(moviesAll))
+    val seriesP = IdentityMap.of(providerGroups(series0))
+    val movies = IdentityList.of(PrivateCats.filter(moviesAll))
+    val series = IdentityList.of(PrivateCats.filter(series0))
     // Home rows never show adult titles if wanted; categories, "All movies" and Live TV keep them (whoever looks finds them there)
-    val rm = if (noAdult) movies.filterNot { ParentalLogic.isAdult(it.group, it.title) } else movies
-    val rs = if (noAdult) series.filterNot { ParentalLogic.isAdult(it.group, it.title) } else series
-    val trendItems = if (trend.isEmpty()) emptyList() else (rm.asSequence() + rs.asSequence()).filter { Trending.norm(it.title) in trend }.toList()
-    val rowMP = if (rm === movies) movieP else providerGroups(rm)
-    val rowSP = if (rs === series) seriesP else providerGroups(rs)
+    val rm = if (noAdult) IdentityList.of(movies.filterNot { ParentalLogic.isAdult(it.group, it.title) }) else movies
+    val rs = if (noAdult) IdentityList.of(series.filterNot { ParentalLogic.isAdult(it.group, it.title) }) else series
+    val trendItems = if (trend.isEmpty()) emptyList() else IdentityList.of((rm.asSequence() + rs.asSequence()).filter { Trending.norm(it.title) in trend }.toList())
+    val rowMP = if (rm === movies) movieP else IdentityMap.of(providerGroups(rm))
+    val rowSP = if (rs === series) seriesP else IdentityMap.of(providerGroups(rs))
     return HomeData(
-        live, movies, series, providerGroups(live), movieP, seriesP,
-        if (ipvio) ipvioGroups(rm) else rowMP, if (ipvio) ipvioGroups(rs) else rowSP,
-        topRated(rm), topRated(rs), all.associateBy { it.id }, trendItems, genresOk, rm, rs
+        IdentityList.of(live), movies, series, IdentityMap.of(providerGroups(live)), movieP, seriesP,
+        if (ipvio) IdentityMap.of(ipvioGroups(rm)) else rowMP, if (ipvio) IdentityMap.of(ipvioGroups(rs)) else rowSP,
+        IdentityList.of(topRated(rm)), IdentityList.of(topRated(rs)), IdentityMap.of(all.associateBy { it.id }), trendItems, genresOk, rm, rs
     )
 }
 
@@ -208,7 +209,16 @@ private object HomeCache {
 
     /** For the wait after a change: better show the previous state than an empty skeleton. */
     @Synchronized fun last(): HomeData? = data
+
+    /**
+     * T-079: let go of the list and its rows when the list changes or memory is low: they belong to the previous list and
+     * held all its movies and series. An open home screen keeps showing its rows until the new ones are computed.
+     */
+    @Synchronized fun dropList() { all = null; data = null }
 }
+
+/** T-079: called with the other screen caches when the list changes or memory is low. */
+internal fun releaseHomeList() { HomeCache.dropList(); HomeLookCache.because = null }
 
 private val EMPTY_HOME = HomeData(
     emptyList(), emptyList(), emptyList(), emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap(),
@@ -250,7 +260,9 @@ fun HomeScreen(
     var ver by remember { mutableIntStateOf(HomeVer.value.takeIf { it >= 0 } ?: Classifier.version) }
     LaunchedEffect(Unit) { while (true) { delay(45_000); if (ver != Classifier.version) { ver = Classifier.version; HomeVer.value = ver } } }
     var trend by remember { mutableStateOf(HomeVer.trend) }
-    LaunchedEffect(all.isNotEmpty()) { if (all.isNotEmpty()) { trend = Trending.titles(); HomeVer.trend = trend } }
+    // T-079: the effect captures only the flag, not the list (it outlives list changes, its key stays the same)
+    val hasAll = all.isNotEmpty()
+    LaunchedEffect(hasAll) { if (hasAll) { trend = Trending.titles(); HomeVer.trend = trend } }
     val wantIpvio = AppSettings.ipvioFilter
     val noAdult = Parental.adultOffHome
     // Private categories (T-028) change the rows too: their version is part of the cache key
@@ -283,6 +295,8 @@ fun HomeScreen(
     val topM = data.topM
     val topS = data.topS
     val byId = data.byId
+    // T-079: effects keyed on sizes outlive a reload; they read the current map, so they do not keep the old titles
+    val byIdNow by rememberUpdatedState(byId)
     val cardW = AppSettings.cardW
     // Adult titles never show up in the history rows (home, movie/series tab, history page), independent of the parental switch
     // derivedStateOf: the lists are rebuilt only when history / favorites / My list really change, not on every
@@ -296,6 +310,9 @@ fun HomeScreen(
     val favLiveHome = remember(favLive, noAdult) { homeSafe(favLive, noAdult) }
     val rowMovies = data.rowMovies
     val rowSeries = data.rowSeries
+    // T-079: the "Show all" lambdas of the rows read the current lists; Compose keeps lambdas of rows that left the screen
+    val rowMoviesNow by rememberUpdatedState(rowMovies)
+    val rowSeriesNow by rememberUpdatedState(rowSeries)
     // Row lists that were built anew inside the rows on every recomposition
     val newMovies = remember(rowMovies) { RecentSortLogic.newestN(rowMovies, 40) { it.added } }   // #125: same order as the "Neu hinzugefügt" page
     val newSeries = remember(rowSeries) { RecentSortLogic.newestN(rowSeries, 40) { it.added } }
@@ -336,12 +353,12 @@ fun HomeScreen(
         }
         val src = label
         if (src != null && BecauseLogic.show(found.size)) value = src to found.values.take(20)
-        HomeLookCache.because = HomeLookCache.Because(becauseIds, byId, value)
+        HomeLookCache.because = HomeLookCache.Because(becauseIds, byIdNow, value)
     }
 
     // Check new episodes of favorite series (bell)
     LaunchedEffect(byId.size, Library.favs.size) {
-        if (byId.isNotEmpty()) NewEpisodes.check(ctx, Library.favs.mapNotNull { byId[it] }.filter { it.kind == Kind.SERIES })
+        if (byIdNow.isNotEmpty()) NewEpisodes.check(ctx, Library.favs.mapNotNull { byIdNow[it] }.filter { it.kind == Kind.SERIES })
     }
 
     SideEffect { if (!hidden) { NavState.tab = tab; ContentFocus.tab = if (tab in 0 until MenuLogic.COUNT) tab else -1 } }
@@ -381,13 +398,18 @@ fun HomeScreen(
         }
     }
     // W-002: chosen in the menu with "straight to the categories" on: open them once the titles of this area are there
-    LaunchedEffect(AppNav.pendingVodCats, tab, vodBase.isNotEmpty()) {
-        if (AppNav.pendingVodCats == tab && tab in 1..2 && vodBase.isNotEmpty()) { AppNav.pendingVodCats = -1; openCats() }
+    // T-079: the effects below outlive list changes; they read the current list and action, so they do not keep the
+    // titles of the list they were started with
+    val openCatsNow by rememberUpdatedState(openCats)
+    val vodBaseNow by rememberUpdatedState(vodBase)
+    val vodHas = vodBase.isNotEmpty()
+    LaunchedEffect(AppNav.pendingVodCats, tab, vodHas) {
+        if (AppNav.pendingVodCats == tab && tab in 1..2 && vodHas) { AppNav.pendingVodCats = -1; openCatsNow() }
     }
     // Asked by the View settings' live preview (consumed at once so a later visit does not open it again)
-    LaunchedEffect(AppNav.openCatsSignal) { if (AppNav.openCatsSignal > 0) { AppNav.openCatsSignal = 0; if (tab == 1) openCats() } }
+    LaunchedEffect(AppNav.openCatsSignal) { if (AppNav.openCatsSignal > 0) { AppNav.openCatsSignal = 0; if (tab == 1) openCatsNow() } }
     LaunchedEffect(AppNav.openBrowseSignal) {
-        if (AppNav.openBrowseSignal > 0) { AppNav.openBrowseSignal = 0; if (tab == 1) onBrowse(BrowseReq("Alle $vodNoun", vodBase, SORT_NEW)) }
+        if (AppNav.openBrowseSignal > 0) { AppNav.openBrowseSignal = 0; if (tab == 1) onBrowse(BrowseReq("Alle $vodNoun", vodBaseNow, SORT_NEW)) }
     }
     // Asked by the View settings preview: bring the home rows into view (they are far down the list)
     LaunchedEffect(AppNav.homeScrollKey) {
@@ -473,6 +495,7 @@ fun HomeScreen(
         QuickTile("Meine Liste", "${watchList.count { it.kind != Kind.LIVE }} Titel", 8, Color(0xFF134E4A), Color(0xFF082725), Color(0xFF2DD4BF), image = tileImg[MenuLogic.MYLIST]) { onTab(MenuLogic.MYLIST) }
     )
     DisposableEffect(Unit) { onDispose { HomeReturn.returning = true } }
+    DisposableEffect(Unit) { HomeLife.composed++; onDispose { HomeLife.composed-- } }   // T-079
 
     LaunchedEffect(candidates) {
         // Switching between Home / Movies / Series: the big picture of this area is taken over at once instead of
@@ -771,13 +794,13 @@ fun HomeScreen(
                                     "wl" -> { if (wl.isNotEmpty()) item(key = "wl") { ItemsRow("Meine Liste", wl, cardW, onOpen) { onTab(MenuLogic.MYLIST) } } }
                                     "hist" -> { if (histHome.isNotEmpty()) item(key = "hist") { ItemsRow("Zuletzt geschaut", histTop, cardW, onOpen) { onBrowse(BrowseReq("Zuletzt geschaut", histHome, SORT_PLAYLIST)) } } }
                                     "newm" -> { if (rowMovies.isNotEmpty()) item(key = "newm") {
-                                        ItemsRow("Neu hinzugefügt · Filme", newMovies, cardW, onOpen) { onBrowse(BrowseReq("Neu hinzugefügt · Filme", rowMovies, SORT_NEW)) }
+                                        ItemsRow("Neu hinzugefügt · Filme", newMovies, cardW, onOpen) { onBrowse(BrowseReq("Neu hinzugefügt · Filme", rowMoviesNow, SORT_NEW)) }
                                     } }
                                     "topm" -> { if (topM.size >= 8) item(key = "topm") {
                                         ItemsRow("Top bewertet · Filme", topM, cardW, onOpen) { onBrowse(BrowseReq("Top bewertet · Filme", topM, SORT_RATING)) }
                                     } }
                                     "news" -> { if (rowSeries.isNotEmpty()) item(key = "news") {
-                                        ItemsRow("Neu hinzugefügt · Serien", newSeries, cardW, onOpen) { onBrowse(BrowseReq("Neu hinzugefügt · Serien", rowSeries, SORT_NEW)) }
+                                        ItemsRow("Neu hinzugefügt · Serien", newSeries, cardW, onOpen) { onBrowse(BrowseReq("Neu hinzugefügt · Serien", rowSeriesNow, SORT_NEW)) }
                                     } }
                                     "tops" -> { if (topS.size >= 8) item(key = "tops") {
                                         ItemsRow("Top bewertet · Serien", topS, cardW, onOpen) { onBrowse(BrowseReq("Top bewertet · Serien", topS, SORT_RATING)) }
@@ -831,7 +854,7 @@ fun HomeScreen(
                                 item { EmptyHint("Keine $noun in dieser Playlist") }
                                 item { EmptyHint(CONTENT_MODE_HINT.format(if (isM) "Filme" else "Serien", "Nur Live TV")) }
                             }
-                            if (base.isNotEmpty() && (if (isM) newMovies else newSeries).isNotEmpty()) item(key = "new$tab") { ItemsRow("Neu hinzugefügt", if (isM) newMovies else newSeries, cardW, onOpen) { onBrowse(BrowseReq("Neu hinzugefügt · $noun", if (isM) rowMovies else rowSeries, SORT_NEW)) } }
+                            if (base.isNotEmpty() && (if (isM) newMovies else newSeries).isNotEmpty()) item(key = "new$tab") { ItemsRow("Neu hinzugefügt", if (isM) newMovies else newSeries, cardW, onOpen) { onBrowse(BrowseReq("Neu hinzugefügt · $noun", if (isM) rowMoviesNow else rowSeriesNow, SORT_NEW)) } }
                             if (top.size >= 8) item(key = "best$tab") { ItemsRow("Top bewertet", top, cardW, onOpen) { onBrowse(BrowseReq("Top bewertet · $noun", top, SORT_RATING)) } }
                             groups.entries.take(12).forEach { (g, l) -> item(key = "G$tab$g") { ItemsRow(g, l, cardW, onOpen) { onBrowse(BrowseReq(g, l, SORT_NEW)) } } }
                             if (groups.size > 12) item { EmptyHint("Weitere Kategorien findest du unter „Kategorien“ oben.") }

@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -60,14 +61,17 @@ object PlaylistStore {
      * The loaded entries – already without the languages hidden by the language filter.
      * Hidden languages are never loaded into memory in the first place (large providers: 283,000 → e.g. 57,000 titles).
      */
-    private var rawChannels by mutableStateOf<List<Item>>(emptyList())
+    // T-079: compared by reference. With the default (structural) policy a reloaded list with the same content counted as
+    // "unchanged": the state kept the old list while [primaryItems] held the new one, so both lists stayed in memory.
+    private var rawChannels by mutableStateOf<List<Item>>(emptyList(), referentialEqualityPolicy())
     /**
      * Adopt a new list. [shown] = already filtered by parental control (computed in the background), otherwise it is done here –
      * so filtering (regex over all titles) does not have to happen on the main thread while drawing.
      */
-    private fun setItems(l: List<Item>, shown: List<Item>? = null) {
+    private fun setItems(list: List<Item>, shown: List<Item>? = null) {
         LibMatch.reset()
-        filtered = shown ?: shownOf(l); filteredFor = l; filteredVer = filterVer(); filteredBase = baseVer()
+        val l = IdentityList.of(list)   // T-079: a reloaded list is a new key for the screens, even with the same content
+        filtered = IdentityList.of(shown ?: shownOf(l)); filteredFor = l; filteredVer = filterVer(); filteredBase = baseVer()
         rawChannels = l
     }
 
@@ -97,7 +101,7 @@ object PlaylistStore {
             val r = shownOf(raw)
             withContext(Dispatchers.Main) {
                 if (rawChannels === raw && filterVer() == ver) {
-                    filtered = r; filteredFor = raw; filteredVer = ver; filteredBase = baseVer()
+                    filtered = IdentityList.of(r); filteredFor = raw; filteredVer = ver; filteredBase = baseVer()
                     refilterTick++
                 }
                 if (pendingVer == ver) pendingVer = -1
@@ -141,7 +145,7 @@ object PlaylistStore {
                 return filtered
             }
             if (raw !== filteredFor || ver != filteredVer) {
-                filtered = shownOf(raw); filteredFor = raw; filteredVer = ver; filteredBase = baseVer()
+                filtered = IdentityList.of(shownOf(raw)); filteredFor = raw; filteredVer = ver; filteredBase = baseVer()
             }
             return filtered
         }
@@ -1582,6 +1586,9 @@ object PlaylistStore {
         if (wait > 0) kotlinx.coroutines.delay(wait)
         error = null
         val before = sig(primaryItems)
+        // T-079: a reload next to the shown list: free what can be rebuilt first (and report what that gave)
+        val listShown = rawChannels.isNotEmpty()
+        if (ReloadMemLogic.freeBefore(listShown)) freeForReload(c)
         heavy = true
         if (loadStarted == 0L) loadStarted = System.currentTimeMillis()
         val ok = withContext(Dispatchers.IO) {
@@ -1636,14 +1643,18 @@ object PlaylistStore {
             } catch (e: Exception) {
                 if (cancelled()) { if (save) failPending(c, MSG_CANCEL); PlaylistDiag.log("load cancelled", "after " + bytesRead / 1_000_000 + " MB"); throw CancellationException("abgebrochen") }
                 val msg = if (e is ParseStop) MSG_TOO_BIG else PlaylistLogic.friendlyError(e)
-                if (e is ParseStop) { askNext = true; tooBig = true }
+                if (e is ParseStop) {
+                    askNext = ReloadMemLogic.askAgainAfterStop(listShown, save) || askNext   // T-079
+                    tooBig = true
+                    if (listShown && !save) Diag.note(ReloadMemLogic.STOP_LINE)
+                }
                 PlaylistDiag.log("load failed", e.javaClass.simpleName)
                 PlaylistDiag.log("timing", times.line(System.currentTimeMillis() - timesFrom) + " (failed)")
                 if (rawChannels.isEmpty() || save) error = msg else refreshError = msg
                 if (save) failPending(c, msg)
                 usedCache
             } catch (e: OutOfMemoryError) {
-                askNext = true
+                askNext = ReloadMemLogic.askAgainAfterStop(listShown, save) || askNext   // T-079
                 tooBig = true
                 if (save) failPending(c, MSG_TOO_BIG)
                 PlaylistDiag.log("load failed", "OutOfMemoryError")
@@ -1670,6 +1681,22 @@ object PlaylistStore {
         pre = null
         runCatching { withContext(Dispatchers.Main) { Mem.trim(c) } }
         System.gc()
+    }
+
+    /**
+     * T-079: before a reload parses next to the shown list, let go of what is rebuilt anyway after the new list is shown:
+     * the read-ahead, the search index, and what [Mem.trim] empties (images in memory, metadata, guide and screen caches).
+     */
+    private suspend fun freeForReload(c: Context) {
+        val rt = Runtime.getRuntime()
+        System.gc()
+        val usedBefore = rt.totalMemory() - rt.freeMemory()
+        pre = null
+        SearchCache.clear()
+        runCatching { withContext(Dispatchers.Main) { Mem.trim(c) } }
+        System.gc()
+        val usedAfter = rt.totalMemory() - rt.freeMemory()
+        Diag.note(ReloadMemLogic.line(rt.maxMemory(), usedBefore, usedAfter, rawChannels.size))
     }
 
     /** T-067: load report for Settings > Diagnostics (where the provider's entries went). Never fails the load. */

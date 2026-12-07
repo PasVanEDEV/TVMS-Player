@@ -562,3 +562,16 @@ Format used by `behaviour-check.sh`: one line `- Marker: \`text\` in \`path\`` p
 - Marker: `android:launchMode="singleTask"` in `app/src/main/AndroidManifest.xml`
 - Test steps: start the app with `adb shell am start -n <package>/com.ipvio.stream.MainActivity`, then with the launcher intents (`-a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER`, and `LAUNCHER`): `dumpsys activity activities` shows one task with one MainActivity; the launcher starts answer "intent has been delivered to currently running top-most instance".
 - Status: manifest checked by a unit test (`DictGuideBackTest.mainActivityIsSingleTask`). Emulator (debug, 2026-12-07): the steps above, task size 1. Not tested on a real device; reminders and new-episode notifications not tested.
+
+### B-060 A reload keeps only one playlist in memory
+
+- Expected: after a reload or a refresh of the playlist (also with the same content), only the new list stays in memory; screens, the TV guide start, cached channel groups and scroll states do not keep the titles of the previous list. Rebuildable caches (read-ahead, search index, screen caches) are freed before a reload parses. A reload that stops for memory while a list is shown keeps that list and does not ask for the languages again. Diagnostics: "Reload memory: heap X MB, used Y MB, after freeing caches Z MB, N titles shown" at the start of each reload, and "Reload stopped for memory: the new list did not fit next to the shown one; the shown list stays".
+- Marker: `mutableStateOf<List<Item>>(emptyList(), referentialEqualityPolicy())` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Marker: `if (ReloadMemLogic.freeBefore(listShown)) freeForReload(c)` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Marker: `askNext = ReloadMemLogic.askAgainAfterStop(listShown, save) || askNext` in `app/src/main/java/com/ipvio/stream/PlaylistStore.kt`
+- Marker: `class IdentityList<T> private constructor` in `app/src/main/java/com/ipvio/stream/IdentityList.kt`
+- Marker: `lastStart = Triple(urls, liveItems, c.applicationContext)` in `app/src/main/java/com/ipvio/stream/Epg.kt`
+- Marker: `RowStates.renewUnused()` in `app/src/main/java/com/ipvio/stream/MainActivity.kt`
+- Marker: `LiveBundleLogic.clear()   // T-079` in `app/src/main/java/com/ipvio/stream/Mem.kt`
+- Test steps: load a large list, open Start, Live TV and Series, reload (Settings or portal `reload`); after the load `adb shell am dumpheap` and count `Item` instances: about one list (not two). The log shows "Reload memory: …".
+- Status: logic tested (`ReloadMemLogicTest`). Emulator (debug, 2026-12-07, synthetic 343,130-title list through a local server, heap 603 MB): reload on Start: 343,130 + 11,592 titles reachable (before: 684,571); reload on the Series categories page: 467,099 (the open categories page keeps its snapshot of the old series until it is left). The loads finished ("Playlist load times …"); a stop for memory was not reproduced. Not tested on a real device.

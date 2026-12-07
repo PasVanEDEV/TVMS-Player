@@ -267,11 +267,14 @@ private fun AppContent() {
     // W-002: the start page is the movie or series area: open its categories as well
     LaunchedEffect(Unit) { if (General.vodCats && (tab == 1 || tab == 2)) AppNav.pendingVodCats = tab }
     val gridState = remember(browse) { LazyGridState() }
-    val states = listOf(
+    // T-079: a scroll state keeps the last layout of its screen, also after the screen left the composition, and with it the
+    // titles of that list. After a list change while the home screen is not composed, the states start new (at the top).
+    var statesGen by remember { mutableIntStateOf(0) }
+    val states = key(statesGen) { listOf(
         rememberLazyListState(), rememberLazyListState(), rememberLazyListState(),
         rememberLazyListState(), rememberLazyListState(), rememberLazyListState(), rememberLazyListState(),
         rememberLazyListState(), rememberLazyListState(), rememberLazyListState(), rememberLazyListState()
-    )
+    ) }
 
     // W-004: "What's new" once after an update to a new version
     LaunchedEffect(Unit) { runCatching { WhatsNew.check(ctx) } }
@@ -337,7 +340,9 @@ private fun AppContent() {
     }
 
     val all = PlaylistStore.channels
-    val liveAll = remember(all) { all.filter { it.kind == Kind.LIVE } }
+    val liveAll = remember(all) { IdentityList.of(all.filter { it.kind == Kind.LIVE }) }   // T-079: a new key after a reload
+    val liveAllNow by rememberUpdatedState(liveAll)
+    remember(all) { RowStates.listChanged(); all }   // T-079: before the rows of this composition ask for their states
     SideEffect { SportAlerts.liveChannels = liveAll }
     // Do not fall into the screensaver while downloading and parsing the playlist
     KeepScreenOn("playlist", PlaylistStore.loading)
@@ -350,6 +355,10 @@ private fun AppContent() {
     // T-069c: then the movie source index for Play is built for the new list in the background.
     LaunchedEffect(all) {
         ScreenCaches.clear()
+        RowStates.renewUnused()   // T-079
+        if (ReloadMemLogic.renewScreenStates(HomeLife.composed)) statesGen++   // T-079
+        // T-079: switching through all channels: use the new list's channels (same channels, without keeping the old list)
+        if (ZapContext.key == "ALL" && ZapContext.list.isNotEmpty()) ZapContext.list = liveAll
         if (all.isEmpty()) return@LaunchedEffect
         delay(StartupLogic.SOURCES_INDEX_DELAY_MS)
         // Assigned only if this list is still the current one (a list change cancels the effect, and the result is dropped)
@@ -370,7 +379,7 @@ private fun AppContent() {
         var note: String? = null
         if (item.kind == Kind.MOVIE && !item.id.startsWith("rec:")) {
             // Same movie in other qualities (own entries of the provider): choose to suit the device, the rest as fallbacks
-            val list = Sources.alternatives(item, all)
+            val list = Sources.alternatives(item, PlaylistStore.channels)   // T-079: the current list, not the one of the composition that made this lambda
             if (list.size > 1) {
                 alts = Sources.asVariants(list)
                 val chosen = alts.indexOfFirst { it.url == url }.coerceAtLeast(0)
@@ -400,6 +409,8 @@ private fun AppContent() {
 
     /** EPG (sidebar/tile): start the last watched channel (otherwise the first) and show the TV guide right away. */
     fun openEpg() {
+        // T-079: the current channel list; lambdas kept by the screens (effects, rows) outlive a reload
+        val liveAll = liveAllNow
         val ch = History.ids.firstNotNullOfOrNull { id -> liveAll.firstOrNull { it.id == id } } ?: liveAll.firstOrNull() ?: return
         AppNav.focusTab = -1
         ZapContext.list = liveAll; ZapContext.key = "ALL"
@@ -489,7 +500,9 @@ private fun AppContent() {
 
     // Settings "Play last channel / last movie or series at start" (once per app start).
     // What counts is what ran last: a channel or a movie / series.
-    LaunchedEffect(all.isNotEmpty()) {
+    // T-079: keyed on the list itself (not on "not empty"), so a reloaded list restarts this effect and the old effect
+    // no longer holds the list of the app start; startupHandled keeps it to once per app start.
+    LaunchedEffect(all) {
         if (all.isNotEmpty() && !General.startupHandled) {
             General.startupHandled = true
             val lastId = History.ids.firstOrNull()

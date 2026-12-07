@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Fixed: after every playlist reload or refresh, the app kept the previous list in memory next to the new one (the list
+  state treated an equal list as unchanged, the TV guide start, cached channel groups and screens held the old titles).
+  With a large list, the next reload then stopped for memory. Now only one list stays; measured in the emulator with
+  343,130 titles: 684,571 titles in memory after a reload before, 343,130 plus at most a few category rows after (B-060)
+- A reload that stops for memory while a list is shown keeps that list and no longer asks for the languages again; the
+  diagnostics log gets "Reload memory: …" at the start of every reload and "Reload stopped for memory: …" (B-060)
 
 ## 1.5.33 (versionCode 50)
 - Changed: with "TV guide" as start page, Back in the guide no longer leaves it (it stops at the categories); Left

@@ -1,6 +1,13 @@
-Last update: 2026-12-07 (TVMS Player 1.5.33). Read `CLAUDE.md` first, then this file.
+Last update: 2026-12-07 (TVMS Player 1.5.33, T-079 steps 0-1 unreleased). Read `CLAUDE.md` first, then this file.
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
+
+## 2026-12-07: reload memory, steps 0 and 1 of T-079 (B-060, unreleased)
+
+- Maintainer approved steps 0 and 1 of `docs/tasks/T-079-reload-memory.md`. Found: every reload or refresh kept the previous list next to the new one (table in T-079); fixed with `IdentityList`, `referentialEqualityPolicy`, cache clearing and current-list reads. Emulator: after a reload on Start 354,722 `Item`s instead of 684,571.
+- Checked: 1052 unit tests, release build, Lint 0 errors, behaviour check 183/0. Emulator (debug, synthetic 343,130-title list): reloads on Start and on the Series categories page, Live TV, Series browsed. Not on a real device.
+- Seen: first open of Start with this list blocks ~6 s (ANR twice, also in 1.5.33; TECH-DEBT).
+- Next: maintainer decides on a release; then watch "Reload memory" and the reload on the Streamer.
 
 ## 2026-12-07: released 1.5.33 (B-058, B-059)
 

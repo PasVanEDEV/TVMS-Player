@@ -89,6 +89,9 @@ object ScreenCaches {
         ChannelOverlayCache.clear()
         CatFolderCache.v.clear()
         Sources.clearIndex()
+        releaseHomeList()   // T-079
+        LiveBundleLogic.clear()   // T-079
+        LiveGenre.clear()   // T-079
     }
 }
 

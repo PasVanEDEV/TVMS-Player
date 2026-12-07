@@ -71,6 +71,10 @@ object LiveBundleLogic {
         return r
     }
 
+    /** T-079: the kept results belong to the previous list; a new list never matches them (cleared with the screen caches). */
+    @Synchronized
+    fun clear() = cache.clear()
+
     private fun bundleNow(items: List<Item>): Result {
         val groups = LinkedHashMap<String, ArrayList<Item>>()
         for (i in items) {
