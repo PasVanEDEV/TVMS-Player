@@ -2,6 +2,10 @@ Last update: 2026-12-07 (TVMS Player 1.5.34 released). Read `CLAUDE.md` first, t
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-07: plan T-084 (start crash, TECH-DEBT item 25)
+
+- Maintainer asked for a plan. `docs/tasks/T-084-start-state-race.md`: mechanism (state object created on a background thread after a composition snapshot), 22 candidate objects, fix = create them on the main thread at the start of `onCreate` (`StartStates.touch()`), with a JVM test of the mechanism and a source test for the list. Waiting for approval.
+
 ## 2026-12-07: technical debt, items 3 and 4 (unreleased)
 
 - Maintainer: "doe 3 en 4 en werk TECH-DEBT bij". (3) Categories page open during a reload: closed on the list change and reopened through the W-002 path (`CatReloadLogic`, `AppNav.pendingVodCats`) once the home data is of the new list; `Billboard.focusCo` let go on dispose (it held the closed page). (4) Phone server tests on any free port (`PhoneImport.start(ports)`); they now pass with `adb forward tcp:8765` active.

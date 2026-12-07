@@ -162,7 +162,7 @@ limit); ~~the `PhoneImportTest` port fragility~~ (resolved 2026-12-07: the tests
 **Task numbers:** T-079, T-080 and T-081 are used in code comments and dictionary names (`DictT079` profile PIN,
 `DictT080` trailer, `DictT081` phone report) without a task file. The reload-memory task first took T-079 by mistake and
 was renamed to T-082 on 2026-12-07 (code comments and `docs/tasks/T-082-reload-memory.md`). T-083 is the Live TV
-task (done); next free number: T-084.
+task (done); T-084 is the start crash plan (item 25); next free number: T-085.
 
 ## Review 2026-12-07 (1.5.34)
 
@@ -172,7 +172,7 @@ Lint (release): 0 errors, 309 warnings (unchanged).
 
 | # | Item | Detail | Planned |
 |---|---|---|---|
-| 25 | Crash at the first composition (race) | Seen once in the emulator (debug, 2026-12-07 15:12, right after an install while a script polled the portal `pls` every 2 s): `IllegalStateException: Reading a state that was created after the snapshot was taken` in `IgnoredGroups.getVersion` ← `PlaylistStore.filterVer` ← `PlaylistStore.getChannels` ← `AppContent` (`MainActivity.kt:284`). An `object` with Compose state (`IgnoredGroups.version`) was first created on another thread while the first composition ran. Which thread is **unverified** (candidates: the portal server thread started in `onCreate` with "Reachable while the app is open", the `list-preread` thread). Possible fix: touch the state objects that `filterVer` reads on the main thread before `setContent` | needs a plan (player/IPTV core area) |
+| 25 | Crash at the first composition (race) | Seen once in the emulator (debug, 2026-12-07 15:12, right after an install while a script polled the portal `pls` every 2 s): `IllegalStateException: Reading a state that was created after the snapshot was taken` in `IgnoredGroups.getVersion` ← `PlaylistStore.filterVer` ← `PlaylistStore.getChannels` ← `AppContent` (`MainActivity.kt:284`). An `object` with Compose state (`IgnoredGroups.version`) was first created on another thread while the first composition ran. Which thread is **unverified** (candidates: the portal server thread started in `onCreate` with "Reachable while the app is open", the `list-preread` thread). Possible fix: touch the state objects that `filterVer` reads on the main thread before `setContent` | plan: `docs/tasks/T-084-start-state-race.md` |
 | 26 | Diagnostics log in memory only | "Screen blocked …" (B-061) and the other lines are lost when Android closes the app for "not responding" | later |
 | 27 | "Grouping channels …" not seen on screen | B-061 state only covered by unit tests ("All channels" hidden in the test menu, the preparation was faster) | check on a device |
 | 28 | Title list on top of a categories page during a reload | the categories page then stays open with the previous list until Back (`CatReloadLogic.closeOnListChange` leaves it, so Back still leads to it) | later |
