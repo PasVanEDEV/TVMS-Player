@@ -2,6 +2,10 @@ Last update: 2026-12-07 (TVMS Player 1.5.35 released).
 
 The former log is kept unchanged in `docs/tasks/WORK_STATE-history.md`. Do not add new entries there.
 
+## 2026-12-07: released 1.5.36
+
+- Release 1.5.36 (versionCode 53, commit 02446a1, CI 47863557143 green): T-085, `PlayerScreen` 6,891 code units. Tested in the emulator, not on the Streamer. Afterwards: `release.ps1` size warning fixed (it also fired on the success line; commit 71f8db7, local). Open: the Dutch label "Ort" in the clock panel is untranslated (seen during T-085, not fixed).
+
 ## 2026-12-07: T-085 step 3
 
 - Three effect groups as content of `PlayerEffects`: release `PlayerScreen` 6,891 (goal below 8,000 reached; T-085 done, step 4 not needed). Emulator check of the moved effects done. Next: a release after the maintainer's go (with the Streamer then telling whether the player feels smoother).
